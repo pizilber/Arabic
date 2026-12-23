@@ -1,0 +1,296 @@
+import { settings, progress, loadState, saveSettings, exportProgress, importProgress, readLog, note, clips } from './store.js';
+import { week, byId, loadWeek, dayClips, arKey, itemClips } from './content.js';
+import { usage, MODELS } from './gemini.js';
+import { studio } from './studio.js';
+import { plan, currentDay, dayOpen, dayDone, stats, state } from './srs.js';
+import { player } from './player.js';
+import { mic, micDevices } from './mic.js';
+import { ask, sayParts } from './session.js';
+import { begin, inSession, askStop } from './play.js';
+import { readIndex, readPage, playItem, soundsWrong } from './reader.js';
+import { setup } from './setup.js';
+import { $, esc, ar, icon, paintFrames, toast, sheet, closeSheet, sheetOpen, trouble, when, count } from './ui.js';
+
+const app = $('#app'), nav = $('#nav');
+let leave = null, installer = null, booted = false;
+
+// Recordings are made in the order he will need them
+function prepare() {
+  if (!settings.ready) return;
+  const d = currentDay() ?? week.days.at(-1);
+  for (const x of [d, ...week.days.filter((y) => y.n > d.n), ...week.days.filter((y) => y.n < d.n)]) studio.want(dayClips(x));
+}
+
+// ---------- today ----------
+const stepText = {
+  drill: (s) => `${s.items.length} מילים עם סיומות`, review: (s) => count(s.items.length, 'חזרה אחת', 'חזרות'),
+  new: (s) => count(s.items.length, 'משפט חדש אחד', 'משפטים חדשים'), story: (s) => `קטע ${s.items[0].n} מהסיפור`,
+};
+const canPlay = (it) => (it.kind === 'p' ? it.s : [it]).every((x) => studio.have.has(arKey(x)));
+
+function home() {
+  let early = false;
+  const draw = () => {
+    const p = plan({ early }), d = p.day ?? currentDay(), ready = p.steps.flatMap((s) => s.items).filter(canPlay).length, st = stats();
+    app.className = 'home';
+    const done = !p.steps.length;
+    const face = !d ? ['مبروك', 'שבוע 1 הושלם', ''] : done ? ['خَلَص لليوم', 'להיום סיימת', `יום ${d.n} נפתח מחר`] : p.day ? [d.ar, d.he, `יום ${d.n} מתוך ${week.days.length}, שבוע ${week.week}`] : ['مُراجَعَة', 'חזרה', `יום ${d.n} נפתח מחר`];
+    app.innerHTML = `<div class="top"><h1>ערבית</h1><a class="btn small quiet" href="#/ask" style="width:auto">${icon('ask')} שאלה</a></div>
+      <div class="sign"><div class="ar" lang="ar" dir="rtl">${esc(face[0])}</div><p class="he">${esc(face[1])}</p>${face[2] ? `<small>${esc(face[2])}</small>` : ''}</div>
+      <div class="gap">
+      ${done ? '' : `<p>${esc(p.steps.map((s) => stepText[s.type](s)).join(', '))}. בערך ${count(p.minutes, 'דקה', 'דקות')}.</p>
+        <div class="seg" role="group" aria-label="איך ללמוד"><button data-act="voice" aria-pressed="${settings.mode === 'voice'}">עונה בקול</button><button data-act="quiet" aria-pressed="${settings.mode !== 'voice'}">רק מקשיב</button></div>
+        <button class="btn main" data-act="go" ${ready ? '' : 'disabled'}>${icon('ear')} ${ready ? 'להתחיל להקשיב' : 'מכין הקלטות…'}</button>`}
+      ${studioLine(p.day ?? d)}
+      ${p.waiting ? `<button class="btn" data-act="early">להתחיל את יום ${p.waiting.n} כבר עכשיו</button>` : ''}
+      ${st.seen && done ? `<button class="btn" data-act="more">${st.weak.length ? 'לחזור על מה שלא היה ברור' : 'עוד סיבוב על מה שלמדתי'}</button>` : ''}
+      <a class="btn" href="#/read${d?.part ? `/${d.part.id}` : ''}">${icon('book')} ${d ? `לקרוא את קטע ${d.part.n}` : 'קריאה'}</a>
+      <button class="btn quiet" data-act="how">איך זה עובד</button>
+      ${installer ? '<button class="btn quiet" data-act="install">להוסיף למסך הבית</button>' : ''}</div>`;
+  };
+  app.onclick = async (e) => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const a = b.dataset.act;
+    if (a === 'voice' || a === 'quiet') { await saveSettings({ mode: a }); draw(); }
+    if (a === 'go') play(plan({ early }));
+    if (a === 'early') { early = true; draw(); }
+    if (a === 'more') {
+      const st = stats(), items = (st.weak.length ? st.weak : Object.keys(progress.items).map((i) => byId.get(i)).filter((x) => x?.kind === 's').sort(() => Math.random() - 0.5)).slice(0, 12);
+      play({ day: null, steps: [{ type: 'review', items }], minutes: 4 });
+    }
+    if (a === 'how') howTo();
+    if (a === 'install') { installer.prompt(); installer = null; draw(); }
+    if (a === 'retry') studio.retry();
+  };
+  draw();
+  studio.addEventListener('change', draw);
+  return () => { studio.removeEventListener('change', draw); app.className = ''; };
+}
+
+function howTo() {
+  sheet(`<h2>איך זה עובד</h2>
+    <p><b>עונה בקול:</b> שומעים משפט, ואחרי הצליל אומרים בעברית מה הבנת. אם פספסת משהו תשמע מה, ואז פירוש, לאט ורגיל. מה שלא היה ברור חוזר בסוף ובימים הבאים.</p>
+    <p>במקום תשובה אפשר להגיד: "עוד פעם", "לאט", "מה הפירוש", "הלאה", "עצור", או לשאול כל שאלה על מה ששמעת.</p>
+    <p><b>רק מקשיב:</b> משפט, רגע לחשוב, פירוש ושוב המשפט. בלי מיקרופון. אפשר לסמן "הבנתי" או "עוד לא".</p>
+    <p><b>כפתורי האוזנייה:</b> עצירה והמשך עובדים כרגיל, "הבא" מדלג ו"הקודם" משמיע שוב.</p><button class="btn" data-act="close">הבנתי</button>`);
+}
+
+function studioLine(d) {
+  if (studio.trouble) return `<div class="note gap-s"><p>${esc(trouble(studio.trouble.kind))}</p><div class="two"><button class="btn small" data-act="retry" style="width:100%">לנסות שוב</button><a class="btn small" href="#/settings" style="width:100%">להגדרות</a></div></div>`;
+  if (!d) return '';
+  const all = dayClips(d), left = studio.missing(all).length;
+  if (!left) return '';
+  const total = new Set(all.map((c) => c.key)).size, held = Math.max(studio.heldUntil('ar'), studio.heldUntil('he'));
+  const why = !navigator.onLine ? 'אין חיבור, אז ההקלטה מחכה.' : held > Date.now() + 90000 ? `מכסת ההקלטות להיום נגמרה. ממשיך ${when(held)}.` : 'אפשר להתחיל כבר עכשיו, השאר נוסף תוך כדי.';
+  return `<div class="gap-s"><div class="meter"><i style="width:${(100 * (total - left)) / total}%"></i></div><p class="soft">מקליט את יום ${d.n}: ${total - left} מתוך ${total}. ${why}</p></div>`;
+}
+
+function play(p) {
+  p.steps = p.steps.map((s) => ({ ...s, items: s.items.filter((it) => canPlay(it) || s.type === 'new' || s.type === 'story') })).filter((s) => s.items.length);
+  history.pushState({ play: 1 }, '', '#/play');
+  swap(() => {
+    begin(p, () => { if (location.hash === '#/play') history.back(); else route(); prepare(); });
+    return () => {};
+  });
+  nav.hidden = true;
+}
+
+// ---------- questions ----------
+function askPage() {
+  let busy = '', ctl = null;
+  const entry = (q, i) => `<div class="chat"><b>${esc(q.q)}</b>${q.parts.map((p) => (p.lang === 'ar' ? ar(p.text) : `<p>${esc(p.text)}</p>`)).join('')}<div class="bar"><button class="btn small" data-act="say" data-i="${i}">${icon('play')} השמעה</button></div></div>`;
+  const draw = () => {
+    const typed = $('#q')?.value ?? '';
+    app.innerHTML = `<div class="top"><a class="icon" href="#/" aria-label="חזרה" style="color:inherit">${icon('back')}</a><h1 style="flex:1">שאלה</h1></div>
+      <div class="gap"><button class="btn main" data-act="mic" ${busy && busy !== 'listen' ? 'disabled' : ''}>${icon('mic')} ${{ '': 'לשאול בקול', listen: 'מקשיב… הקש כדי לבטל', think: 'חושב…', say: 'עונה…' }[busy]}</button>
+      <form id="qf" class="gap-s"><textarea id="q" style="min-height:76px" placeholder="למשל: מה ההבדל בין بعد ל-بعدين?" aria-label="שאלה בכתב">${esc(typed)}</textarea><button class="btn" type="submit" ${busy ? 'disabled' : ''}>לשלוח</button></form>
+      <div>${progress.asks.length ? progress.asks.slice(0, 20).map(entry).join('') : '<p class="soft">שאלות על מילה, על משפט או על ההגייה. התשובה בעברית, עם דוגמאות בקול הערבי.</p>'}</div></div>`;
+    $('#qf').onsubmit = (e) => { e.preventDefault(); const t = $('#q').value.trim(); if (t && !busy) { $('#q').value = ''; go({ text: t }); } };
+  };
+  const go = async (opt) => {
+    ctl = new AbortController();
+    try {
+      busy = 'think'; draw();
+      const r = await ask({ ...opt, signal: ctl.signal });
+      busy = 'say'; draw();
+      await sayParts(r.parts, ctl.signal);
+    } catch (e) { if (!ctl.signal.aborted) { note('ask.fail', e.message); toast(trouble(e.kind)); } } finally { busy = ''; if (location.hash === '#/ask') draw(); }
+  };
+  app.onclick = async (e) => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    if (b.dataset.act === 'say') { ctl?.abort(); ctl = new AbortController(); return sayParts(progress.asks[+b.dataset.i].parts, ctl.signal).catch(() => {}); }
+    if (busy === 'listen') { ctl.abort(); return; }
+    ctl = new AbortController();
+    try {
+      await mic.start();
+      busy = 'listen'; draw();
+      player.cue('listen').catch(() => {});
+      const a = await mic.listen({ wait: 9000, max: 20000, signal: ctl.signal });
+      mic.stop();
+      if (a.spoke) return go({ wav: a.wav });
+      toast('לא שמעתי שאלה.');
+    } catch (x) { if (!ctl.signal.aborted) toast(trouble(x.name === 'NotAllowedError' ? 'mic-denied' : 'mic')); }
+    mic.stop();
+    busy = ''; draw();
+  };
+  draw();
+  return () => { ctl?.abort(); mic.stop(); };
+}
+
+// ---------- the road ----------
+const WEEKS = [
+  ['סיומות', 'شُغْلي، شُغْلَك، شُغْلو'], ['ה-ק שנעלמת, והווה', 'قال، وَقِت، بَعْرِف'], ['עבר', 'شُفِت، شُفْنا، شافوا'], ['שלילה', 'ما بَعْرِفِش، مِش، فِشّ'],
+  ['מילים שנבלעות', 'عَالبَيْت، بِالشُّغُل، هَالبِنْت'], ['פועל עם סיומת', 'شُفْتْها، سِمْعوني، جيب لي'], ['עתיד ורצון', 'رَح، بِدّي، كان بِدّي'], ['חזרה גדולה', 'كُلّ إِشي مَع بَعْض'],
+];
+function path() {
+  const st = stats(), days = new Set(progress.log.map((l) => l.d)), min = progress.log.reduce((n, l) => n + l.min, 0);
+  const dayDot = (d) => `<i class="dot ${dayDone(d) ? 'y' : d.s.some((x) => state(x.id)) ? 'h' : ''}"></i>`;
+  app.innerHTML = `<h1>המסלול</h1>
+    <section class="gap-s" style="margin-top:14px">${st.heard ? `<p>שמעת ${count(st.seen, 'משפט אחד', 'משפטים')} מתוך ${st.total}. ${st.firstTime} מהם הבנת כבר בשמיעה ראשונה, ואת ${st.now} אתה מבין היום.</p><p class="soft">${count(days.size, 'יום לימוד אחד', 'ימי לימוד')}, ${count(min, 'דקה', 'דקות')} בסך הכול.</p>` : '<p>אחרי ההאזנה הראשונה תראה כאן כמה משפטים אתה מבין, ומה עוד צריך חזרה.</p>'}</section>
+    ${st.weak.length ? `<section><h2>צריך עוד חזרה</h2><div class="rows">${st.weak.slice(0, 12).map((x) => `<div class="row"><span>${ar(x.ar)}<small>${esc(x.he)}</small></span><button class="icon" data-play="${x.id}" aria-label="השמעה">${icon('play')}</button><button class="icon" data-fix="${x.id}" aria-label="ההקלטה נשמעת לא נכון">${icon('flag')}</button></div>`).join('')}</div></section>` : ''}
+    <section><h2>שבוע 1: ${esc(week.he)}</h2><div class="rows">${week.days.map((d) => `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${d.id}"><span>יום ${d.n}: ${esc(d.he)}${dayDone(d) || dayOpen(d) || d === currentDay() ? '' : '<small>נפתח בהמשך</small>'}</span>${dayDot(d)}</a>`).join('')}</div></section>
+    <section><h2>השבועות הבאים</h2><div class="rows">${WEEKS.slice(1).map(([h, a], i) => `<div class="row"><span>שבוע ${i + 2}: ${esc(h)}<small lang="ar" dir="rtl" style="font-size:20px;text-align:right">${esc(a)}</small></span></div>`).join('')}</div></section>`;
+  app.onclick = (e) => {
+    const p = e.target.closest('[data-play]'), f = e.target.closest('[data-fix]');
+    if (p) playItem(itemClips(byId.get(p.dataset.play))[0]);
+    if (f) soundsWrong(byId.get(f.dataset.fix));
+  };
+}
+
+// ---------- settings ----------
+const HE_VOICES = [['Charon', 'גבר, ענייני'], ['Iapetus', 'גבר, צלול'], ['Achird', 'גבר, ידידותי'], ['Sulafat', 'אישה, חמה'], ['Kore', 'אישה, יציבה'], ['Vindemiatrix', 'אישה, עדינה']];
+function settingsPage() {
+  let devs = [], used = null, store = null;
+  const sw = (k, t, s) => `<button class="switch" role="switch" aria-checked="${!!settings[k]}" data-sw="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
+  const sel = (k, opts) => `<select data-set="${k}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${settings[k] === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  const draw = async () => {
+    const all = week.days.flatMap(dayClips), total = new Set(all.map((c) => c.key)).size, left = studio.missing(all).length;
+    const ttsN = (used?.n[MODELS.ar[0]] ?? 0), heN = (used?.n[MODELS.he[0]] ?? 0), held = Math.max(studio.heldUntil('ar'), studio.heldUntil('he'));
+    app.innerHTML = `<h1>הגדרות</h1>
+    <section><h2>קולות</h2><div class="gap">
+      <div class="row"><span>הקול הערבי<small dir="auto">${esc(settings.voice?.name ?? 'לא נבחר')}</small></span><button class="btn small" data-act="voice">להחליף</button></div>
+      <label class="field"><span>מהירות הערבית: <output>${settings.rate}</output></span><input type="range" data-num="rate" min="0.7" max="1.2" step="0.05" value="${settings.rate}"></label>
+      <label class="field"><span>מהירות החזרה האיטית: <output>${settings.slow}</output></span><input type="range" data-num="slow" min="0.5" max="0.9" step="0.05" value="${settings.slow}"></label>
+      <label class="field"><span>הקול העברי</span>${sel('heVoice', HE_VOICES)}</label>
+      <label class="field"><span>מאיפה בא הקול העברי</span>${sel('heSpeech', [['auto', 'הקלטות, והשאר בקול של הטלפון'], ['phone', 'רק הקול של הטלפון']])}</label></div></section>
+    <section><h2>תשובה בקול</h2><div class="gap">
+      <label class="field"><span>כמה זמן לחכות לתשובה</span>${sel('think', [['short', 'קצר'], ['normal', 'רגיל'], ['long', 'ארוך']])}</label>
+      <label class="field"><span>מיקרופון</span>${sel('mic', [['', 'ברירת המחדל של הטלפון'], ...devs.map((d) => [d.deviceId, d.label || 'מיקרופון'])])}</label>
+      ${sw('clean', 'סינון רעש', 'עוזר ליד ברז פתוח, אבל באוזניית Bluetooth הוא עלול להוריד את איכות השמע')}
+      ${sw('awake', 'להשאיר את המסך דולק בזמן האזנה', 'אפשר לנעול אותו בכל רגע, וההאזנה ממשיכה')}</div></section>
+    <section><h2>הקלטות</h2><div class="gap">
+      <p>${left ? `מוכנות ${total - left} מתוך ${total} הקלטות של שבוע 1.` : 'כל ההקלטות של שבוע 1 מוכנות.'}${held ? ` המכסה נגמרה, ממשיך ${when(held)}.` : ''}${store ? ` הן תופסות ${store} מגה.` : ''}</p>
+      ${studio.trouble ? `<p class="note">${esc(trouble(studio.trouble.kind))}</p>` : ''}
+      <p class="soft">בקשות קול שנשלחו היום: ${ttsN} בערבית, ${heN} בעברית.</p>
+      <div class="two"><button class="btn small" data-act="retry" style="width:100%">לנסות עכשיו</button><button class="btn small" data-act="doubts" style="width:100%">הקלטות לבדיקה</button></div></div></section>
+    <section><h2>גיבוי ההתקדמות</h2><div class="two"><button class="btn small" data-act="export" style="width:100%">לשמור לקובץ</button><button class="btn small" data-act="import" style="width:100%">לטעון מקובץ</button></div></section>
+    <section><h2>תקלות</h2><div class="gap-s"><p class="soft">אם משהו לא עובד, העתק את היומן והדבק אותו בצ'אט עם Claude. המפתח לא נכלל בו.</p><button class="btn small" data-act="log">להעתיק את יומן התקלות</button><button class="btn small quiet" data-act="setup">המפתח, הקול והמיקרופון</button></div></section>`;
+  };
+  app.onclick = async (e) => {
+    const s = e.target.closest('[data-sw]'), b = e.target.closest('[data-act]');
+    if (s) { const k = s.dataset.sw; await saveSettings({ [k]: !settings[k] }); s.setAttribute('aria-checked', settings[k]); return; }
+    if (!b) return;
+    const a = b.dataset.act;
+    if (a === 'voice') { setup.pick = true; location.hash = '#/setup'; }
+    if (a === 'setup') location.hash = '#/setup';
+    if (a === 'retry') { studio.retry(); prepare(); toast('ממשיך להקליט.'); }
+    if (a === 'doubts') doubts();
+    if (a === 'log') {
+      const t = await readLog();
+      try { await navigator.clipboard.writeText(t); toast('היומן הועתק.'); } catch { save('arabic-log.txt', t); }
+    }
+    if (a === 'export') { save(`arabic-${new Date().toISOString().slice(0, 10)}.json`, exportProgress()); }
+    if (a === 'import') {
+      const f = Object.assign(document.createElement('input'), { type: 'file', accept: '.json,application/json' });
+      f.onchange = async () => { try { await importProgress(await f.files[0].text()); toast('ההתקדמות נטענה.'); } catch { toast('זה לא קובץ גיבוי של האפליקציה.'); } };
+      f.click();
+    }
+  };
+  app.oninput = async (e) => {
+    const n = e.target.dataset.num;
+    if (n) { e.target.closest('label').querySelector('output').textContent = e.target.value; await saveSettings({ [n]: +e.target.value }); }
+  };
+  app.onchange = async (e) => {
+    const k = e.target.dataset.set;
+    if (!k) return;
+    if (k === 'heVoice' && e.target.value !== settings.heVoice) { await saveSettings({ heVoice: e.target.value }); await studio.forget('he'); prepare(); toast('העברית מוקלטת מחדש בקול החדש.'); return; }
+    await saveSettings({ [k]: e.target.value });
+  };
+  draw();
+  const refresh = async () => {
+    used = await usage();
+    try { devs = await micDevices(); } catch { devs = []; }
+    const est = await navigator.storage?.estimate?.();
+    store = est?.usage ? Math.round(est.usage / 1e6) : null;
+    if (location.hash === '#/settings' && !/^(INPUT|SELECT)$/.test(document.activeElement?.tagName)) draw();
+  };
+  refresh();
+  studio.addEventListener('change', refresh);
+  return () => { studio.removeEventListener('change', refresh); app.oninput = app.onchange = null; };
+}
+function save(name, text) {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type: 'text/plain' })), download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function doubts() {
+  const list = (await clips.all()).filter((c) => c.lang === 'ar' && c.doubt && !c.chosen);
+  sheet(list.length ? `<h2>כדאי להאזין</h2><p class="soft">בבדיקה אוטומטית נשמעו בהקלטות האלה מילים אחרות מהטקסט. לפעמים הבדיקה טועה.</p><div class="rows">${list.map((c, i) => `<div class="row"><span>${ar(c.say)}<small lang="ar" dir="rtl">${esc(c.doubt)}</small></span><button class="icon" data-act="p${i}" aria-label="השמעה">${icon('play')}</button><button class="btn small" data-act="ok${i}">תקין</button></div>`).join('')}</div>`
+    : '<h2>אין הקלטות לבדיקה</h2><p>כל הקלטה נבדקת אוטומטית, ומה שנראה חשוד יופיע כאן. בכל משפט אפשר גם לסמן בעצמך שההקלטה נשמעת לא נכון, במסך המסלול.</p><button class="btn" data-act="close">סגור</button>', async (a, b) => {
+    const i = +a.replace(/\D/g, '');
+    if (a.startsWith('p')) player.blob(list[i].wav, { rate: settings.rate });
+    if (a.startsWith('ok')) { await clips.set(list[i].key, { ...list[i], doubt: undefined, chosen: true }); b.closest('.row').remove(); }
+  });
+}
+
+// ---------- routes ----------
+const TABS = [['#/', 'ear', 'היום'], ['#/read', 'book', 'קריאה'], ['#/path', 'path', 'מסלול'], ['#/settings', 'gear', 'הגדרות']];
+function swap(fn) {
+  leave?.();
+  closeSheet();
+  app.onclick = app.oninput = app.onchange = null;
+  document.body.classList.remove('full');
+  leave = fn() ?? null;
+  scrollTo(0, 0);
+}
+function route() {
+  if (!booted) return;
+  const h = location.hash || '#/';
+  if (inSession()) { if (h !== '#/play') { history.pushState({ play: 1 }, '', '#/play'); askStop(); } return; }
+  if ((!settings.ready || !settings.key || !settings.voice) && h !== '#/setup') { location.replace('#/setup'); return; }
+  if (h === '#/play') { location.replace('#/'); return; }
+  const page = h.split('/')[1];
+  nav.hidden = page === 'setup';
+  nav.innerHTML = `<div>${TABS.map(([u, i, t]) => `<a href="${u}" ${u === (page === 'ask' ? '#/' : `#/${page}`) ? 'aria-current="page"' : ''}>${icon(i)}${t}</a>`).join('')}</div>`;
+  swap(() => ({
+    setup: () => setup(app, () => { prepare(); location.hash = '#/'; }), read: () => (h.split('/')[2] ? readPage(app, h.split('/')[2]) : readIndex(app)),
+    path, settings: settingsPage, ask: askPage,
+  })[page]?.() ?? (page ? undefined : home()));
+}
+
+addEventListener('hashchange', route);
+addEventListener('popstate', () => { if (inSession()) route(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetOpen()) closeSheet(); });
+addEventListener('online', () => { if (booted) { studio.retry(); prepare(); } });
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installer = e; if ((location.hash || '#/') === '#/' && !inSession() && settings.ready) route(); });
+addEventListener('error', (e) => note('error', `${e.message} ${e.filename?.split('/').pop()}:${e.lineno}`));
+addEventListener('unhandledrejection', (e) => note('reject', String(e.reason?.stack ?? e.reason)));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintFrames);
+
+paintFrames();
+try {
+  await loadState();
+  await loadWeek(1);
+  await studio.init();
+  booted = true;
+  route();
+  prepare();
+  player.hebrewVoice();
+  navigator.storage?.persist?.();
+} catch (e) {
+  note('boot', String(e.stack ?? e));
+  app.innerHTML = '<h1>האפליקציה לא נטענה</h1><p>בדוק את החיבור לאינטרנט ורענן את הדף.</p>';
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => note('sw', e.message));

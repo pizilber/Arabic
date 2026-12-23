@@ -1,0 +1,166 @@
+// Reading: tap a word for its meaning and sound. Also the "this recording sounds wrong" sheet.
+import { settings, saveSettings, progress, saveProgress, clips } from './store.js';
+import { week, byId, bare, arKey, wordClip, meaning, itemClips, WORD } from './content.js';
+import { $, esc, ar, icon, mixed, tappable, sheet, closeSheet, toast, trouble, when } from './ui.js';
+import { player } from './player.js';
+import { studio } from './studio.js';
+
+const mark = (id) => progress.reads[id];
+const dot = (v) => `<i class="dot ${v === 1 ? 'y' : v === 0 ? 'n' : ''}"></i>`;
+
+export function readIndex(app) {
+  const part = (p) => `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${p.id}"><span>קטע ${p.n}<small>${esc(p.q)}</small></span>${dot(mark(p.id))}</a>`;
+  const day = (d) => {
+    const m = d.s.map((x) => mark(x.id)), y = m.filter((v) => v === 1).length;
+    return `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${d.id}"><span>יום ${d.n}: ${esc(d.he)}<small>${y ? `${y} מתוך 8 מובנים בקריאה` : '8 משפטים'}</small></span>${dot(y === 8 ? 1 : m.includes(0) ? 0 : undefined)}</a>`;
+  };
+  app.innerHTML = `<h1>קריאה</h1><p class="soft">הקש על מילה כדי לראות פירוש ולשמוע אותה.</p>
+    <section><h2>הסיפור: ${esc(week.story.he)}</h2><div class="rows">${week.story.p.map(part).join('')}</div></section>
+    <section><h2>המשפטים של השבוע</h2><div class="rows">${week.days.map(day).join('')}</div></section>`;
+}
+
+let running = null;
+const halt = () => { running?.abort(); running = null; };
+
+// Plays Arabic; records it first if it is not on the phone yet
+export async function playItem(clip, { rate = 1, signal } = {}) {
+  if (!studio.have.has(clip.key)) {
+    const held = studio.heldUntil('ar');
+    if (held) { toast(`נגמרה מכסת ההקלטות להיום. ממשיך ${when(held)}.`); return false; }
+    if (!navigator.onLine) { toast(trouble('net')); return false; }
+    toast('מקליט…', 15000);
+    studio.want([clip], { front: true });
+    const ok = await player.until(() => studio.have.has(clip.key) || studio.heldUntil('ar') || studio.trouble, 25000, signal);
+    $('#toast').hidden = true;
+    if (!studio.have.has(clip.key)) { toast(studio.trouble ? trouble(studio.trouble.kind) : ok ? 'נגמרה מכסת ההקלטות להיום.' : 'ההקלטה מתעכבת. נסה שוב עוד רגע.'); return false; }
+  }
+  return player.clip(clip.key, { rate: rate * settings.rate, signal });
+}
+
+export function readPage(app, id) {
+  const p = byId.get(id), d = p ? null : week.days.find((x) => x.id === id);
+  if (!p && !d) { location.hash = '#/read'; return; }
+  const lines = p ? p.s : d.s;
+  let open = new Set(), all = false;
+  const list = p ? week.story.p : week.days, at = list.indexOf(p ?? d), nxt = list[at + 1];
+
+  const draw = () => {
+    app.innerHTML = `<div class="top"><a class="icon" href="#/read" aria-label="חזרה לקריאה" style="color:inherit">${icon('back')}</a>
+      <h1 style="flex:1">${p ? `קטע ${p.n}` : esc(d.he)}</h1></div>
+      <div class="bar" style="margin-bottom:12px"><button class="btn small" data-act="play">${icon('play')} השמעה</button>
+        <button class="btn small" data-act="vowels" aria-pressed="${settings.vowels}">${settings.vowels ? 'בלי ניקוד' : 'עם ניקוד'}</button>
+        ${p ? `<button class="btn small" data-act="all" aria-pressed="${all}">${all ? 'בלי פירוש' : 'עם פירוש'}</button>` : ''}</div>
+      ${p ? story() : d.s.map(line).join('')}
+      ${p ? question() : ''}
+      ${nxt ? `<p style="margin-top:22px"><a class="btn" href="#/read/${nxt.id}">${p ? `לקטע ${nxt.n}` : `ליום ${nxt.n}`}</a></p>` : ''}`;
+  };
+  const story = () => (all
+    ? p.s.map((x) => `<div class="line"><div class="text" lang="ar" dir="rtl" data-line="${x.id}">${tappable(x.ar, settings.vowels)}</div><p class="he">${esc(x.he)}</p></div>`).join('')
+    : `<div class="text" lang="ar" dir="rtl">${p.s.map((x) => `<span data-line="${x.id}">${tappable(x.ar, settings.vowels)}</span>`).join(' ')}</div>`);
+  const line = (x) => `<div class="line"><div class="text" lang="ar" dir="rtl" data-line="${x.id}">${tappable(x.ar, settings.vowels)}</div>
+    ${open.has(x.id) ? `<p class="he">${esc(x.he)}</p><p class="soft">${mixed(x.n)}</p>` : ''}
+    <div class="bar" style="margin-top:6px"><button class="btn small" data-act="one" data-id="${x.id}" aria-label="השמעה">${icon('play')}</button>
+    ${open.has(x.id) ? marks(x.id) : `<button class="btn small" data-act="open" data-id="${x.id}">פירוש</button>`}</div></div>`;
+  const marks = (i) => `<button class="btn small" data-act="y" data-id="${i}" aria-pressed="${mark(i) === 1}" ${mark(i) === 1 ? 'style="background:var(--turq);border-color:var(--turq);color:var(--wall)"' : ''}>הבנתי</button>
+    <button class="btn small" data-act="n" data-id="${i}" aria-pressed="${mark(i) === 0}" ${mark(i) === 0 ? 'style="background:var(--red);border-color:var(--red);color:var(--wall)"' : ''}>עוד לא</button>`;
+  const question = () => `<section class="gap-s" style="margin-top:20px"><h2>${esc(p.q)}</h2>${open.has('a') ? `<p>${esc(p.a)}</p><div class="bar">${marks(p.id)}</div>` : `<button class="btn" data-act="answer">להראות תשובה</button>`}</section>`;
+
+  const playAll = async () => {
+    if (running) return halt();
+    const c = (running = new AbortController());
+    try {
+      for (const x of lines) {
+        const el = $(`[data-line="${x.id}"]`, app);
+        el?.classList.add('on');
+        const ok = await playItem(itemClips(x)[0], { signal: c.signal });
+        el?.classList.remove('on');
+        if (!ok) break;
+      }
+    } catch { app.querySelectorAll('.on').forEach((e) => e.classList.remove('on')); } finally { if (running === c) running = null; }
+  };
+
+  app.onclick = async (e) => {
+    const w = e.target.closest('[data-w]');
+    if (w) { halt(); return word(w, byId.get(w.closest('[data-line]').dataset.line)); }
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const { act, id: i } = b.dataset;
+    if (act === 'play') return playAll();
+    if (act === 'one') { halt(); return playItem(itemClips(byId.get(i))[0]); }
+    if (act === 'vowels') await saveSettings({ vowels: !settings.vowels });
+    if (act === 'all') all = !all;
+    if (act === 'open') open.add(i);
+    if (act === 'answer') open.add('a');
+    if (act === 'y' || act === 'n') {
+      const v = act === 'y' ? 1 : 0;
+      if (progress.reads[i] === v) delete progress.reads[i]; else progress.reads[i] = v;
+      await saveProgress();
+    }
+    const y = scrollY;
+    draw();
+    scrollTo(0, y);
+  };
+  draw();
+  return halt;
+}
+
+// The other words of the passage are recorded in the same request, so the next taps are instant
+function neighbours(token, item) {
+  const lines = item.kind === 'l' ? item.part.s : item.day.s, seen = new Set([bare(token)]), out = [wordClip(token)];
+  for (const t of [...item.ar.matchAll(WORD), ...lines.flatMap((x) => [...x.ar.matchAll(WORD)])].map((m) => m[0])) {
+    const c = wordClip(t);
+    if (!seen.has(c.text) && c.text.length > 1) { seen.add(c.text); out.push(c); }
+  }
+  return [out[0], ...studio.missing(out.slice(1)).slice(0, 9)];
+}
+
+function word(el, item) {
+  const t = el.dataset.w;
+  el.classList.add('on');
+  sheet(`<div class="word" lang="ar" dir="rtl">${esc(t)}</div><p style="font-size:20px">${mixed(meaning(t) || 'אין פירוש שמור למילה הזאת.')}</p>
+    <div class="two"><button class="btn" data-act="w">${icon('play')} המילה</button><button class="btn" data-act="s">${icon('play')} המשפט</button></div>
+    <div id="more"><button class="btn quiet" data-act="he">פירוש המשפט</button></div>`,
+  async (a) => {
+    if (a === 'w') {
+      const list = neighbours(t, item);
+      if (!studio.have.has(list[0].key) && !studio.heldUntil('ar')) studio.want(list, { front: true });
+      playItem(list[0]);
+    }
+    if (a === 's') playItem(itemClips(item)[0]);
+    if (a === 'he') $('#more').innerHTML = `<p>${esc(item.he)}</p>`;
+  }, () => el.classList.remove('on'));
+}
+
+// ---------- a recording sounds wrong ----------
+export async function soundsWrong(item) {
+  if (!item || item.kind === 'p') { toast('אפשר לתקן משפט בודד במסך הקריאה.'); return; }
+  const key = arKey(item), old = await clips.get(key);
+  if (!old) return;
+  let take = null;
+  const box = sheet(`<h2>ההקלטה נשמעת לא נכון?</h2>${ar(item.ar)}
+    <label class="field"><span>הטקסט שנשלח להקלטה</span><input type="text" lang="ar" dir="rtl" id="say" value="${esc(old.say)}" style="font-size:22px"></label>
+    <p class="soft">אפשר להקליט שוב כמו שזה, להוסיף ניקוד, או לשנות את הכתיב לפי השמיעה.</p>
+    <div class="two"><button class="btn small" data-act="vowels" style="width:100%">להוסיף ניקוד</button><button class="btn small" data-act="old" style="width:100%">${icon('play')} ההקלטה עכשיו</button></div>
+    <button class="btn main" data-act="rec">להקליט מחדש</button><div id="cmp" hidden class="gap-s"></div>`,
+  async (a, b) => {
+    if (a === 'vowels') $('#say').value = item.ar;
+    if (a === 'old') player.blob(old.wav, { rate: settings.rate });
+    if (a === 'new') player.blob(take.wav, { rate: settings.rate });
+    if (a === 'keep') { await studio.keep(take); closeSheet(); toast('ההקלטה החדשה נשמרה.'); }
+    if (a === 'rec') {
+      b.disabled = true;
+      b.textContent = 'מקליט…';
+      try {
+        take = await studio.retake(key, $('#say', box).value.trim() || old.say);
+        const c = $('#cmp', box);
+        c.hidden = false;
+        c.innerHTML = `<div class="two"><button class="btn" data-act="new">${icon('play')} החדשה</button><button class="btn" data-act="old">${icon('play')} הקודמת</button></div>
+          <div class="two"><button class="btn main" data-act="keep">לשמור את החדשה</button><button class="btn" data-act="close">להשאיר את הקודמת</button></div>`;
+        b.classList.remove('main');
+        player.blob(take.wav, { rate: settings.rate });
+      } catch (e) { toast(trouble(e.kind)); }
+      b.disabled = false;
+      b.textContent = 'להקליט שוב';
+    }
+  });
+}

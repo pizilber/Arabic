@@ -1,0 +1,76 @@
+// Everything the app remembers lives in this phone's browser storage and nowhere else.
+let dbp;
+function db() {
+  dbp ??= new Promise((ok, no) => {
+    const r = indexedDB.open('arabic', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('clips'); };
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  });
+  return dbp;
+}
+async function run(store, mode, fn) {
+  const t = (await db()).transaction(store, mode), q = fn(t.objectStore(store));
+  return new Promise((ok, no) => {
+    t.oncomplete = () => ok(q?.result);
+    t.onerror = t.onabort = () => no(t.error);
+  });
+}
+const table = (name) => ({
+  get: (k) => run(name, 'readonly', (s) => s.get(k)),
+  set: (k, v) => run(name, 'readwrite', (s) => s.put(v, k)),
+  del: (k) => run(name, 'readwrite', (s) => s.delete(k)),
+  keys: () => run(name, 'readonly', (s) => s.getAllKeys()),
+  all: () => run(name, 'readonly', (s) => s.getAll()),
+  clear: () => run(name, 'readwrite', (s) => s.clear()),
+});
+export const kv = table('kv');
+export const clips = table('clips');
+
+const DEFAULTS = {
+  key: '', voice: null, style: '', heVoice: 'Charon', heSpeech: 'auto', mode: 'voice',
+  rate: 1, slow: 0.75, think: 'normal', mic: '', clean: false, awake: true, vowels: false, ready: false, knows: false,
+};
+const EMPTY = { items: {}, reads: {}, days: {}, parts: {}, log: [], asks: [] };
+
+export const settings = { ...DEFAULTS };
+export const progress = structuredClone(EMPTY);
+
+export async function loadState() {
+  Object.assign(settings, DEFAULTS, await kv.get('settings'));
+  Object.assign(progress, structuredClone(EMPTY), await kv.get('progress'));
+}
+export function saveSettings(patch = {}) {
+  Object.assign(settings, patch);
+  return kv.set('settings', { ...settings });
+}
+export const saveProgress = () => kv.set('progress', structuredClone(progress));
+
+export function exportProgress() {
+  return JSON.stringify({ app: 'arabic', v: 1, at: new Date().toISOString(), progress }, null, 1);
+}
+export async function importProgress(text) {
+  const d = JSON.parse(text);
+  if (d.app !== 'arabic' || !d.progress?.items) throw new Error('bad file');
+  Object.assign(progress, structuredClone(EMPTY), d.progress);
+  await saveProgress();
+}
+
+// Rolling technical log the user can copy when something misbehaves. Never contains the key.
+const LOG_MAX = 400;
+let lines = null, timer = 0;
+export async function note(kind, data = '') {
+  lines ??= (await kv.get('log')) ?? [];
+  const text = typeof data === 'string' ? data : JSON.stringify(data);
+  lines.push(`${new Date().toISOString().slice(5, 19)} ${kind} ${text}`.slice(0, 400));
+  if (lines.length > LOG_MAX) lines.splice(0, lines.length - LOG_MAX);
+  clearTimeout(timer);
+  timer = setTimeout(() => kv.set('log', [...lines]), 800);
+}
+export async function readLog() {
+  lines ??= (await kv.get('log')) ?? [];
+  const s = settings;
+  const head = { ua: navigator.userAgent, voice: s.voice?.id, mode: s.mode, mic: s.mic ? 'chosen' : 'default', clean: s.clean, he: s.heSpeech, clips: (await clips.keys()).length };
+  const text = JSON.stringify(head) + '\n' + lines.join('\n');
+  return s.key ? text.replaceAll(s.key, '[key]') : text;
+}
