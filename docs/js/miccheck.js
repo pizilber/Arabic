@@ -32,7 +32,7 @@ export function micCheck() {
           hear(a.wav, ctl.signal).catch((e) => { if (ctl.signal.aborted) throw e; note('miccheck', e.message); out.innerHTML = `<p class="red">${esc(trouble(e.kind))}</p>`; return null; }),
           player.blob(new Blob([a.wav], { type: 'audio/wav' }), { signal: ctl.signal }),
         ]);
-        if (text !== null) { last.text = text; out.innerHTML = text ? `<p style="font-size:21px;font-weight:700">${esc(text)}</p>` : '<p>לא הצלחתי לזהות מילים.</p>'; }
+        if (text) { last.text = text[0] ?? ''; out.innerHTML = text.length ? text.map((t, i) => `<p ${i ? 'class="soft"' : 'style="font-size:21px;font-weight:700"'}>${i ? 'או: ' : ''}${esc(t)}</p>`).join('') : '<p>לא הצלחתי לזהות מילים.</p>'; }
       } catch (e) {
         if (ctl.signal.aborted) return;
         note('mic.fail', `${e.name} ${e.message}`);

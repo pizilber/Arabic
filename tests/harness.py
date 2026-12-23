@@ -34,7 +34,7 @@ class Google:
     def __init__(self):
         self.log, self.fail, self.judge, self.bad_check = [], None, None, []
         self.rng = np.random.default_rng(1); self.lock = threading.Lock(); self.voices = [{'id': 'voice_abc123', 'type': 'prompted', 'display_name': 'ירושלים', 'prompted': {'input': 'A native Palestinian woman in her thirties from East Jerusalem.'}}]
-        self.speed = 1.0; self.blind, self.pending, self.judged = [], None, 0
+        self.speed = 1.0; self.blind, self.pending, self.judged, self.clip, self.last = [], None, 0, None, ''
         self.catalogue = [{'id': 'Kore', 'type': 'prebuilt', 'display_name': 'Kore', 'language_code': 'en-US', 'persona': 'Firm'}, {'id': 'en-us-kira-3', 'type': 'prebuilt', 'display_name': 'Kira', 'language_code': 'en-US', 'accent': 'American', 'persona': 'Warm, Friendly'}, {'id': 'en-us-kirana-1', 'type': 'prebuilt', 'display_name': 'Kirana', 'language_code': 'en-IN'}]
     def tts(self, text, lang):
         with self.lock:
@@ -81,8 +81,10 @@ class Google:
             # hearing: must work without any trace of the right answer
             said = json.dumps([c for c in body['input'] if c['type'] != 'audio'] + [body.get('system_instruction', ''), body['generation_config'] if 'generation_config' in body else ''], ensure_ascii=False)
             self.blind.append(said)
-            self.pending = self.judge(body) if self.judge else {'heard': 'הבנתי את המשפט הזה', 'kind': 'answer', 'score': 2, 'say': ''}
-            text = self.pending['heard']
+            key = [c['data'] for c in body['input'] if c['type'] == 'audio'][0] if not gen else 'gen' + str(len(self.blind))
+            if key != self.clip:   # both listeners get the same recording
+                self.clip, self.pending = key, (self.judge(body) if self.judge else {'heard': 'הבנתי את המשפט הזה', 'kind': 'answer', 'score': 2, 'say': ''})
+            text = self.pending['heard'] if 'transcribe' in m else self.pending.get('heard2', self.pending['heard'])
             if 'transcribe' not in m: text = json.dumps({'text': text}, ensure_ascii=False)
             if gen: return send({'candidates': [{'content': {'parts': [{'text': text}]}}]})
             return send({'id': 'i3', 'status': 'completed', 'steps': [{'type': 'model_output', 'content': [{'type': 'text', 'text': text}]}] if text else []})
@@ -96,7 +98,7 @@ class Google:
         else:
             assert not any(c['type'] == 'audio' for c in body['input']), 'the judge must not get the recording'
             assert self.pending['heard'] in body['input'][0]['text'], 'the judge must get the transcript'
-            ans = {k: self.pending[k] for k in ('kind', 'score', 'say')}; self.judged += 1
+            ans = {**{k: self.pending[k] for k in ('kind', 'score', 'say')}, 'best': self.pending.get('best', 1)}; self.judged += 1; self.last = body['input'][0]['text']
         if gen: return send({'candidates': [{'content': {'parts': [{'text': 'hm', 'thought': True}, {'text': '```json\n' + json.dumps(ans, ensure_ascii=False) + '\n```'}]}}]})
         return send({'id': 'i2', 'status': 'completed', 'steps': [{'type': 'thought'}, {'type': 'model_output', 'content': [{'type': 'text', 'text': json.dumps(ans, ensure_ascii=False)}]}]})
 

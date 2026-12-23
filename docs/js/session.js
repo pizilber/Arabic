@@ -21,7 +21,7 @@ export async function sayParts(parts, signal) {
 
 // Returns null when a spoken question could not be made out
 export async function ask({ text, wav, item, signal, onHeard }) {
-  if (wav) { text = await hear(wav, signal); onHeard?.(text); }
+  if (wav) { const all = await hear(wav, signal); onHeard?.(all[0] ?? ''); text = all.join(' / '); }
   if (!text) return null;
   const r = await explain({ text, item, signal });
   const parts = (r.parts ?? []).filter((p) => p?.text && (p.lang === 'he' || p.lang === 'ar'));

@@ -24,17 +24,20 @@ with sync_playwright() as p:
     until(page, "T.filter(x=>x.includes('play | w1.d1.w4')).length>1", 20000); ok('and replaces the old mark', hist(page, 'w1.d1.w3') == [2]); page.wait_for_timeout(200)
     # nothing about the item leaks into the hearing step
     words = [x['he'] for x in WEEK['days'][0]['drill']] + [x['he'] for x in WEEK['days'][0]['s']]
-    ok(f'the hearing step never sees the answer ({len(g.blind)} requests)', len(g.blind) >= 8 and not any(w in b for b in g.blind for w in words) and all('he-IL' in b for b in g.blind))
+    ok(f'the hearing step never sees the answer ({len(g.blind)} requests)', len(g.blind) >= 16 and not any(w in b for b in g.blind for w in words) and all('he-IL' in b or 'word for word' in b for b in g.blind))
     # a right mark that is wrong can be corrected by hand
     until(page, "T.at(-1).includes('shown')&&T.at(-1).includes('[2,')", 20000); page.click('[data-k=miss]'); page.wait_for_timeout(300); it = page.evaluate("import('/Arabic/js/play.js').then(m=>m.session.view.item.id)"); page.screenshot(path='/tmp/h_miss.png'); page.click('[data-k=next]'); page.wait_for_timeout(400); ok('"עוד לא" corrects a wrong "נכון"', hist(page, it) == [0])
     page.click('[data-k=back]'); page.wait_for_timeout(400); ok('the button for the previous item', page.evaluate("import('/Arabic/js/play.js').then(m=>m.session.view.item.id)") == it and hist(page, it) is None)
     # spoken question: the transcript is what gets answered
     g.judge = lambda b: A('מה זה אומר האות כאן בסוף', 'question'); n = len(g.log); until(page, "T.at(-1).includes('reply')", 30000); q = [b for _, b in g.log[n:] if b.get('model') == 'gemini-3.8-flash'][0]; ok('a spoken question travels as text', 'מה זה אומר האות כאן בסוף' in json.dumps(q, ensure_ascii=False) and not any(c['type'] == 'audio' for c in q['input']))
+    # the two listeners disagree
+    g.judge = lambda b: dict(A('שופם', 'answer', 0), heard2='שוב פעם'); j = g.judged; n = len(page.evaluate('T')); until(page, f"T.slice({n}).some(x=>x.includes('| play')||x.includes(' play |'))", 30000); page.wait_for_timeout(300); ok('one listener is enough to catch a command', g.judged == j)
+    g.judge = lambda b: dict(A('מה זה היה פה', 'answer', 2), heard2='היינו עשרה בבית', best=2); until(page, "T.at(-1).includes('[2,')||T.at(-1).includes('[1.5,')", 40000); ok('the judge gets both versions, and he sees the better one', 'Transcript 1' in g.last and 'Transcript 2' in g.last and 'אמרת: היינו עשרה בבית' in page.inner_text('#app'))
     page.click('[data-k=stop]'); page.click('#sheet [data-act=end]'); page.wait_for_selector('[data-leave]'); page.click('[data-leave]')
     log = [l for l in kv(page)['log'] if ' judge ' in l]; ok('the log shows what was heard', any('שוב פעם' in l and '"again"' in l for l in log)); print('  ', log[0])
     # microphone check
-    g.judge = lambda b: A('אחת שתיים שלוש'); page.goto(URL + '#/settings'); page.wait_for_selector('[data-act=miccheck]'); page.click('[data-act=miccheck]'); says(page, 'דבר עכשיו'); says(page, 'אחת שתיים שלוש', 15000); page.wait_for_timeout(200); page.screenshot(path='/tmp/h_mic.png'); ok('microphone check shows the words', True); page.wait_for_timeout(2500); page.click('#sheet [data-act=close]'); ok('version shown', 'גרסה 2' in page.inner_text('#app'))
+    g.judge = lambda b: A('אחת שתיים שלוש'); page.goto(URL + '#/settings'); page.wait_for_selector('[data-act=miccheck]'); page.click('[data-act=miccheck]'); says(page, 'דבר עכשיו'); says(page, 'אחת שתיים שלוש', 15000); page.wait_for_timeout(200); page.screenshot(path='/tmp/h_mic.png'); ok('microphone check shows the words', True); page.wait_for_timeout(2500); page.click('#sheet [data-act=close]'); ok('version shown', 'גרסה 3' in page.inner_text('#app'))
     # the transcription models are not available: a general model listens, still blind
     g.fail = lambda path, b: (404, {'error': {'code': 404, 'message': 'model not found', 'status': 'NOT_FOUND'}}) if 'transcribe' in path + (b or {}).get('model', '') else None
-    k = len(g.blind); page.click('[data-act=miccheck]'); says(page, 'אחת שתיים שלוש', 20000); ok('fallback listener is blind too', len(g.blind) == k + 1 and 'word for word' in g.blind[-1]); page.click('#sheet [data-act=close]')
+    k = len(g.blind); page.click('[data-act=miccheck]'); says(page, 'אחת שתיים שלוש', 20000); ok('works with only one listener', len(g.blind) == k + 1 and 'word for word' in g.blind[-1]); page.click('#sheet [data-act=close]')
     print('errors', [e for e in page.errors if 'Failed to load' not in e]); ctx.close()

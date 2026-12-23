@@ -14,12 +14,13 @@ const JUDGE_SCHEMA = {
     kind: { type: 'string', enum: ['answer', 'dont_know', 'repeat', 'again', 'slow', 'translate', 'next', 'back', 'question', 'pause', 'stop', 'noise'] },
     score: { type: 'integer', enum: [0, 1, 2] },
     say: { type: 'string', description: 'Hebrew feedback to read aloud, or an empty string' },
+    best: { type: 'integer', enum: [1, 2] },
   },
-  required: ['kind', 'score', 'say'],
+  required: ['kind', 'score', 'say', 'best'],
 };
 
 const JUDGE = `You are the examiner in a listening app. ${LEARNER}
-He heard an Arabic item without seeing it, and then he spoke in Hebrew. You get the transcript of what he said. It was made by speech recognition that knew nothing about the item. Decide what he wanted and, if he answered, whether he understood.
+He heard an Arabic item without seeing it, and then he spoke in Hebrew. You get one or two transcripts of the same recording, made separately by speech recognisers that knew nothing about the item. Decide what he wanted and, if he answered, whether he understood.
 
 "kind":
 - answer: he says what he understood, even a guess or a few words. A sentence with a different meaning is still an answer, a wrong one
@@ -39,7 +40,9 @@ For an answer, "score":
 - 0: the meaning is wrong, or only an unrelated word was caught
 For any other kind the score is 0.
 
-Judge the transcript as it stands. Never credit him with something that is not written there. One allowance: when a single word makes no sense in its place but sounds almost like the right Hebrew word, take it as a recognition slip. Personal endings (שלי, שלך, שלו, שלה, שלנו) count exactly as written.
+Judge the transcripts as they stand. Never credit him with something that is written in neither. When there are two and they differ, each is an honest attempt: if either one, read on its own, shows that he understood, he understood. One more allowance: when a single word makes no sense in its place but sounds almost like the right Hebrew word, take it as a recognition slip. Personal endings (שלי, שלך, שלו, שלה, שלנו) count exactly as written.
+
+"best": the number of the transcript that makes more sense as something he would say, 1 when there is only one.
 
 "say": with score 2 an empty string. With score 1 or 0, at most 14 Hebrew words that name exactly what he missed or mixed up. The app plays the full translation right after, so do not repeat it and do not praise. For any other kind, an empty string.
 ${SPOKEN}`;
@@ -48,18 +51,39 @@ const list = (f) => (f ?? []).map((x) => `${x.ar} = ${x.he}`).join('; ');
 
 // Names and commands are hard to catch in isolation. The right answer is never among the hints.
 const HINTS = ['שוב פעם', 'עוד פעם', 'לאט', 'הלאה', 'הקודם', 'מה הפירוש', 'לא יודע', 'לא הבנתי', 'עצור', 'ראמי', 'מוניר', "ח'אלד", 'עמאן', 'שכם'];
-export const hear = (wav, signal) => transcribe(wav, { hints: HINTS, signal });
+
+// Both listeners work at the same time. Resolves early once "enough" is satisfied by one of them,
+// and never waits long for the slower one. Returns one or two different transcripts.
+export function hear(wav, signal, enough = () => false) {
+  return new Promise((ok, no) => {
+    const got = [null, null];
+    let left = 2, timer = 0, error = null;
+    const finish = () => {
+      clearTimeout(timer);
+      const [a, b] = got;
+      if (a === null && b === null) return no(error);
+      ok([a, b].filter((t, i, all) => t && all.findIndex((x) => x && plainHe(x) === plainHe(t)) === i));
+    };
+    ['hear', 'hear2'].forEach((role, i) => transcribe(role, wav, { hints: HINTS, signal }).then((t) => {
+      got[i] = t;
+      if (--left === 0 || enough(t)) finish();
+      else timer = setTimeout(finish, 2500);
+    }, (e) => { error = i === 0 || !error ? e : error; if (--left === 0 || signal?.aborted) finish(); }));
+  });
+}
 
 // Two separate steps, so that knowing the answer cannot colour what is heard.
 // onHeard gets the transcript as soon as it exists.
 export async function judge(item, wav, { signal, tries = 0, onHeard } = {}) {
-  const heard = await hear(wav, signal);
-  onHeard?.(heard);
-  const done = (kind, score = 0, say = '') => { note('judge', { id: item.id, heard, kind, score, by: 'phone' }); return { heard, kind, score, say }; };
-  if (!plainHe(heard)) return done('noise');
-  if (item.kind === 'w' && sameMeaning(heard, item.he)) return done('answer', 2);
-  const c = command(heard);
-  if (c) return done(c);
+  const exact = (t) => item.kind === 'w' && sameMeaning(t, item.he);
+  const all = (await hear(wav, signal, (t) => exact(t) || !!command(t))).filter((t) => plainHe(t));
+  const done = (heard, kind, score = 0) => { onHeard?.(heard); note('judge', { id: item.id, heard, kind, score, by: 'phone' }); return { heard, kind, score, say: '' }; };
+  if (!all.length) return done('', 'noise');
+  const right = all.find(exact);
+  if (right) return done(right, 'answer', 2);
+  const order = all.find((t) => command(t));
+  if (order) return done(order, command(order));
+  onHeard?.(all[0]);
 
   let about;
   if (item.kind === 'p') {
@@ -69,8 +93,9 @@ export async function judge(item, wav, { signal, tries = 0, onHeard } = {}) {
   } else {
     about = `He heard: ${item.ar}\nMeaning: ${item.he}\nForms worth noticing: ${list(item.f)}`;
   }
-  const r = await think('judge', { system: JUDGE, prompt: `${about}\n${tries ? 'He heard it more than once.\n' : ''}\nTranscript of what he said: "${heard}"`, schema: JUDGE_SCHEMA, signal, timeout: 12000, level: 'low' });
-  note('judge', { id: item.id, heard, kind: r.kind, score: r.score, say: r.say });
+  const r = await think('judge', { system: JUDGE, prompt: `${about}\n${tries ? 'He heard it more than once.\n' : ''}\n${all.map((t, i) => `Transcript ${i + 1}: "${t}"`).join('\n')}`, schema: JUDGE_SCHEMA, signal, timeout: 12000, level: 'low' });
+  const heard = all[(r.best ?? 1) - 1] ?? all[0];
+  note('judge', { id: item.id, heard, other: all.find((t) => t !== heard), kind: r.kind, score: r.score, say: r.say });
   return { ...r, heard };
 }
 
@@ -90,7 +115,7 @@ const EXPLAIN = `You are a patient teacher of spoken Palestinian Arabic. ${LEARN
 Answer his question in Hebrew, in at most 45 words. Say the answer first.
 Return "parts" in the order they should be heard. A part with lang "he" is spoken by a Hebrew voice. A part with lang "ar" is spoken by a Palestinian voice: put there only a word or a short sentence worth hearing, in Palestinian dialect and Arabic script, without vowel marks, six words at most, no more than two such parts.
 Prefer words he already knows. Describe Palestinian usage, not Standard Arabic. If you are not sure, say so instead of guessing.
-His question was written down by speech recognition: Arabic words may appear in Hebrew letters or slightly wrong. Work out from the item which word he means.
+His question was written down by speech recognition: Arabic words may appear in Hebrew letters or slightly wrong. Work out from the item which word he means. A slash separates two versions of the same question.
 ${SPOKEN}`;
 
 export function explain({ text, item, signal }) {

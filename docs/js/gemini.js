@@ -8,8 +8,9 @@ const HOST = 'https://generativelanguage.googleapis.com/v1beta/';
 export const MODELS = {
   ar: ['gemini-3.8-flash-tts'],
   he: ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'],
-  // Writes down what was said without knowing what the right answer is
-  hear: ['gemini-transcribe-1', 'gemini-3.5-transcribe', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
+  // Two listeners of different kinds write down what was said. Neither knows what the right answer is
+  hear: ['gemini-transcribe-1', 'gemini-3.5-transcribe'],
+  hear2: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'],
   judge: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'],
   explain: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
 };
@@ -188,10 +189,10 @@ export async function speak(text, lang, signal) {
 // ---------- hearing ----------
 const BLIND = `Transcribe the recording word for word. The speaker is an Israeli talking Hebrew, possibly with a word of Arabic. There may be running water or other noise. Write only words that are really spoken, in Hebrew letters. If there is no clear speech, return an empty string. Never guess, complete or correct.`;
 
-export async function transcribe(wav, { hints = [], signal, timeout = 9000 } = {}) {
+export async function transcribe(role, wav, { hints = [], signal, timeout = 9000 } = {}) {
   const data = toBase64(wav), audio = { type: 'audio', data, mime_type: 'audio/wav' }, part = { inlineData: { mimeType: 'audio/wav', data } };
   let last;
-  for (const model of await pick(MODELS.hear)) {
+  for (const model of await pick(MODELS[role])) {
     const own = model.includes('transcribe'), schema = { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] };
     const attempts = own ? [
       ['interactions', { model, input: [audio], store: false, generation_config: { transcription_config: { language_codes: ['he-IL'], custom_vocabulary: hints } } }],
