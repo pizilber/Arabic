@@ -10,7 +10,7 @@ const { readError, nextReset } = await import('../docs/js/gemini.js');
 const content = await import('../docs/js/content.js');
 const srs = await import('../docs/js/srs.js');
 const { progress } = await import('../docs/js/store.js');
-const { command, sameMeaning } = await import('../docs/js/intent.js');
+const { command, person, sameMeaning } = await import('../docs/js/intent.js');
 
 const tests = {
   'speech detection matches the original model'() {
@@ -44,8 +44,10 @@ const tests = {
   'spoken commands are understood on the phone'() {
     const want = {again:['שוב פעם','שוב','עוד פעם','עוד פעם.','עוד פעם בבקשה','תשמיע שוב','שוב פעם, בבקשה','אפשר לשמוע שוב?','תחזור על זה','לא שמעתי','לא שמעתי טוב','מה?','מה אמרת','פעם נוספת','אה, שוב','רגע, שוב פעם','עוד הפעם'],
 slow:['לאט','יותר לאט','תשמיע לאט','עוד פעם לאט','לאט יותר בבקשה','שוב, לאט'],next:['הלאה','הבא','תמשיך','דלג','תעבור הלאה','המשפט הבא','קדימה','בוא נמשיך'],back:['הקודם','המשפט הקודם','תחזור אחורה','תחזור למשפט הקודם'],
-translate:['תרגם','מה הפירוש?','מה זה אומר','תרגום בבקשה','מה המשמעות'],dont_know:['לא יודע','לא הבנתי','לא הבנתי כלום','אין לי מושג','לא הצלחתי להבין','אני לא יודע','לא ברור לי','פספסתי'],
-pause:['עצור','רגע','הפסקה','תעצור','חכה רגע'],stop:['מספיק להיום','סיימנו','די','תסיים'],claim:['צדקתי','זה מה שאמרתי','אבל אמרתי נכון','אבל זה מה שאמרתי']};
+translate:['תרגם','מה הפירוש?','מה זה אומר','תרגום בבקשה','מה המשמעות'],dont_know:['לא יודע','לא הבנתי','לא הבנתי כלום','אין לי מושג','לא הצלחתי להבין','אני לא יודע','לא ברור לי','פספסתי','בעצם לא הבנתי'],
+pause:['עצור','רגע','הפסקה','תעצור','חכה רגע'],stop:['מספיק להיום','סיימנו','די','תסיים'],claim:['צדקתי','זה מה שאמרתי','אבל אמרתי נכון','אבל זה מה שאמרתי','רגע, צדקתי','עניתי נכון','צדקת'],
+admit:['טעיתי','אני טעיתי','רגע, טעיתי','סליחה, טעיתי','אופס, טעיתי','בעצם טעיתי','לא הבנתי את הקודם','טעות שלי'],
+flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, טעיתי','לא אמרתי את זה','זה לא מה שאמרתי','לא, אמרתי נכון','זו הייתה טעות','טעות']};
     for (const [k, l] of Object.entries(want)) for (const t of l) assert.equal(command(t), k, t);
   },
   async 'real answers are never taken for commands'() {
@@ -59,6 +61,9 @@ pause:['עצור','רגע','הפסקה','תעצור','חכה רגע'],stop:['מ�
     const w = await content.loadWeek(1);
     for (const d of w.days) for (const x of d.drill) { assert.ok(sameMeaning(x.he, x.he), x.he); for (const y of d.drill) if (y !== x) assert.ok(!sameMeaning(y.he, x.he), `${y.he} / ${x.he}`); }
     assert.ok(sameMeaning('אה, עבודה שלי', 'העבודה שלי')); assert.ok(sameMeaning('אצלנו', 'יש לנו, אצלנו')); assert.ok(!sameMeaning('שוב פעם', 'העבודה שלי')); assert.ok(!sameMeaning('', 'העבודה שלי')); assert.ok(!sameMeaning('העבודה', 'העבודה שלי'));
+  },
+  'two transcripts that disagree on whose it is are noticed'() {
+    assert.notEqual(person('העבודה שלי'), person('העבודה שלו')); assert.equal(person('העבודה שלנו'), person('ההורים שלנו')); assert.equal(person('העבודה'), -1); assert.notEqual(person('איתי'), person('איתו'));
   },
   async 'five days of study'() {
     const w = await content.loadWeek(1), real = Date.now;

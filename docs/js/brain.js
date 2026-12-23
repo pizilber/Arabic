@@ -2,7 +2,7 @@
 import { think, transcribe } from './gemini.js';
 import { week, bare } from './content.js';
 import { note } from './store.js';
-import { command, plainHe, sameMeaning } from './intent.js';
+import { command, person, plainHe, sameMeaning } from './intent.js';
 
 const LEARNER = `The learner is a native Hebrew speaker who is training his ear for spoken Palestinian Arabic (urban, Jerusalem area). He knows about 1000 words on their own but struggles to catch them inside a sentence. Address him in the masculine singular. He listens hands-free, often with housework or traffic around him, so expect running water, noise, pauses and half sentences in his recordings.`;
 
@@ -11,7 +11,7 @@ const SPOKEN = `Everything you write in Hebrew is read aloud to him. Use short n
 const JUDGE_SCHEMA = {
   type: 'object',
   properties: {
-    kind: { type: 'string', enum: ['answer', 'dont_know', 'repeat', 'again', 'slow', 'translate', 'next', 'back', 'question', 'pause', 'stop', 'noise'] },
+    kind: { type: 'string', enum: ['answer', 'dont_know', 'repeat', 'again', 'slow', 'translate', 'next', 'claim', 'admit', 'question', 'pause', 'stop', 'noise', 'unclear'] },
     score: { type: 'integer', enum: [0, 1, 2] },
     say: { type: 'string', description: 'Hebrew feedback to read aloud, or an empty string' },
     best: { type: 'integer', enum: [1, 2] },
@@ -29,10 +29,12 @@ He heard an Arabic item without seeing it, and then he spoke in Hebrew. You get 
 - again: he wants to hear it once more
 - slow: he wants to hear it slowly
 - translate: he asks for the meaning of the whole item
-- next, back: he wants to move on, or to return to the previous item
+- next: he wants to move on
+- claim, admit: he says that his last answer was right after all, or that it was wrong
 - question: he asks about a word, the grammar, the pronunciation or the situation
 - pause, stop: he wants to pause, or to finish for today
 - noise: fragments without sense, or words clearly meant for someone else in the room
+- unclear: the two transcripts disagree on the very detail that decides the score, such as whose, who, a number, or yes and no. Not allowed with a single transcript, or when he has already been asked to repeat
 
 For an answer, "score":
 - 2: the meaning is right. Paraphrases, other word order, a missing filler word or a near synonym still count
@@ -40,7 +42,7 @@ For an answer, "score":
 - 0: the meaning is wrong, or only an unrelated word was caught
 For any other kind the score is 0.
 
-Judge the transcripts as they stand. Never credit him with something that is written in neither. When there are two and they differ, each is an honest attempt: if either one, read on its own, shows that he understood, he understood. One more allowance: when a single word makes no sense in its place but sounds almost like the right Hebrew word, take it as a recognition slip. Personal endings (שלי, שלך, שלו, שלה, שלנו) count exactly as written.
+Judge the transcripts as they stand. Never credit him with something that is written in neither. When there are two, compare them. What appears in both was said. Where they differ, prefer the wording that makes sense by itself, and not the one that happens to be closer to the right answer. If he corrects himself while speaking, his last version counts. One allowance: when a single word makes no sense in its place but sounds almost like the right Hebrew word, take it as a recognition slip. Personal endings (שלי, שלך, שלו, שלה, שלנו) count exactly as written.
 
 "best": the number of the transcript that makes more sense as something he would say, 1 when there is only one.
 
@@ -50,7 +52,7 @@ ${SPOKEN}`;
 const list = (f) => (f ?? []).map((x) => `${x.ar} = ${x.he}`).join('; ');
 
 // Names and commands are hard to catch in isolation. The right answer is never among the hints.
-const HINTS = ['שוב פעם', 'עוד פעם', 'לאט', 'הלאה', 'הקודם', 'מה הפירוש', 'לא יודע', 'לא הבנתי', 'עצור', 'ראמי', 'מוניר', "ח'אלד", 'עמאן', 'שכם'];
+const HINTS = ['שוב פעם', 'עוד פעם', 'לאט', 'הלאה', 'טעיתי', 'צדקתי', 'מה הפירוש', 'לא יודע', 'לא הבנתי', 'עצור', 'ראמי', 'מוניר', "ח'אלד", 'עמאן', 'שכם'];
 
 // Both listeners work at the same time. Resolves early once "enough" is satisfied by one of them,
 // and never waits long for the slower one. Returns one or two different transcripts.
@@ -74,16 +76,23 @@ export function hear(wav, signal, enough = () => false) {
 
 // Two separate steps, so that knowing the answer cannot colour what is heard.
 // onHeard gets the transcript as soon as it exists.
-export async function judge(item, wav, { signal, tries = 0, onHeard } = {}) {
+// earlier: what was heard the first time, when he was asked to repeat because the listeners disagreed.
+export async function judge(item, wav, { signal, tries = 0, onHeard, earlier = null } = {}) {
   const exact = (t) => item.kind === 'w' && sameMeaning(t, item.he);
-  const all = (await hear(wav, signal, (t) => exact(t) || !!command(t))).filter((t) => plainHe(t));
-  const done = (heard, kind, score = 0) => { onHeard?.(heard); note('judge', { id: item.id, heard, kind, score, by: 'phone' }); return { heard, kind, score, say: '' }; };
+  const order = (t) => (exact(t) ? null : command(t));
+  const all = (await hear(wav, signal, (t) => !!order(t))).filter((t) => plainHe(t));
+  onHeard?.(all);
+  const done = (heard, kind, score = 0) => { note('judge', { id: item.id, heard, other: all.find((t) => t !== heard), kind, score, by: 'phone' }); return { heard, all, kind, score, say: '' }; };
   if (!all.length) return done('', 'noise');
+  const told = all.find(order);
+  if (told) return done(told, order(told));
   const right = all.find(exact);
-  if (right) return done(right, 'answer', 2);
-  const order = all.find((t) => command(t));
-  if (order) return done(order, command(order));
-  onHeard?.(all[0]);
+  if (right) {
+    // "his work" against "my work": the one difference this drill is about
+    const clash = all.some((t) => person(t) >= 0 && person(t) !== person(right));
+    if (!clash) return done(right, 'answer', 2);
+    return earlier ? done(right, 'answer', 1.5) : done(right, 'unclear');
+  }
 
   let about;
   if (item.kind === 'p') {
@@ -93,10 +102,12 @@ export async function judge(item, wav, { signal, tries = 0, onHeard } = {}) {
   } else {
     about = `He heard: ${item.ar}\nMeaning: ${item.he}\nForms worth noticing: ${list(item.f)}`;
   }
-  const r = await think('judge', { system: JUDGE, prompt: `${about}\n${tries ? 'He heard it more than once.\n' : ''}\n${all.map((t, i) => `Transcript ${i + 1}: "${t}"`).join('\n')}`, schema: JUDGE_SCHEMA, signal, timeout: 12000, level: 'low' });
+  const r = await think('judge', { system: JUDGE, prompt: `${about}\n${tries ? 'He heard it more than once.\n' : ''}${earlier ? `He was asked to repeat, because the first time was unclear: ${earlier.map((t) => `"${t}"`).join(' or ')}. Decide now.\n` : ''}\n${all.map((t, i) => `Transcript ${i + 1}: "${t}"`).join('\n')}`, schema: JUDGE_SCHEMA, signal, timeout: 12000, level: 'low' });
   const heard = all[(r.best ?? 1) - 1] ?? all[0];
   note('judge', { id: item.id, heard, other: all.find((t) => t !== heard), kind: r.kind, score: r.score, say: r.say });
-  return { ...r, heard };
+  // still unclear after a second try: explain it, and let it come back in the last round
+  if (r.kind === 'unclear' && earlier) return { ...r, all, heard, kind: 'answer', score: 1 };
+  return { ...r, all, heard, kind: r.kind === 'unclear' && all.length < 2 ? 'noise' : r.kind };
 }
 
 const PARTS = {

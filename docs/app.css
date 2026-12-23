@@ -81,8 +81,8 @@ bdi[lang=ar]{font-size:1.18em}
 .star g{transform-origin:50% 50%;transform-box:view-box}
 .star .a,.star .b{fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round}
 .star circle{fill:currentColor}
-.play .star .b{animation:turn 9s linear infinite}
-.think .star .a{animation:turn 2.4s linear infinite reverse}.think .star .b{animation:turn 2.4s linear infinite}
+.play .star g.b{animation:turn 9s linear infinite}
+.think .star g.a{animation:turn 2.4s linear infinite reverse}.think .star g.b{animation:turn 2.4s linear infinite}
 .listen .star{color:var(--turq)}.listen .star g{transform:scale(calc(1 + var(--l,0)*.45));transition:transform .08s}
 .wait .star{opacity:.45}
 @keyframes turn{to{transform:rotate(360deg)}}

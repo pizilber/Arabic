@@ -63,7 +63,7 @@ function faceOf(v) {
   if (v.reply) return `<p class="soft">${esc(v.reply.q)}</p>${v.reply.parts.map((p) => (p.lang === 'ar' ? ar(p.text) : `<p class="he">${esc(p.text)}</p>`)).join('')}`;
   const it = v.item;
   if (!it) return v.phase === 'intro' ? `<h2>${esc(v.intro)}</h2>` : star;
-  if (v.phase === 'think' && v.heard) return `${star}<p class="said">שמעתי: ${esc(v.heard)}</p>`;
+  if (v.phase === 'think' && v.heard?.length) return `${star}<p class="said">שמעתי: ${v.heard.map(esc).join('<br>או: ')}</p>`;
   if (!v.shown) return v.phase === 'ask' || (it.kind === 'p' && v.phase === 'listen') ? `${star}<p class="he">${esc(it.q)}</p>` : star;
   if (it.kind === 'p') {
     if (v.line >= 0) return `${ar(it.s[v.line].ar)}<p class="he">${esc(it.s[v.line].he)}</p>`;
@@ -88,7 +88,7 @@ function keysOf(v) {
   const k = (id, ic, t, c = '') => `<button data-k="${id}" class="${c}">${icon(ic)}<span>${t}</span></button>`;
   if (!v.voice) return k('again', 'again', 'שוב') + k('slow', 'slow', 'לאט') + k('translate', 'text', 'פירוש') + k('miss', 'no', 'עוד לא', 'n') + k('got', 'yes', 'הבנתי', 'y');
   const over = v.shown && !v.reply && v.result && v.result.score !== null;
-  return k('again', 'again', 'שוב') + k('slow', 'slow', 'לאט') + (over ? (v.result.score < 1.5 ? k('got', 'yes', 'הבנתי', 'y') : k('miss', 'no', 'עוד לא', 'n')) : k('translate', 'text', 'פירוש')) + k('ask', 'ask', 'שאלה') + k('next', 'next', 'הבא');
+  return k('again', 'again', 'שוב') + k('slow', 'slow', 'לאט') + (over ? (v.result.score < 1.5 ? k('got', 'yes', 'צדקתי', 'y') : k('miss', 'no', 'טעיתי', 'n')) : k('translate', 'text', 'פירוש')) + k('ask', 'ask', 'שאלה') + k('next', 'next', 'הבא');
 }
 
 function finish(s, leave) {
