@@ -5,7 +5,7 @@ import { encodeWav } from './wav.js';
 import { week, dayClips } from './content.js';
 import { $, esc, icon, toast, trouble, when } from './ui.js';
 import { player } from './player.js';
-import { mic } from './mic.js';
+import { micCheck } from './miccheck.js';
 import { studio } from './studio.js';
 
 // The combination that passed the listening test in AI Studio: this voice with this instruction
@@ -133,26 +133,13 @@ export function setup(app, done) {
         if (made.sample) hear(made.sample);
       } catch (x) { note('design.fail', x.message); toast(trouble(x.kind)); b.disabled = false; b.textContent = 'ליצור ולהשמיע'; }
     }
-    if (act === 'mic') testMic(b);
+    if (act === 'mic') {
+      const r = await micCheck();
+      if (r.spoke) { heard = r.text ? `הבנתי: ${r.text}` : 'המיקרופון שומע אותך.'; await saveSettings({ mode: 'voice' }); }
+      if (here()) draw();
+    }
     if (act === 'skip') { await saveSettings({ mode: 'quiet' }); toast('בסדר. תמיד אפשר להפעיל במסך הראשי.'); }
     if (act === 'done') { await saveSettings({ ready: true }); done(); }
-  };
-
-  const testMic = async (b) => {
-    b.disabled = true;
-    try {
-      await mic.start();
-      b.textContent = 'דבר עכשיו';
-      const a = await mic.listen({ wait: 8000 });
-      heard = a.spoke ? 'שמעתי אותך. ככה זה נשמע:' : 'לא נקלט דיבור. נסה לקרב את הטלפון, או לבחור מיקרופון אחר בהגדרות.';
-      if (a.spoke) await saveSettings({ mode: 'voice' });
-      draw();
-      if (a.spoke) await player.blob(new Blob([a.wav], { type: 'audio/wav' }));
-    } catch (e) {
-      note('mic.fail', `${e.name} ${e.message}`);
-      heard = trouble(e.name === 'NotAllowedError' ? 'mic-denied' : 'mic');
-      draw();
-    } finally { mic.stop(); }
   };
 
   draw();

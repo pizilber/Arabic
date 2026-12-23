@@ -98,7 +98,7 @@ class Studio extends EventTarget {
       this.hold[lang] = e.until;
       this.holdKind = { ...this.holdKind, [lang]: kind };
       await kv.set('hold', this.hold);
-    } else if (kind === 'net' || kind === 'busy') {
+    } else if (['net', 'busy', 'slow'].includes(kind)) {
       this.hold[lang] = Date.now() + 20000;
     } else if (['key', 'credit', 'nofree', 'missing', 'blocked'].includes(kind)) {
       this.trouble = { lang, kind, message: e.message };

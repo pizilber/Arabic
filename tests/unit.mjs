@@ -10,6 +10,7 @@ const { readError, nextReset } = await import('../docs/js/gemini.js');
 const content = await import('../docs/js/content.js');
 const srs = await import('../docs/js/srs.js');
 const { progress } = await import('../docs/js/store.js');
+const { command, sameMeaning } = await import('../docs/js/intent.js');
 
 const tests = {
   'speech detection matches the original model'() {
@@ -39,6 +40,25 @@ const tests = {
     assert.equal(e(404, 'voice not found').kind, 'missing'); assert.equal(e(503, 'overloaded').kind, 'busy'); assert.equal(e(402, 'x').kind, 'credit'); assert.equal(e(400, 'bad field').kind, 'bad');
     const t = nextReset(Date.UTC(2026, 11, 23, 20)); // noon in Los Angeles
     assert.equal(new Date(t).toISOString().slice(0, 16), '2026-12-24T08:01');
+  },
+  'spoken commands are understood on the phone'() {
+    const want = {again:['שוב פעם','שוב','עוד פעם','עוד פעם.','עוד פעם בבקשה','תשמיע שוב','שוב פעם, בבקשה','אפשר לשמוע שוב?','תחזור על זה','לא שמעתי','לא שמעתי טוב','מה?','מה אמרת','פעם נוספת','אה, שוב','רגע, שוב פעם','עוד הפעם'],
+slow:['לאט','יותר לאט','תשמיע לאט','עוד פעם לאט','לאט יותר בבקשה','שוב, לאט'],next:['הלאה','הבא','תמשיך','דלג','תעבור הלאה','המשפט הבא','קדימה','בוא נמשיך'],back:['הקודם','המשפט הקודם','תחזור אחורה','תחזור למשפט הקודם'],
+translate:['תרגם','מה הפירוש?','מה זה אומר','תרגום בבקשה','מה המשמעות'],dont_know:['לא יודע','לא הבנתי','לא הבנתי כלום','אין לי מושג','לא הצלחתי להבין','אני לא יודע','לא ברור לי','פספסתי'],
+pause:['עצור','רגע','הפסקה','תעצור','חכה רגע'],stop:['מספיק להיום','סיימנו','די','תסיים'],claim:['צדקתי','זה מה שאמרתי','אבל אמרתי נכון','אבל זה מה שאמרתי']};
+    for (const [k, l] of Object.entries(want)) for (const t of l) assert.equal(command(t), k, t);
+  },
+  async 'real answers are never taken for commands'() {
+    const none = ['העבודה שלי','אחותי גדולה ממני בהרבה','היינו עשרה בבית ועכשיו אנחנו פחות','לא היה לנו זמן ובכל זאת עזרנו להם','מה זה תואם','מה אתה עושה עכשיו אני מבשל','איך קוראים לאח שלך ובן כמה הוא','מה למדתם ומאיזו אוניברסיטה סיימתם','מחר אבקר אתכם אחר הצהריים','אני רוצה ללמוד ערבית','הבית הזה מוצא חן בעיניי','למה אומרים כאן נון','לא אהבתי את העבודה','פעם הייתי במכונית','הוא אמר לי','אמר לי','מה ההבדל בין שוב ועוד פעם','אני לא יודע איפה המפתח','איתו','לידנו','נהיינו'];
+    for (const t of none) assert.equal(command(t), null, t);
+    const w = await content.loadWeek(1);
+    for (const d of w.days) for (const x of [...d.drill, ...d.s, ...d.s.flatMap((y) => y.f), ...d.part.s]) for (const m of [x.he, ...x.he.split(',')]) assert.equal(command(m), null, m);
+    for (const p of w.story.p) assert.equal(command(p.a), null);
+  },
+  async 'a word form counts only when the ending is right'() {
+    const w = await content.loadWeek(1);
+    for (const d of w.days) for (const x of d.drill) { assert.ok(sameMeaning(x.he, x.he), x.he); for (const y of d.drill) if (y !== x) assert.ok(!sameMeaning(y.he, x.he), `${y.he} / ${x.he}`); }
+    assert.ok(sameMeaning('אה, עבודה שלי', 'העבודה שלי')); assert.ok(sameMeaning('אצלנו', 'יש לנו, אצלנו')); assert.ok(!sameMeaning('שוב פעם', 'העבודה שלי')); assert.ok(!sameMeaning('', 'העבודה שלי')); assert.ok(!sameMeaning('העבודה', 'העבודה שלי'));
   },
   async 'five days of study'() {
     const w = await content.loadWeek(1), real = Date.now;

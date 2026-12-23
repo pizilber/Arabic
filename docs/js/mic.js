@@ -12,6 +12,7 @@ class Mic {
   ctx = null;
   stream = null;
   sink = null;
+  past = []; // the last third of a second, in case he answers before we start listening
   level = 0;
 
   get open() { return !!this.stream?.active; }
@@ -54,7 +55,9 @@ class Mic {
     let s = 0;
     for (let i = 0; i < f.length; i++) s += f[i] * f[i];
     this.level = Math.sqrt(s / f.length);
-    this.sink?.(f, this.level);
+    if (this.sink) return this.sink(f, this.level);
+    this.past.push(f);
+    if (this.past.length > 10) this.past.shift();
   }
 
   // Resolves {spoke, wav, sec}. onState(level, speaking) runs for every frame.
@@ -65,7 +68,7 @@ class Mic {
     this.vad.reset();
     return new Promise((ok, no) => {
       if (signal?.aborted) return no(aborted());
-      const kept = [], hits = [];
+      const kept = this.past.splice(0), hits = [];
       let loud = 0.004, speaking = false, quiet = 0, voicedMs = 0, t = 0, from = 0, frames = 0, topP = 0, topL = 0;
       const close = () => { this.sink = null; clearInterval(dog); signal?.removeEventListener('abort', stop); };
       const stop = () => { close(); no(aborted()); };
@@ -78,7 +81,7 @@ class Mic {
         part.forEach((f, i) => { x.set(f, i * Vad.FRAME); for (const v of f) peak = Math.max(peak, Math.abs(v)); });
         const g = Math.min(20, 0.8 / Math.max(peak, 1e-4));
         for (let i = 0; i < x.length; i++) x[i] *= g;
-        ok({ spoke: true, wav: encodeWav(x, 16000), sec: x.length / 16000 });
+        ok({ spoke: true, wav: encodeWav(x, 16000), sec: x.length / 16000, level: topL });
       };
       // if the phone stops delivering sound, do not hang forever
       const dog = setInterval(() => {

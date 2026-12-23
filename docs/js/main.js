@@ -9,6 +9,8 @@ import { ask, sayParts } from './session.js';
 import { begin, inSession, askStop } from './play.js';
 import { readIndex, readPage, playItem, soundsWrong } from './reader.js';
 import { setup } from './setup.js';
+import { micCheck } from './miccheck.js';
+import { VERSION } from './version.js';
 import { $, esc, ar, icon, paintFrames, toast, sheet, closeSheet, sheetOpen, trouble, when, count } from './ui.js';
 
 const app = $('#app'), nav = $('#nav');
@@ -71,7 +73,7 @@ function home() {
 function howTo() {
   sheet(`<h2>איך זה עובד</h2>
     <p><b>עונה בקול:</b> שומעים משפט, ואחרי הצליל אומרים בעברית מה הבנת. אם פספסת משהו תשמע מה, ואז פירוש, לאט ורגיל. מה שלא היה ברור חוזר בסוף ובימים הבאים.</p>
-    <p>במקום תשובה אפשר להגיד: "עוד פעם", "לאט", "מה הפירוש", "הלאה", "עצור", או לשאול כל שאלה על מה ששמעת.</p>
+    <p>במקום תשובה אפשר להגיד: "שוב פעם", "לאט", "מה הפירוש", "הלאה", "הקודם" או "עצור", ולשאול כל שאלה על מה ששמעת. אם ענית נכון וסומן לא נכון, תגיד "צדקתי".</p>
     <p><b>רק מקשיב:</b> משפט, רגע לחשוב, פירוש ושוב המשפט. בלי מיקרופון. אפשר לסמן "הבנתי" או "עוד לא".</p>
     <p><b>כפתורי האוזנייה:</b> עצירה והמשך עובדים כרגיל, "הבא" מדלג ו"הקודם" משמיע שוב.</p><button class="btn" data-act="close">הבנתי</button>`);
 }
@@ -113,6 +115,7 @@ function askPage() {
     try {
       busy = 'think'; draw();
       const r = await ask({ ...opt, signal: ctl.signal });
+      if (!r) { toast('לא הצלחתי להבין את השאלה. נסה שוב, או כתוב אותה.', 5000); return; }
       busy = 'say'; draw();
       await sayParts(r.parts, ctl.signal);
     } catch (e) { if (!ctl.signal.aborted) { note('ask.fail', e.message); toast(trouble(e.kind)); } } finally { busy = ''; if (location.hash === '#/ask') draw(); }
@@ -178,6 +181,7 @@ function settingsPage() {
     <section><h2>תשובה בקול</h2><div class="gap">
       <label class="field"><span>כמה זמן לחכות לתשובה</span>${sel('think', [['short', 'קצר'], ['normal', 'רגיל'], ['long', 'ארוך']])}</label>
       <label class="field"><span>מיקרופון</span>${sel('mic', [['', 'ברירת המחדל של הטלפון'], ...devs.map((d) => [d.deviceId, d.label || 'מיקרופון'])])}</label>
+      <button class="btn small" data-act="miccheck" style="width:100%">בדיקת מיקרופון</button>
       ${sw('clean', 'סינון רעש', 'עוזר ליד ברז פתוח, אבל באוזניית Bluetooth הוא עלול להוריד את איכות השמע')}
       ${sw('awake', 'להשאיר את המסך דולק בזמן האזנה', 'אפשר לנעול אותו בכל רגע, וההאזנה ממשיכה')}</div></section>
     <section><h2>הקלטות</h2><div class="gap">
@@ -186,7 +190,7 @@ function settingsPage() {
       <p class="soft">בקשות קול שנשלחו היום: ${ttsN} בערבית, ${heN} בעברית.</p>
       <div class="two"><button class="btn small" data-act="retry" style="width:100%">לנסות עכשיו</button><button class="btn small" data-act="doubts" style="width:100%">הקלטות לבדיקה</button></div></div></section>
     <section><h2>גיבוי ההתקדמות</h2><div class="two"><button class="btn small" data-act="export" style="width:100%">לשמור לקובץ</button><button class="btn small" data-act="import" style="width:100%">לטעון מקובץ</button></div></section>
-    <section><h2>תקלות</h2><div class="gap-s"><p class="soft">אם משהו לא עובד, העתק את היומן והדבק אותו בצ'אט עם Claude. המפתח לא נכלל בו.</p><button class="btn small" data-act="log">להעתיק את יומן התקלות</button><button class="btn small quiet" data-act="setup">המפתח, הקול והמיקרופון</button></div></section>`;
+    <section><h2>תקלות</h2><div class="gap-s"><p class="soft">אם משהו לא עובד, העתק את היומן והדבק אותו בצ'אט עם Claude. הוא כולל את מה שהאפליקציה שמעה אותך אומר, אבל לא את המפתח.</p><button class="btn small" data-act="log">להעתיק את יומן התקלות</button><button class="btn small quiet" data-act="setup">המפתח, הקול והמיקרופון</button><p class="soft" style="text-align:center">גרסה ${VERSION}</p></div></section>`;
   };
   app.onclick = async (e) => {
     const s = e.target.closest('[data-sw]'), b = e.target.closest('[data-act]');
@@ -197,6 +201,7 @@ function settingsPage() {
     if (a === 'setup') location.hash = '#/setup';
     if (a === 'retry') { studio.retry(); prepare(); toast('ממשיך להקליט.'); }
     if (a === 'doubts') doubts();
+    if (a === 'miccheck') micCheck();
     if (a === 'log') {
       const t = await readLog();
       try { await navigator.clipboard.writeText(t); toast('היומן הועתק.'); } catch { save('arabic-log.txt', t); }
@@ -269,6 +274,18 @@ function route() {
     path, settings: settingsPage, ask: askPage,
   })[page]?.() ?? (page ? undefined : home()));
 }
+
+// A new version replaces the running one as soon as nothing is being studied
+let checked = Date.now();
+async function update() {
+  if (document.hidden || inSession() || sheetOpen() || Date.now() - checked < 60000) return;
+  checked = Date.now();
+  try {
+    const t = await (await fetch('js/version.js', { cache: 'no-cache' })).text(), v = +/VERSION = (\d+)/.exec(t)?.[1];
+    if (v > VERSION && !inSession() && !/^#\/(setup|ask)/.test(location.hash)) location.reload();
+  } catch { /* offline */ }
+}
+document.addEventListener('visibilitychange', update);
 
 addEventListener('hashchange', route);
 addEventListener('popstate', () => { if (inSession()) route(); });

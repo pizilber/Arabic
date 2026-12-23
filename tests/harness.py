@@ -34,7 +34,7 @@ class Google:
     def __init__(self):
         self.log, self.fail, self.judge, self.bad_check = [], None, None, []
         self.rng = np.random.default_rng(1); self.lock = threading.Lock(); self.voices = [{'id': 'voice_abc123', 'type': 'prompted', 'display_name': 'ירושלים', 'prompted': {'input': 'A native Palestinian woman in her thirties from East Jerusalem.'}}]
-        self.speed = 1.0
+        self.speed = 1.0; self.blind, self.pending, self.judged = [], None, 0
         self.catalogue = [{'id': 'Kore', 'type': 'prebuilt', 'display_name': 'Kore', 'language_code': 'en-US', 'persona': 'Firm'}, {'id': 'en-us-kira-3', 'type': 'prebuilt', 'display_name': 'Kira', 'language_code': 'en-US', 'accent': 'American', 'persona': 'Warm, Friendly'}, {'id': 'en-us-kirana-1', 'type': 'prebuilt', 'display_name': 'Kirana', 'language_code': 'en-IN'}]
     def tts(self, text, lang):
         with self.lock:
@@ -55,7 +55,7 @@ class Google:
             f = self.fail(path, body)
             if f == 'net': return route.abort('internetdisconnected')
             if f: return send(f[1], f[0])
-        if path.startswith('models?'): return send({'models': [{'name': f'models/{m}'} for m in ('gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.5-flash-lite', 'gemini-3.8-flash')]})
+        if path.startswith('models?'): return send({'models': [{'name': f'models/{m}'} for m in ('gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-transcribe-1', 'gemini-3.5-transcribe')]})
         if path.startswith('voices?'):
             q = urllib.parse.parse_qs(path.split('?')[1])
             if 'search' not in q: return send({'voices': self.voices})
@@ -77,6 +77,15 @@ class Google:
             x = self.tts(t, 'he' if re.search('[\u05D0-\u05EA]', t) else 'ar')
             if gen: return send({'candidates': [{'content': {'parts': [{'inlineData': {'mimeType': 'audio/L16;codec=pcm;rate=24000', 'data': base64.b64encode(wav(x)[44:]).decode()}}]}}]})
             return send({'id': 'i1', 'status': 'completed', 'steps': [{'type': 'model_output', 'content': [{'type': 'audio', 'mime_type': 'audio/wav', 'data': base64.b64encode(wav(x)).decode()}]}]})
+        if 'transcribe' in m or 'text' in (((body.get('response_format') or {}).get('schema') or {}).get('properties') or {}):
+            # hearing: must work without any trace of the right answer
+            said = json.dumps([c for c in body['input'] if c['type'] != 'audio'] + [body.get('system_instruction', ''), body['generation_config'] if 'generation_config' in body else ''], ensure_ascii=False)
+            self.blind.append(said)
+            self.pending = self.judge(body) if self.judge else {'heard': 'הבנתי את המשפט הזה', 'kind': 'answer', 'score': 2, 'say': ''}
+            text = self.pending['heard']
+            if 'transcribe' not in m: text = json.dumps({'text': text}, ensure_ascii=False)
+            if gen: return send({'candidates': [{'content': {'parts': [{'text': text}]}}]})
+            return send({'id': 'i3', 'status': 'completed', 'steps': [{'type': 'model_output', 'content': [{'type': 'text', 'text': text}]}] if text else []})
         schema = body['response_format']['schema']
         if schema['type'] == 'array':
             n = sum(c['type'] == 'audio' for c in body['input'])
@@ -85,7 +94,9 @@ class Google:
         elif 'parts' in schema['properties']:
             ans = {'heard': 'מה ההבדל בין אחרי לאחר כך', 'parts': [{'lang': 'he', 'text': 'אחרי בא לפני שם עצם.'}, {'lang': 'ar', 'text': 'بعد الشغل'}, {'lang': 'he', 'text': 'ואחר כך עומד לבד.'}, {'lang': 'ar', 'text': 'بعدين رحت'}]}
         else:
-            ans = self.judge(body) if self.judge else {'heard': 'הבנתי את המשפט', 'kind': 'answer', 'score': 2, 'say': ''}
+            assert not any(c['type'] == 'audio' for c in body['input']), 'the judge must not get the recording'
+            assert self.pending['heard'] in body['input'][0]['text'], 'the judge must get the transcript'
+            ans = {k: self.pending[k] for k in ('kind', 'score', 'say')}; self.judged += 1
         if gen: return send({'candidates': [{'content': {'parts': [{'text': 'hm', 'thought': True}, {'text': '```json\n' + json.dumps(ans, ensure_ascii=False) + '\n```'}]}}]})
         return send({'id': 'i2', 'status': 'completed', 'steps': [{'type': 'thought'}, {'type': 'model_output', 'content': [{'type': 'text', 'text': json.dumps(ans, ensure_ascii=False)}]}]})
 

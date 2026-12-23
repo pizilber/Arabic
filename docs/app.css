@@ -129,4 +129,4 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--turq)}
 .chat [lang=ar]{font-size:24px}
 @media (max-height:640px){.stage .sign{min-height:200px}.star{width:96px;height:96px}.keys button{min-height:60px}.sign .ar{font-size:27px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.under{position:relative}.flag{position:absolute;top:4px;inset-inline-end:0;color:var(--soft)}
+.under{position:relative}.flag,.prev{position:absolute;top:4px;inset-inline-end:0;color:var(--soft)}.prev{inset-inline:0 auto}

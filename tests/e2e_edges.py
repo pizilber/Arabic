@@ -14,7 +14,7 @@ with sync_playwright() as p:
     ok('sound stopped by the phone pauses the session', page.evaluate("import('/Arabic/js/play.js').then(m=>m.session.view.paused)")); page.click('[data-k=toggle]'); until(page, "T.at(-1).includes('listen | w1.d1.w3')", 8000); ok('and it goes on afterwards', True)
     page.evaluate("import('/Arabic/js/player.js').then(m=>m.player.bed.pause())"); page.wait_for_timeout(1500); ok('the quiet bed restarts by itself', page.evaluate("import('/Arabic/js/player.js').then(m=>!m.player.bed.paused)"))
     # spoken stop
-    g.judge = lambda b: A('stop', h='עצור'); says(page, 'עצרת באמצע', 30000); ok('spoken stop ends the session', True); ok('microphone released', page.evaluate("import('/Arabic/js/mic.js').then(m=>!m.mic.open)")); page.click('[data-leave]')
+    g.judge = lambda b: A('stop', h='מספיק להיום'); says(page, 'עצרת באמצע', 30000); ok('spoken stop ends the session', True); ok('microphone released', page.evaluate("import('/Arabic/js/mic.js').then(m=>!m.mic.open)")); page.click('[data-leave]')
     page.wait_for_selector('[data-act=go]'); g.judge = None; page.click('[data-act=go]'); page.evaluate(TRACE); page.wait_for_timeout(2500); ok('explanation is not repeated', not any('אחרי הצליל' in t for t in page.evaluate('T')))
     page.evaluate("navigator.mediaSession.metadata.title") ; print('media session', page.evaluate("[navigator.mediaSession.metadata.title,navigator.mediaSession.playbackState]"))
     print('errors', page.errors); ctx.close()

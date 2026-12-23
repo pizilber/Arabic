@@ -1,4 +1,5 @@
 // Everything the app remembers lives in this phone's browser storage and nowhere else.
+import { VERSION } from './version.js';
 let dbp;
 function db() {
   dbp ??= new Promise((ok, no) => {
@@ -70,7 +71,7 @@ export async function note(kind, data = '') {
 export async function readLog() {
   lines ??= (await kv.get('log')) ?? [];
   const s = settings;
-  const head = { ua: navigator.userAgent, voice: s.voice?.id, mode: s.mode, mic: s.mic ? 'chosen' : 'default', clean: s.clean, he: s.heSpeech, clips: (await clips.keys()).length };
+  const head = { v: VERSION, ua: navigator.userAgent, voice: s.voice?.id, mode: s.mode, mic: s.mic ? 'chosen' : 'default', clean: s.clean, he: s.heSpeech, clips: (await clips.keys()).length };
   const text = JSON.stringify(head) + '\n' + lines.join('\n');
   return s.key ? text.replaceAll(s.key, '[key]') : text;
 }

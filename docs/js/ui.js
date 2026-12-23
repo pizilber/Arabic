@@ -11,7 +11,7 @@ export const mixed = (s) => esc(s).replace(/[\u0621-\u064A][\u0621-\u0670 ]*[\u0
 const I = {
   play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>', pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
   again: '<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/>', slow: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
-  text: '<path d="M4 6h16M4 12h16M4 18h9"/>', next: '<path d="M18 5 8 12l10 7zM5 5v14" fill="currentColor"/>',
+  text: '<path d="M4 6h16M4 12h16M4 18h9"/>', next: '<path d="M18 5 8 12l10 7zM5 5v14" fill="currentColor"/>', prev: '<path d="M6 5l10 7-10 7zM19 5v14" fill="currentColor"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   ear: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',
   book: '<path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14"/>',
@@ -77,7 +77,7 @@ export const TROUBLE = {
   nofree: 'המסלול החינמי של Google לא כולל את הקול הזה. צריך להפעיל תשלום ב-AI Studio.',
   blocked: 'Google חסמה את הבקשה. ייתכן שהשירות לא פעיל בפרויקט של המפתח.',
   missing: 'הקול או המודל לא נמצאו. כדאי לבחור קול מחדש בהגדרות.',
-  net: 'אין חיבור לאינטרנט.', busy: 'השירות של Google עמוס כרגע.', minute: 'יותר מדי בקשות בדקה האחרונה. ממשיך עוד רגע.',
+  net: 'אין חיבור לאינטרנט.', slow: 'השירות של Google מגיב לאט כרגע.', busy: 'השירות של Google עמוס כרגע.', minute: 'יותר מדי בקשות בדקה האחרונה. ממשיך עוד רגע.',
   day: 'נגמרה המכסה היומית של Google.', bad: 'Google דחתה את הבקשה.', empty: 'Google החזירה תשובה ריקה.',
   mic: 'המיקרופון לא זמין, אז ממשיכים בהקשבה בלבד.', 'mic-denied': 'אין הרשאה למיקרופון. אפשר לאשר אותה בהגדרות האתר בדפדפן.',
 };

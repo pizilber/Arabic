@@ -17,7 +17,7 @@ export function begin(plan, leave) {
   app.innerHTML = `<div class="top"><button class="icon" data-k="stop" aria-label="לסיים">${icon('close')}</button>
     <div class="prog"><div class="meter"><i style="width:0"></i></div><span class="soft" id="pos"></span></div>
     <button class="icon" data-k="toggle" aria-label="לעצור או להמשיך" id="tog">${icon('pause')}</button></div>
-    <div class="stage" id="stage"><div class="sign"><div class="in" id="face"></div></div><div class="under"><div class="status" id="status" aria-live="polite"></div><button class="icon flag" data-k="wrong" aria-label="ההקלטה נשמעת לא נכון" hidden>${icon('flag')}</button></div></div>
+    <div class="stage" id="stage"><div class="sign"><div class="in" id="face"></div></div><div class="under"><button class="icon prev" data-k="back" aria-label="למשפט הקודם" hidden>${icon('prev')}</button><div class="status" id="status" aria-live="polite"></div><button class="icon flag" data-k="wrong" aria-label="ההקלטה נשמעת לא נכון" hidden>${icon('flag')}</button></div></div>
     <div class="keys five" id="keys"></div>`;
   let sig = '';
   const draw = () => {
@@ -36,6 +36,7 @@ export function begin(plan, leave) {
     const keys = keysOf(v);
     if ($('#keys').dataset.sig !== keys) { $('#keys').dataset.sig = keys; $('#keys').innerHTML = keys; }
     $('.flag', stage).hidden = !v.shown || !!v.reply || it?.kind === 'p';
+    $('.prev', stage).hidden = !it || v.at < 2 || it.kind === 'p';
   };
   s.addEventListener('view', draw);
   s.addEventListener('level', (e) => $('#stage')?.style.setProperty('--l', e.detail.s ? Math.min(1, 0.25 + e.detail.l * 7) : Math.min(0.25, e.detail.l * 4)));
@@ -62,6 +63,7 @@ function faceOf(v) {
   if (v.reply) return `<p class="soft">${esc(v.reply.q)}</p>${v.reply.parts.map((p) => (p.lang === 'ar' ? ar(p.text) : `<p class="he">${esc(p.text)}</p>`)).join('')}`;
   const it = v.item;
   if (!it) return v.phase === 'intro' ? `<h2>${esc(v.intro)}</h2>` : star;
+  if (v.phase === 'think' && v.heard) return `${star}<p class="said">שמעתי: ${esc(v.heard)}</p>`;
   if (!v.shown) return v.phase === 'ask' || (it.kind === 'p' && v.phase === 'listen') ? `${star}<p class="he">${esc(it.q)}</p>` : star;
   if (it.kind === 'p') {
     if (v.line >= 0) return `${ar(it.s[v.line].ar)}<p class="he">${esc(it.s[v.line].he)}</p>`;
@@ -85,8 +87,8 @@ function statusOf(v) {
 function keysOf(v) {
   const k = (id, ic, t, c = '') => `<button data-k="${id}" class="${c}">${icon(ic)}<span>${t}</span></button>`;
   if (!v.voice) return k('again', 'again', 'שוב') + k('slow', 'slow', 'לאט') + k('translate', 'text', 'פירוש') + k('miss', 'no', 'עוד לא', 'n') + k('got', 'yes', 'הבנתי', 'y');
-  const over = v.shown && !v.reply && v.result && v.result.score !== null && v.result.score < 1.5;
-  return k('again', 'again', 'שוב') + k('slow', 'slow', 'לאט') + (over ? k('got', 'yes', 'הבנתי', 'y') : k('translate', 'text', 'פירוש')) + k('ask', 'ask', 'שאלה') + k('next', 'next', 'הבא');
+  const over = v.shown && !v.reply && v.result && v.result.score !== null;
+  return k('again', 'again', 'שוב') + k('slow', 'slow', 'לאט') + (over ? (v.result.score < 1.5 ? k('got', 'yes', 'הבנתי', 'y') : k('miss', 'no', 'עוד לא', 'n')) : k('translate', 'text', 'פירוש')) + k('ask', 'ask', 'שאלה') + k('next', 'next', 'הבא');
 }
 
 function finish(s, leave) {

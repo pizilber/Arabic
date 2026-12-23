@@ -1,6 +1,8 @@
 // What the language model is asked to do: judge an answer, explain, double-check a recording.
-import { think } from './gemini.js';
+import { think, transcribe } from './gemini.js';
 import { week, bare } from './content.js';
+import { note } from './store.js';
+import { command, plainHe, sameMeaning } from './intent.js';
 
 const LEARNER = `The learner is a native Hebrew speaker who is training his ear for spoken Palestinian Arabic (urban, Jerusalem area). He knows about 1000 words on their own but struggles to catch them inside a sentence. Address him in the masculine singular. He listens hands-free, often with housework or traffic around him, so expect running water, noise, pauses and half sentences in his recordings.`;
 
@@ -9,43 +11,56 @@ const SPOKEN = `Everything you write in Hebrew is read aloud to him. Use short n
 const JUDGE_SCHEMA = {
   type: 'object',
   properties: {
-    heard: { type: 'string', description: 'What he said, word for word, in Hebrew' },
-    kind: { type: 'string', enum: ['answer', 'dont_know', 'repeat', 'again', 'slow', 'translate', 'next', 'question', 'pause', 'stop', 'noise'] },
+    kind: { type: 'string', enum: ['answer', 'dont_know', 'repeat', 'again', 'slow', 'translate', 'next', 'back', 'question', 'pause', 'stop', 'noise'] },
     score: { type: 'integer', enum: [0, 1, 2] },
     say: { type: 'string', description: 'Hebrew feedback to read aloud, or an empty string' },
   },
-  required: ['heard', 'kind', 'score', 'say'],
+  required: ['kind', 'score', 'say'],
 };
 
 const JUDGE = `You are the examiner in a listening app. ${LEARNER}
-He has just heard an Arabic item without seeing it, and the recording holds what he said next, in Hebrew. Decide whether he understood it.
+He heard an Arabic item without seeing it, and then he spoke in Hebrew. You get the transcript of what he said. It was made by speech recognition that knew nothing about the item. Decide what he wanted and, if he answered, whether he understood.
 
-First write what he said in "heard". Then choose "kind":
-- answer: he says what he understood, even a guess or a few words
+"kind":
+- answer: he says what he understood, even a guess or a few words. A sentence with a different meaning is still an answer, a wrong one
 - dont_know: he says he did not understand or does not know
-- repeat: he only says the Arabic aloud, without its meaning
+- repeat: he only says the Arabic itself, which shows up as Hebrew letters that make no sense in Hebrew
 - again: he wants to hear it once more
 - slow: he wants to hear it slowly
-- translate: he asks for the meaning
-- next: he wants to move on
+- translate: he asks for the meaning of the whole item
+- next, back: he wants to move on, or to return to the previous item
 - question: he asks about a word, the grammar, the pronunciation or the situation
 - pause, stop: he wants to pause, or to finish for today
-- noise: no clear speech, or he is talking to someone else
+- noise: fragments without sense, or words clearly meant for someone else in the room
 
-For an answer, choose "score":
+For an answer, "score":
 - 2: the meaning is right. Paraphrases, other word order, a missing filler word or a near synonym still count
 - 1: the main idea is there, but a fact is missing or wrong: who, whose, when, how many, yes or no
 - 0: the meaning is wrong, or only an unrelated word was caught
 For any other kind the score is 0.
 
-Give the benefit of the doubt when his recording is noisy, but never invent words he did not say.
+Judge the transcript as it stands. Never credit him with something that is not written there. One allowance: when a single word makes no sense in its place but sounds almost like the right Hebrew word, take it as a recognition slip. Personal endings (שלי, שלך, שלו, שלה, שלנו) count exactly as written.
 
 "say": with score 2 an empty string. With score 1 or 0, at most 14 Hebrew words that name exactly what he missed or mixed up. The app plays the full translation right after, so do not repeat it and do not praise. For any other kind, an empty string.
 ${SPOKEN}`;
 
 const list = (f) => (f ?? []).map((x) => `${x.ar} = ${x.he}`).join('; ');
 
-export function judge(item, wav, { signal, tries = 0 } = {}) {
+// Names and commands are hard to catch in isolation. The right answer is never among the hints.
+const HINTS = ['שוב פעם', 'עוד פעם', 'לאט', 'הלאה', 'הקודם', 'מה הפירוש', 'לא יודע', 'לא הבנתי', 'עצור', 'ראמי', 'מוניר', "ח'אלד", 'עמאן', 'שכם'];
+export const hear = (wav, signal) => transcribe(wav, { hints: HINTS, signal });
+
+// Two separate steps, so that knowing the answer cannot colour what is heard.
+// onHeard gets the transcript as soon as it exists.
+export async function judge(item, wav, { signal, tries = 0, onHeard } = {}) {
+  const heard = await hear(wav, signal);
+  onHeard?.(heard);
+  const done = (kind, score = 0, say = '') => { note('judge', { id: item.id, heard, kind, score, by: 'phone' }); return { heard, kind, score, say }; };
+  if (!plainHe(heard)) return done('noise');
+  if (item.kind === 'w' && sameMeaning(heard, item.he)) return done('answer', 2);
+  const c = command(heard);
+  if (c) return done(c);
+
   let about;
   if (item.kind === 'p') {
     about = `He heard this passage: ${item.s.map((x) => x.ar).join(' ')}\nMeaning: ${item.s.map((x) => x.he).join(' ')}\nHe was then asked in Hebrew: ${item.q}\nA good answer: ${item.a}\nJudge only whether he answered the question. Partial lists count as 1.`;
@@ -54,7 +69,9 @@ export function judge(item, wav, { signal, tries = 0 } = {}) {
   } else {
     about = `He heard: ${item.ar}\nMeaning: ${item.he}\nForms worth noticing: ${list(item.f)}`;
   }
-  return think('judge', { system: JUDGE, prompt: `${about}\n${tries ? 'He heard it more than once.\n' : ''}His recording follows.`, wavs: [{ wav }], schema: JUDGE_SCHEMA, signal, timeout: 12000 });
+  const r = await think('judge', { system: JUDGE, prompt: `${about}\n${tries ? 'He heard it more than once.\n' : ''}\nTranscript of what he said: "${heard}"`, schema: JUDGE_SCHEMA, signal, timeout: 12000, level: 'low' });
+  note('judge', { id: item.id, heard, kind: r.kind, score: r.score, say: r.say });
+  return { ...r, heard };
 }
 
 const PARTS = {
@@ -73,15 +90,15 @@ const EXPLAIN = `You are a patient teacher of spoken Palestinian Arabic. ${LEARN
 Answer his question in Hebrew, in at most 45 words. Say the answer first.
 Return "parts" in the order they should be heard. A part with lang "he" is spoken by a Hebrew voice. A part with lang "ar" is spoken by a Palestinian voice: put there only a word or a short sentence worth hearing, in Palestinian dialect and Arabic script, without vowel marks, six words at most, no more than two such parts.
 Prefer words he already knows. Describe Palestinian usage, not Standard Arabic. If you are not sure, say so instead of guessing.
+His question was written down by speech recognition: Arabic words may appear in Hebrew letters or slightly wrong. Work out from the item which word he means.
 ${SPOKEN}`;
 
-export function explain({ text, wav, item, signal }) {
+export function explain({ text, item, signal }) {
   const known = Object.entries(week.gloss).map(([a, h]) => `${a}=${h.split('.')[0]}`).join(', ');
   const about = item ? `He is asking while working on this ${item.kind === 'w' ? 'form' : 'sentence'}: ${item.ar ?? item.s.map((x) => x.ar).join(' ')}\nMeaning: ${item.he ?? item.s.map((x) => x.he).join(' ')}\nCourse notes: ${item.n ?? ''} ${list(item.f)}\n` : '';
   return think('explain', {
     system: EXPLAIN, schema: PARTS, signal, timeout: 40000, level: 'low',
-    prompt: `This week he is learning attached endings.\nWords he knows: ${known}\n${about}${text ? `His question: ${text}` : 'His question is in the recording.'}`,
-    wavs: wav ? [{ wav }] : [],
+    prompt: `This week he is learning attached endings.\nWords he knows: ${known}\n${about}His question: ${text}`,
   });
 }
 

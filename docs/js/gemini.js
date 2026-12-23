@@ -8,12 +8,14 @@ const HOST = 'https://generativelanguage.googleapis.com/v1beta/';
 export const MODELS = {
   ar: ['gemini-3.8-flash-tts'],
   he: ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'],
+  // Writes down what was said without knowing what the right answer is
+  hear: ['gemini-transcribe-1', 'gemini-3.5-transcribe', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
   judge: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'],
   explain: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
 };
 
 export class ApiError extends Error {
-  // kind: key, day (daily quota), minute, nofree, credit, missing, blocked, net, busy, empty, bad
+  // kind: key, day (daily quota), minute, nofree, credit, missing, blocked, net, slow, busy, empty, bad
   constructor(kind, message, extra = {}) {
     super(message);
     this.kind = kind;
@@ -58,7 +60,7 @@ async function call(path, { method = 'GET', body, signal, timeout = 60000, key =
     });
   } catch (e) {
     if (signal?.aborted) throw signal.reason ?? e;
-    throw new ApiError('net', t.aborted ? 'timeout' : String(e.message));
+    throw t.aborted ? new ApiError('slow', 'timeout') : new ApiError('net', String(e.message));
   }
   let j = null;
   try { j = await r.json(); } catch { /* handled below */ }
@@ -178,6 +180,42 @@ export async function speak(text, lang, signal) {
       note('tts.fail', `${model} ${e.kind ?? e.name} ${e.message}`);
       last = e;
       if (!['day', 'minute', 'missing'].includes(e.kind) || lang === 'ar') throw e;
+    }
+  }
+  throw last;
+}
+
+// ---------- hearing ----------
+const BLIND = `Transcribe the recording word for word. The speaker is an Israeli talking Hebrew, possibly with a word of Arabic. There may be running water or other noise. Write only words that are really spoken, in Hebrew letters. If there is no clear speech, return an empty string. Never guess, complete or correct.`;
+
+export async function transcribe(wav, { hints = [], signal, timeout = 9000 } = {}) {
+  const data = toBase64(wav), audio = { type: 'audio', data, mime_type: 'audio/wav' }, part = { inlineData: { mimeType: 'audio/wav', data } };
+  let last;
+  for (const model of await pick(MODELS.hear)) {
+    const own = model.includes('transcribe'), schema = { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] };
+    const attempts = own ? [
+      ['interactions', { model, input: [audio], store: false, generation_config: { transcription_config: { language_codes: ['he-IL'], custom_vocabulary: hints } } }],
+      ['interactions', { model, input: [audio], generation_config: { transcription_config: { language_codes: ['he-IL'] } } }],
+      ['interactions', { model, input: [audio] }],
+      [`models/${model}:generateContent`, { contents: [{ role: 'user', parts: [part] }], generationConfig: { audioTranscriptionConfig: { languageCodes: ['he-IL'], customVocabulary: hints } } }],
+    ] : [
+      ['interactions', { model, system_instruction: BLIND, input: [{ type: 'text', text: 'The recording:' }, audio], store: false, response_format: { type: 'text', mime_type: 'application/json', schema } }],
+      [`models/${model}:generateContent`, { systemInstruction: { parts: [{ text: BLIND }] }, contents: [{ role: 'user', parts: [{ text: 'The recording:' }, part] }], generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema } }],
+    ];
+    const t0 = Date.now();
+    try {
+      const text = await ladder(`hear.${model}`, attempts, (j) => {
+        const s = outputs(j, 'text').map((c) => c.text ?? '').join(' ') || partsOf(j).filter((p) => !p.thought).map((p) => p.text ?? '').join(' ');
+        return own || !s ? s.trim() : String(loose(s).text ?? '').trim();
+      }, { signal, timeout });
+      await count(model);
+      note('hear', { model, took: Date.now() - t0, text });
+      return text;
+    } catch (e) {
+      if (signal?.aborted) throw e;
+      note('hear.fail', `${model} ${e.kind ?? e.name} ${e.message}`);
+      last = e;
+      if (['key', 'credit', 'net', 'blocked'].includes(e.kind)) throw e;
     }
   }
   throw last;
