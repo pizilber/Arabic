@@ -81,4 +81,11 @@ export const TROUBLE = {
   day: 'נגמרה המכסה היומית של Google.', bad: 'Google דחתה את הבקשה.', empty: 'Google החזירה תשובה ריקה.',
   mic: 'המיקרופון לא זמין, אז ממשיכים בהקשבה בלבד.', 'mic-denied': 'אין הרשאה למיקרופון. אפשר לאשר אותה בהגדרות האתר בדפדפן.',
 };
+export const CLAUDE_TROUBLE = {
+  key: 'Claude לא קיבל את המפתח. כדאי להעתיק אותו שוב.',
+  credit: 'המפתח תקין, אבל אין קרדיט בחשבון ה-API. מוסיפים אותו ב-Claude Console, בעמוד Billing.',
+  blocked: 'החשבון ב-Claude Console לא מאפשר להשתמש במפתח ישירות מהטלפון.',
+  net: 'לא הצלחתי להגיע ל-Claude.', slow: 'Claude מגיב לאט כרגע.', busy: 'Claude עמוס כרגע.', minute: 'יותר מדי בקשות ל-Claude בדקה האחרונה.',
+};
+export const claudeTrouble = (k) => CLAUDE_TROUBLE[k] ?? 'Claude לא החזיר תשובה תקינה.';
 export const trouble = (k) => TROUBLE[k] ?? 'משהו השתבש. הפרטים ביומן התקלות שבהגדרות.';

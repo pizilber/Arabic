@@ -1,4 +1,4 @@
-// The only outside service the app talks to: Google's Gemini API, with the key kept on this phone.
+// Google's Gemini API, with the key kept on this phone. The only other service is the optional one in claude.js.
 import { settings, kv, note } from './store.js';
 import { decodeAudio, fromBase64, toBase64 } from './wav.js';
 

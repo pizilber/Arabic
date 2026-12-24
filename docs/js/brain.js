@@ -1,8 +1,21 @@
 // What the language model is asked to do: judge an answer, explain, double-check a recording.
 import { think, transcribe } from './gemini.js';
+import { askClaude, claudeOn, claudeOk, claudeFailed } from './claude.js';
 import { week, bare } from './content.js';
 import { note } from './store.js';
 import { command, person, plainHe, sameMeaning } from './intent.js';
+
+// Claude when he has given a key for it, otherwise Gemini. When Claude cannot answer, Gemini does, so the session goes on
+async function reason(role, opt) {
+  if (claudeOn()) {
+    try {
+      const out = await askClaude(role, opt);
+      claudeOk();
+      return out;
+    } catch (e) { if (opt.signal?.aborted) throw e; claudeFailed(e.kind); }
+  }
+  return think(role, opt);
+}
 
 const LEARNER = `The learner is a native Hebrew speaker who is training his ear for spoken Palestinian Arabic (urban, Jerusalem area). He knows about 1000 words on their own but struggles to catch them inside a sentence. Address him in the masculine singular. He listens hands-free, often with housework or traffic around him, so expect running water, noise, pauses and half sentences in his recordings.`;
 
@@ -102,12 +115,20 @@ export async function judge(item, wav, { signal, tries = 0, onHeard, earlier = n
   } else {
     about = `He heard: ${item.ar}\nMeaning: ${item.he}\nForms worth noticing: ${list(item.f)}`;
   }
-  const r = await think('judge', { system: JUDGE, prompt: `${about}\n${tries ? 'He heard it more than once.\n' : ''}${earlier ? `He was asked to repeat, because the first time was unclear: ${earlier.map((t) => `"${t}"`).join(' or ')}. Decide now.\n` : ''}\n${all.map((t, i) => `Transcript ${i + 1}: "${t}"`).join('\n')}`, schema: JUDGE_SCHEMA, signal, timeout: 12000, level: 'low' });
+  const r = await reason('judge', { system: JUDGE, prompt: `${about}\n${tries ? 'He heard it more than once.\n' : ''}${earlier ? `He was asked to repeat, because the first time was unclear: ${earlier.map((t) => `"${t}"`).join(' or ')}. Decide now.\n` : ''}\n${all.map((t, i) => `Transcript ${i + 1}: "${t}"`).join('\n')}`, schema: JUDGE_SCHEMA, signal, timeout: 12000, level: 'low' });
   const heard = all[(r.best ?? 1) - 1] ?? all[0];
   note('judge', { id: item.id, heard, other: all.find((t) => t !== heard), kind: r.kind, score: r.score, say: r.say });
   // still unclear after a second try: explain it, and let it come back in the last round
   if (r.kind === 'unclear' && earlier) return { ...r, all, heard, kind: 'answer', score: 1 };
   return { ...r, all, heard, kind: r.kind === 'unclear' && all.length < 2 ? 'noise' : r.kind };
+}
+
+// A real answer with a known mark, to see that a new key works. Returns how long it took
+export async function tryClaude(key) {
+  const t0 = Date.now();
+  await askClaude('judge', { key, system: JUDGE, schema: JUDGE_SCHEMA, patience: 25000, prompt: 'He heard: بيت خالي كبير\nMeaning: הבית של דוד שלי גדול.\n\nTranscript 1: "לדוד שלי יש בית גדול"' });
+  claudeOk();
+  return Date.now() - t0;
 }
 
 const PARTS = {
@@ -132,7 +153,7 @@ ${SPOKEN}`;
 export function explain({ text, item, signal }) {
   const known = Object.entries(week.gloss).map(([a, h]) => `${a}=${h.split('.')[0]}`).join(', ');
   const about = item ? `He is asking while working on this ${item.kind === 'w' ? 'form' : 'sentence'}: ${item.ar ?? item.s.map((x) => x.ar).join(' ')}\nMeaning: ${item.he ?? item.s.map((x) => x.he).join(' ')}\nCourse notes: ${item.n ?? ''} ${list(item.f)}\n` : '';
-  return think('explain', {
+  return reason('explain', {
     system: EXPLAIN, schema: PARTS, signal, timeout: 40000, level: 'low',
     prompt: `This week he is learning attached endings.\nWords he knows: ${known}\n${about}His question: ${text}`,
   });

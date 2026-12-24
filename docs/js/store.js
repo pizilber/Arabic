@@ -30,7 +30,7 @@ export const clips = table('clips');
 
 const DEFAULTS = {
   key: '', voice: null, style: '', heVoice: 'Charon', heSpeech: 'auto', mode: 'voice',
-  rate: 1, slow: 0.75, think: 'normal', mic: '', clean: false, awake: true, vowels: false, ready: false, knows: false,
+  rate: 1, slow: 0.75, think: 'normal', mic: '', clean: false, awake: true, vowels: false, ready: false, knows: false, claudeKey: '', claudeFast: false,
 };
 const EMPTY = { items: {}, reads: {}, days: {}, parts: {}, log: [], asks: [] };
 
@@ -57,7 +57,7 @@ export async function importProgress(text) {
   await saveProgress();
 }
 
-// Rolling technical log the user can copy when something misbehaves. Never contains the key.
+// Rolling technical log the user can copy when something misbehaves. Never contains a key.
 const LOG_MAX = 400;
 let lines = null, timer = 0;
 export async function note(kind, data = '') {
@@ -71,7 +71,7 @@ export async function note(kind, data = '') {
 export async function readLog() {
   lines ??= (await kv.get('log')) ?? [];
   const s = settings;
-  const head = { v: VERSION, ua: navigator.userAgent, voice: s.voice?.id, mode: s.mode, mic: s.mic ? 'chosen' : 'default', clean: s.clean, he: s.heSpeech, clips: (await clips.keys()).length };
+  const head = { v: VERSION, ua: navigator.userAgent, voice: s.voice?.id, mode: s.mode, mic: s.mic ? 'chosen' : 'default', clean: s.clean, he: s.heSpeech, brain: s.claudeKey ? (s.claudeFast ? 'claude fast' : 'claude') : 'gemini', clips: (await clips.keys()).length };
   const text = JSON.stringify(head) + '\n' + lines.join('\n');
-  return s.key ? text.replaceAll(s.key, '[key]') : text;
+  return [s.key, s.claudeKey].filter(Boolean).reduce((t, k) => t.replaceAll(k, '[key]'), text);
 }

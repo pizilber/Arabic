@@ -65,6 +65,17 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
   'two transcripts that disagree on whose it is are noticed'() {
     assert.notEqual(person('העבודה שלי'), person('העבודה שלו')); assert.equal(person('העבודה שלנו'), person('ההורים שלנו')); assert.equal(person('העבודה'), -1); assert.notEqual(person('איתי'), person('איתו'));
   },
+  async 'requests to Claude keep to its schema rules, and its errors are told apart'() {
+    const { strict, readError } = await import('../docs/js/claude.js');
+    const s = strict({ type: 'object', properties: { minItems: { type: 'string' }, list: { type: 'array', minItems: 1, maxItems: 5, items: { type: 'object', properties: { a: { type: 'integer', enum: [0, 1] } }, required: ['a'] } } }, required: ['list'] });
+    assert.equal(s.additionalProperties, false); assert.equal(s.properties.list.items.additionalProperties, false); assert.deepEqual(s.properties.list.items.properties.a.enum, [0, 1]);
+    assert.ok(!('maxItems' in s.properties.list) && !('minItems' in s.properties.list));
+    const err = (type, message, details) => ({ type: 'error', error: { type, message, details } });
+    for (const [k, st, b] of [['key', 401, err('authentication_error', 'invalid x-api-key')], ['blocked', 401, err('authentication_error', 'CORS requests are not allowed for this Organization because of its settings')],
+      ['credit', 400, err('invalid_request_error', 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.')], ['credit', 402, err('billing_error', 'x')],
+      ['credit', 429, err('rate_limit_error', 'You have reached your API usage limits: x', { error_code: 'enforced_spend_limit_reached' })], ['minute', 429, err('rate_limit_error', 'x')], ['missing', 404, err('not_found_error', 'model: x')],
+      ['blocked', 403, err('permission_error', 'x')], ['busy', 529, err('overloaded_error', 'Overloaded')], ['busy', 500, null], ['bad', 400, err('invalid_request_error', 'output_config: x')]]) assert.equal(readError(st, b).kind, k, `${st} ${JSON.stringify(b)}`);
+  },
   async 'five days of study'() {
     const w = await content.loadWeek(1), real = Date.now;
     let now = new Date(2026, 11, 23, 21, 0).getTime();

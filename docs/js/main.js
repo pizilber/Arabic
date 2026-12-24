@@ -1,6 +1,8 @@
 import { settings, progress, loadState, saveSettings, exportProgress, importProgress, readLog, note, clips } from './store.js';
 import { week, byId, loadWeek, dayClips, arKey, itemClips } from './content.js';
 import { usage, MODELS } from './gemini.js';
+import { claude, claudeUse } from './claude.js';
+import { tryClaude } from './brain.js';
 import { studio } from './studio.js';
 import { plan, currentDay, dayOpen, dayDone, stats, state } from './srs.js';
 import { player } from './player.js';
@@ -11,7 +13,7 @@ import { readIndex, readPage, playItem, soundsWrong } from './reader.js';
 import { setup } from './setup.js';
 import { micCheck } from './miccheck.js';
 import { VERSION } from './version.js';
-import { $, esc, ar, icon, paintFrames, toast, sheet, closeSheet, sheetOpen, trouble, when, count } from './ui.js';
+import { $, esc, ar, icon, paintFrames, toast, sheet, closeSheet, sheetOpen, trouble, claudeTrouble, when, count } from './ui.js';
 
 const app = $('#app'), nav = $('#nav');
 let leave = null, installer = null, booted = false;
@@ -166,7 +168,7 @@ function path() {
 // ---------- settings ----------
 const HE_VOICES = [['Charon', 'גבר, ענייני'], ['Iapetus', 'גבר, צלול'], ['Achird', 'גבר, ידידותי'], ['Sulafat', 'אישה, חמה'], ['Kore', 'אישה, יציבה'], ['Vindemiatrix', 'אישה, עדינה']];
 function settingsPage() {
-  let devs = [], used = null, store = null;
+  let devs = [], used = null, store = null, spent = null;
   const sw = (k, t, s) => `<button class="switch" role="switch" aria-checked="${!!settings[k]}" data-sw="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
   const sel = (k, opts) => `<select data-set="${k}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${settings[k] === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
   const draw = async () => {
@@ -185,6 +187,14 @@ function settingsPage() {
       <button class="btn small" data-act="miccheck" style="width:100%">בדיקת מיקרופון</button>
       ${sw('clean', 'סינון רעש', 'עוזר ליד ברז פתוח, אבל באוזניית Bluetooth הוא עלול להוריד את איכות השמע')}
       ${sw('awake', 'להשאיר את המסך דולק בזמן האזנה', 'אפשר לנעול אותו בכל רגע, וההאזנה ממשיכה')}</div></section>
+    <section><h2>בדיקת התשובות</h2><div class="gap">${settings.claudeKey ? `
+      <p>Claude מחליט אם הבנת, ועונה על השאלות שלך.</p>
+      ${claude.trouble ? `<p class="note">${esc(claudeTrouble(claude.trouble))} בינתיים Gemini ממלא את מקומו.</p>` : ''}
+      ${spent?.n ? `<p class="soft">החודש: ${count(spent.n, 'בקשה אחת', 'בקשות')}, בערך ${spent.usd < 0.01 ? 'פחות מסנט' : `${spent.usd.toFixed(2)} דולר`}.${spent.judged ? ` בדיקה אורכת בממוצע ${(spent.ms / spent.judged / 1000).toFixed(1)} שניות.` : ''}</p>` : ''}
+      ${sw('claudeFast', 'בדיקה מהירה', 'מודל קטן יותר בודק את התשובות. מהיר וזול יותר, ואולי פחות מדויק. שאלות נשארות אצל המודל הגדול')}
+      <div class="two"><button class="btn small" data-act="claude" style="width:100%">להחליף מפתח</button><button class="btn small" data-act="noclaude" style="width:100%">לחזור ל-Gemini</button></div>` : `
+      <p>Gemini מחליט אם הבנת, ועונה על השאלות שלך. אפשר להעביר את זה ל-Claude.</p>
+      <button class="btn small" data-act="claude" style="width:100%">לעבור ל-Claude</button>`}</div></section>
     <section><h2>הקלטות</h2><div class="gap">
       <p>${left ? `מוכנות ${total - left} מתוך ${total} הקלטות של שבוע 1.` : 'כל ההקלטות של שבוע 1 מוכנות.'}${held ? ` המכסה נגמרה, ממשיך ${when(held)}.` : ''}${store ? ` הן תופסות ${store} מגה.` : ''}</p>
       ${studio.trouble ? `<p class="note">${esc(trouble(studio.trouble.kind))}</p>` : ''}
@@ -202,6 +212,8 @@ function settingsPage() {
     if (a === 'setup') location.hash = '#/setup';
     if (a === 'retry') { studio.retry(); prepare(); toast('ממשיך להקליט.'); }
     if (a === 'doubts') doubts();
+    if (a === 'claude') claudeKey(refresh);
+    if (a === 'noclaude') { await saveSettings({ claudeKey: '' }); draw(); toast('Gemini בודק מעכשיו.'); }
     if (a === 'miccheck') micCheck();
     if (a === 'log') {
       const t = await readLog();
@@ -227,6 +239,7 @@ function settingsPage() {
   draw();
   const refresh = async () => {
     used = await usage();
+    spent = await claudeUse();
     try { devs = await micDevices(); } catch { devs = []; }
     const est = await navigator.storage?.estimate?.();
     store = est?.usage ? Math.round(est.usage / 1e6) : null;
@@ -235,6 +248,27 @@ function settingsPage() {
   refresh();
   studio.addEventListener('change', refresh);
   return () => { studio.removeEventListener('change', refresh); app.oninput = app.onchange = null; };
+}
+function claudeKey(done) {
+  const box = sheet(`<h2>Claude יבדוק את התשובות</h2>
+    <p>יוצרים מפתח ב-<a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">Claude Console</a> ומדביקים כאן. הוא נשמר רק בטלפון הזה.</p>
+    <form class="gap-s" id="cf"><input type="password" id="ck" dir="ltr" autocomplete="off" spellcheck="false" aria-label="מפתח של Claude"><button class="btn main" type="submit">לבדוק ולשמור</button></form>
+    <p class="note" id="cerr" hidden></p>
+    <p class="soft">במנוי Max או Ultra מפעילים קודם את הקרדיט החודשי ל-API: ב-claude.ai, תחת Settings ואז Billing. במנוי Pro קונים קרדיט בנפרד.</p>
+    <p class="soft">זיהוי הדיבור וההקלטות נשארים ב-Google, כי Claude לא מקבל קול.</p>`);
+  $('#cf', box).onsubmit = async (e) => {
+    e.preventDefault();
+    const k = $('#ck', box).value.trim(), b = $('#cf button', box), err = $('#cerr', box);
+    if (!k || b.disabled) return;
+    b.disabled = true; b.textContent = 'בודק…'; err.hidden = true;
+    try {
+      const ms = await tryClaude(k);
+      await saveSettings({ claudeKey: k });
+      if (box.isConnected) closeSheet();
+      toast(`Claude בודק מעכשיו. הוא ענה תוך ${(ms / 1000).toFixed(1)} שניות.`, 5000);
+      done();
+    } catch (x) { err.textContent = claudeTrouble(x.kind); err.hidden = false; b.disabled = false; b.textContent = 'לבדוק ולשמור'; }
+  };
 }
 function save(name, text) {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type: 'text/plain' })), download: name });
