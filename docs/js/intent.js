@@ -36,14 +36,13 @@ export function sameMeaning(text, meaning) {
   return !!said && [meaning, ...meaning.split(',')].some((m) => bones(m) === said);
 }
 
-// Whose is it? Two transcripts that disagree on this cannot both be right
+// Who is it about, in the order of speaking? Two transcripts that disagree on this cannot both be right
 const PERSONS = [
-  'שלי איתי ממני אותי לי עליי עלי לידי אצלי בי אליי אלי בעיניי עצמי', 'שלך איתך ממך אותך לך עליך לידך אצלך בך אליך עצמך',
-  'שלו איתו ממנו אותו לו עליו לידו אצלו בו אליו עצמו', 'שלה איתה ממנה אותה לה עליה לידה אצלה בה אליה עצמה',
-  'שלנו איתנו מאיתנו אותנו לנו עלינו לידנו אצלנו בנו אלינו כולנו', 'שלכם איתכם מכם אתכם לכם עליכם לידכם אצלכם כולכם', 'שלהם איתם מהם אותם להם עליהם לידם אצלם כולם הם',
+  'אני שלי איתי ממני אותי לי עליי עלי לידי אצלי בי אליי אלי בעיניי עצמי', 'אתה שלך איתך ממך אותך לך עליך לידך אצלך בך אליך עצמך',
+  'הוא שלו איתו ממנו אותו לו עליו לידו אצלו בו אליו עצמו', 'היא שלה איתה ממנה אותה לה עליה לידה אצלה בה אליה עצמה',
+  'אנחנו שלנו איתנו מאיתנו אותנו לנו עלינו לידנו אצלנו בנו אלינו כולנו', 'אתם שלכם איתכם מכם אתכם לכם עליכם לידכם אצלכם כולכם', 'הם שלהם איתם מהם אותם להם עליהם לידם אצלם כולם',
 ].map((s) => set(s));
-export function person(text) {
-  const all = plainHe(text).split(' ');
-  for (let i = all.length - 1; i >= 0; i--) { const p = PERSONS.findIndex((x) => x.has(all[i])); if (p >= 0) return p; }
-  return -1;
+export function persons(text) {
+  // את is "you" only at the very beginning. Later it just marks the object
+  return plainHe(text).split(' ').map((w, i) => (w === 'את' && !i ? 1 : PERSONS.findIndex((x) => x.has(w)))).filter((p) => p >= 0);
 }

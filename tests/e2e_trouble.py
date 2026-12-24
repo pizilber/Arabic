@@ -41,6 +41,7 @@ with sync_playwright() as p:
     rec = [c for c in kv(page, 'clips').values() if c.get('chosen')]; ok('new take kept', len(rec) == 1 and rec[0]['say'] == v); print('  ', rec and (rec[0]['key'], rec[0]['say'])); ok('session waits meanwhile', page.evaluate("import('/Arabic/js/play.js').then(m=>m.session.view.paused)"))
     page.click('[data-k=stop]'); page.click('#sheet [data-act=end]'); page.wait_for_selector('[data-leave]'); page.click('[data-leave]')
     # 8. automatic check finds a wrong word: recorded again once
+    quiet(page)   # only this clip from here on
     g.bad_check = ['كلام تاني', 'كلام تالت']; n = len(g.log)
     page.evaluate("import('/Arabic/js/studio.js').then(m=>m.studio.want([{key:'ar:بدي قهوة',lang:'ar',text:'بدي قهوة',size:'long'}]))"); page.wait_for_timeout(5000)
     c = kv(page, 'clips')['ar:بدي قهوة']; ok('doubtful clip redone once, then flagged', c.get('redo') == 1 and c.get('doubt') == 'كلام تالت' and len([1 for _, b in g.log[n:] if is_tts(b)]) == 2)

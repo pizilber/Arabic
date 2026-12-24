@@ -1,14 +1,8 @@
 """בונה את docs/data/talk1.json: ריאיון אמיתי, בחמישה חלקים, משפט אחר משפט.
 
 ההקלטות עצמן נחתכות ב-build_voices.py. כאן רשומים הטקסט, הפירוש, וזמני החיתוך בשניות בתוך הקטעים של SHAMS.
-s = (מתי מתחיל, מתי נגמר, ערבית מנוקדת לפי מה שנשמע, פירוש, צורות להדגשה, הערה לקריאה)
-צורה עם שני מספרים אחריה נחתכת מהדיבור שלה עצמה: אלה המילים עם ق, שהיא הוגה אחרת מהקול של Google."""
-import json, pathlib, re
-
-HERE = pathlib.Path(__file__).parent
-DATA = HERE.parent / 'docs' / 'data'
-bare = lambda s: re.sub(r'[\u064B-\u0652\u0670]', '', s)
-tokens = lambda s: re.findall(r'[\u0621-\u064A\u064B-\u0652\u0670]+', s)
+המבנה של כל שורה מוסבר ב-talks.py. המילים שנחתכות מהדיבור שלה הן אלה עם ق, שהיא הוגה אחרת מהקול של Google."""
+from talks import build
 
 TALK = dict(id='t1', he='איך גדלנו', about='אישה פלסטינית מספרת על המשפחה שלה ועל החיים פעם', who='tf',
             src='https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_familylifeinthepast_as2e.mp4', title='Past Economic Hardships')
@@ -91,50 +85,5 @@ G = {
     'يوصلوش': 'לא מגיעים, עם ما לפניו (وصل)',
 }
 
-
-def clip(ar, he):
-    return {'ar': ar, 'he': he}
-
-
-def main():
-    t = {k: TALK[k] for k in ('id', 'he', 'about', 'who')} | {'p': []}
-    week = json.loads((DATA / 'week1.json').read_text('utf-8'))
-    used, ids, clips = set(), [], []
-    for i, p in enumerate(P, 1):
-        pid = f'{TALK["id"]}.p{i}'
-        raw = [f'talk/PAL_{s}.wav' for s, _ in p['raw']]
-        end = sum(n for _, n in p['raw'])
-        part = {'id': pid, 'intro': p['intro'], 'q': p['q'], 'a': p['a'], 's': []}
-        for j, (a, b, ar, he, f, n) in enumerate(p['s'], 1):
-            assert a < b <= end + .05 and (j == 1 or a >= p['s'][j - 2][1]), (pid, j)
-            assert len(f) <= 2
-            for x in f:
-                assert bare(x[0]) in bare(ar), (pid, j, x[0])
-            sid = f'{pid}.s{j}'
-            forms = []
-            for k, (far, fhe, *cut) in enumerate(f, 1):
-                forms.append({'id': f'{sid}.f{k}', **clip(far, fhe)})
-                if cut:
-                    forms[-1]['k'] = f'cut:{sid}.f{k}'
-                    clips.append({'id': f'{TALK["id"]}-{i}-{j}-{k}', 'key': forms[-1]['k'], 'p': TALK['who'], 'raw': raw, 'from': cut[0], 'to': cut[1], 'src': TALK['src'], 'title': TALK['title']})
-            part['s'].append({'id': sid, **clip(ar, he), 'f': forms, 'n': n})
-            used |= {bare(w) for w in tokens(ar)}
-            ids += [sid] + [x['id'] for x in part['s'][-1]['f']]
-            clips.append({'id': f'{TALK["id"]}-{i}-{j}', 'ar': ar, 'he': he, 'p': TALK['who'], 'raw': raw, 'from': a, 'to': b, 'src': TALK['src'], 'title': TALK['title']})
-        clips.append({'id': f'{TALK["id"]}-{i}', 'key': f'talk:{pid}', 'p': TALK['who'], 'raw': raw, 'from': p['s'][0][0], 'to': p['s'][-1][1], 'src': TALK['src'], 'title': TALK['title']})
-        t['p'].append(part)
-    assert len(ids) == len(set(ids))
-    missing = sorted(used - set(G) - set(week['gloss']))
-    assert not missing, missing
-    assert not set(G) - used, set(G) - used
-    t['gloss'] = {k: G[k] for k in sorted(G)}
-    # רשימת ההקלטות של הריאיון נכתבת לתוך voices_src.json, ומשם build_voices.py חותך אותן
-    src = json.loads((HERE / 'voices_src.json').read_text('utf-8'))
-    src['clips'] = [c for c in src['clips'] if not c['id'].startswith(TALK['id'] + '-')] + clips
-    (HERE / 'voices_src.json').write_text(json.dumps(src, ensure_ascii=False, indent=0), 'utf-8')
-    (DATA / 'talk1.json').write_text(json.dumps(t, ensure_ascii=False, separators=(',', ':')), 'utf-8')
-    print('ok', len(t['p']), 'parts,', sum(len(p['s']) for p in t['p']), 'sentences,', len(t['gloss']), 'glosses')
-
-
 if __name__ == '__main__':
-    main()
+    build(TALK, P, G, 'talk1', ['week1'])

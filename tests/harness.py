@@ -32,7 +32,7 @@ def wav(x, sr=24000):
 class Google:
     """Answers like the documented API. Behaviour is switchable from the tests."""
     def __init__(self):
-        self.log, self.fail, self.judge, self.bad_check = [], None, None, []
+        self.log, self.fail, self.judge, self.bad_check, self.who = [], None, None, [], None   # who(n): who is heard in each of n verbs
         self.rng = np.random.default_rng(1); self.lock = threading.Lock(); self.voices = [{'id': 'voice_abc123', 'type': 'prompted', 'display_name': 'ירושלים', 'prompted': {'input': 'A native Palestinian woman in her thirties from East Jerusalem.'}}]
         self.speed = 1.0; self.blind, self.pending, self.judged, self.clip, self.last = [], None, 0, None, ''
         self.catalogue = [{'id': 'Kore', 'type': 'prebuilt', 'display_name': 'Kore', 'language_code': 'en-US', 'persona': 'Firm'}, {'id': 'en-us-kira-3', 'type': 'prebuilt', 'display_name': 'Kira', 'language_code': 'en-US', 'accent': 'American', 'persona': 'Warm, Friendly'}, {'id': 'en-us-kirana-1', 'type': 'prebuilt', 'display_name': 'Kirana', 'language_code': 'en-IN'}]
@@ -91,8 +91,9 @@ class Google:
         schema = body['response_format']['schema']
         if schema['type'] == 'array':
             n = sum(c['type'] == 'audio' for c in body['input'])
-            ans = [{'i': i, 'heard': self.bad_check[0] if self.bad_check and i == 0 else 'x', 'same': not (self.bad_check and i == 0)} for i in range(n)]
-            if self.bad_check: self.bad_check.pop(0)
+            if 'who' in schema['items']['properties']: ans = [{'i': i, 'who': w} for i, w in enumerate(self.who(n) if self.who else ['unsure'] * n)]
+            else: ans = [{'i': i, 'heard': self.bad_check[0] if self.bad_check and i == 0 else 'x', 'same': not (self.bad_check and i == 0)} for i in range(n)]
+            if self.bad_check and 'who' not in schema['items']['properties']: self.bad_check.pop(0)
         elif 'parts' in schema['properties']:
             ans = {'heard': 'מה ההבדל בין אחרי לאחר כך', 'parts': [{'lang': 'he', 'text': 'אחרי בא לפני שם עצם.'}, {'lang': 'ar', 'text': 'بعد الشغل'}, {'lang': 'he', 'text': 'ואחר כך עומד לבד.'}, {'lang': 'ar', 'text': 'بعدين رحت'}]}
         else:
@@ -136,11 +137,16 @@ def until(page, js, timeout=20000, every=150):
     raise TimeoutError(js + '\n' + page.inner_text('body')[:600])
 says = lambda page, t, timeout=20000: until(page, f"document.body.innerText.includes({json.dumps(t)})", timeout)
 
+def quiet(page):
+    """Stop recording ahead, so that the screens behind a session started by hand do not redraw over it."""
+    page.evaluate("import('/Arabic/js/studio.js').then(m=>{m.studio.queue.ar=[];m.studio.queue.he=[]})")
+    until(page, "import('/Arabic/js/studio.js').then(m=>!m.studio.busy.ar&&!m.studio.busy.he&&!m.studio.coming.size)", 60000); page.wait_for_timeout(1200)
+
 def seed(page, talk=False, **over):
     """talk: leave the parts of the real interview still to be heard. Other tests count without them."""
     s = {'key': 'test-key-123', 'voice': {'id': 'en-us-kira-3', 'name': 'Kira'}, 'style': 'A native Palestinian woman.', 'ready': True, 'mode': 'voice', **over}
     page.evaluate('''async ([s,talk])=>{const m=await import('/Arabic/js/store.js');await m.saveSettings(s);
-      if(!talk){for(const i of [1,2,3,4,5])m.progress.parts['t1.p'+i]={at:Date.now()-9*864e5,score:2};await m.saveProgress()}}''', [s, talk])
+      if(!talk){for(const t of ['t1','t2'])for(const i of [1,2,3,4,5])m.progress.parts[t+'.p'+i]={at:Date.now()-9*864e5,score:2};await m.saveProgress()}}''', [s, talk])
     page.goto(URL); page.reload()
 
 TRACE = '''async ()=>{const m=await import('/Arabic/js/play.js');const s=m.session;window.T=[];const t0=performance.now();let last='';

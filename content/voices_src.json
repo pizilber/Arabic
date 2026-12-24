@@ -28,10 +28,6 @@
 "he": "דובר מביר זית",
 "by": "Basil"
 },
-"tm": {
-"he": "דובר פלסטיני, מתוך ריאיון",
-"by": "LangMedia"
-},
 "tf": {
 "he": "דוברת פלסטינית, מתוך ריאיון",
 "by": "LangMedia"
@@ -64,7 +60,7 @@
 },
 {
 "id": "w-9d01cee5ac",
-"ar": "لا",
+"ar": "لَأ",
 "he": "לא",
 "p": "khalil",
 "raw": "words/9d01cee5acd816305ae3.mp3",
@@ -2087,27 +2083,6 @@
 "src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AC%D8%A7%D9%8A_%D8%B9%D8%A8%D8%A7%D9%84%D9%87.wav"
 },
 {
-"id": "s-174",
-"ar": "عِمِلْنا جَوْلِة هْناك مَرَّة",
-"he": "עשינו שם פעם סיור",
-"p": "tm",
-"raw": "talk/PAL_174.wav",
-"src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditions_s9e.mp4",
-"title": "Longing to Preserve Tradition",
-"from": 0,
-"to": 1.52,
-"fade": 0.07
-},
-{
-"id": "s-114",
-"ar": "حَكى مَع إِمّو... مِش عارِف شو",
-"he": "הוא דיבר עם אמא שלו... לא יודע מה",
-"p": "tm",
-"raw": "talk/PAL_114.wav",
-"src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditions_proverbs_s2e.mp4",
-"title": "Palestinian Proverbs"
-},
-{
 "id": "s-20",
 "ar": "كَمان مُمْكِن نَحْكي عَلى تَدْريب المُعَلِّمين",
 "he": "אפשר גם לדבר על הכשרת המורים",
@@ -2117,51 +2092,6 @@
 "title": "Training and Awareness"
 },
 {
-"id": "s-297",
-"ar": "خَلّيها زَيّ ما هِيِّ. مِش مَطْلوب مِنَّك إِشي",
-"he": "תשאיר אותה כמו שהיא. לא דורשים ממך כלום",
-"p": "tm",
-"raw": "talk/PAL_297.wav",
-"src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditional_music_s2e.mp4",
-"title": "Palestinian Identity through Song -Part 2"
-},
-{
-"id": "s-118",
-"ar": "تِسْأَلي إيمْتى انْحَكى، وليش انْحَكى، وكيف انْحَكى",
-"he": "שתשאלי מתי זה נאמר, למה זה נאמר ואיך זה נאמר",
-"p": "tm",
-"raw": "talk/PAL_118.wav",
-"src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditions_proverbs_s2e.mp4",
-"title": "Palestinian Proverbs"
-},
-{
-"id": "s-255",
-"ar": "إِنّو في إِجِر الحَمامِة، عِشْبِة إِسِمْها إِجِر الحَمامِة، كْتير زاكْيِة",
-"he": "יש \"רגל היונה\", צמח שקוראים לו רגל היונה, טעים מאוד",
-"p": "tm",
-"raw": "talk/PAL_255.wav",
-"src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditional_music_s2e.mp4",
-"title": "Palestinian Identity through Song -Part 2"
-},
-{
-"id": "s-264",
-"ar": "في ناس كْتير اجْتَهَدوا في المَوْضوع هاذا",
-"he": "יש הרבה אנשים שהשקיעו מאמץ בנושא הזה",
-"p": "tm",
-"raw": "talk/PAL_264.wav",
-"src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditional_music_s2e.mp4",
-"title": "Palestinian Identity through Song -Part 2"
-},
-{
-"id": "s-179",
-"ar": "بَسّ ما حَكاش كيف إِحْنا حاوَلْنا نْحافِظ",
-"he": "אבל הוא לא סיפר איך אנחנו ניסינו לשמור",
-"p": "tm",
-"raw": "talk/PAL_179.wav",
-"src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditions_s9e.mp4",
-"title": "Longing to Preserve Tradition"
-},
-{
 "id": "s-25",
 "ar": "قَدّيش المُعَلِّم بِتْوَفَّر عِنْدو المَهارَة بِالتَّعْليم",
 "he": "כמה יש למורה מיומנות בהוראה",
@@ -2169,6 +2099,158 @@
 "raw": "talk/PAL_25.wav",
 "src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
 "title": "Training and Awareness"
+},
+{
+"id": "w-9f49454e76",
+"ar": "قَريب",
+"he": "קרוב",
+"p": "mahmoud",
+"raw": "words/9f49454e76cbd163ae4c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%82%D8%B1%D9%8A%D8%A8.wav"
+},
+{
+"id": "w-f51f46ffd6",
+"ar": "دَقيقَة",
+"he": "דקה",
+"p": "aseel",
+"raw": "words/f51f46ffd62f56043391.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%AF%D9%8E%D9%82%D9%8A%D9%82%D8%A9.wav"
+},
+{
+"id": "w-3c061db721",
+"ar": "قَعَد",
+"he": "ישב",
+"p": "khalil",
+"raw": "words/3c061db7212b346925f0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%82%D8%B9%D8%AF.wav"
+},
+{
+"id": "w-7bf767f4f1",
+"ar": "شَقَّة",
+"he": "דירה",
+"p": "muhammad",
+"raw": "words/7bf767f4f15864968159.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D9%82%D9%91%D8%A9.wav"
+},
+{
+"id": "w-b7037e4b7e",
+"ar": "مَعْلَقَة",
+"he": "כף, כפית",
+"p": "ibrahim",
+"raw": "words/b7037e4b7ee2724c10b7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D9%85%D8%B9%D9%84%D9%82%D8%A9.wav"
+},
+{
+"id": "w-f0b021c229",
+"ar": "رَقَص",
+"he": "רקד",
+"p": "khalil",
+"raw": "words/f0b021c2297af2495a00.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B1%D9%8E%D9%82%D9%8E%D8%B5.wav"
+},
+{
+"id": "w-6afa143ed7",
+"ar": "شْوَيِّة",
+"he": "קצת",
+"p": "muhammad",
+"raw": "words/6afa143ed7594fbf9b8e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D9%88%D9%8A%D9%91%D8%A9.wav"
+},
+{
+"id": "w-eff5d3f17e",
+"ar": "مِن",
+"he": "מ…",
+"p": "muhammad",
+"raw": "words/eff5d3f17e814d2fdf99.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%86.wav"
+},
+{
+"id": "w-7ebed65cb3",
+"ar": "عَلى",
+"he": "על",
+"p": "muhammad",
+"raw": "words/7ebed65cb3428160f5ea.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B9%D9%84%D9%89.wav"
+},
+{
+"id": "w-5f998206cd",
+"ar": "خير",
+"he": "טוב",
+"p": "muhammad",
+"raw": "words/5f998206cdddab8db8a7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AE%D9%8A%D8%B1.wav"
+},
+{
+"id": "w-f5f470f8fd",
+"ar": "رِجِع",
+"he": "חזר",
+"p": "khalil",
+"raw": "words/f5f470f8fd3ae80b26fe.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B1%D9%90%D8%AC%D8%B9.wav"
+},
+{
+"id": "w-032caeabbf",
+"ar": "شوب",
+"he": "חם",
+"p": "muhammad",
+"raw": "words/032caeabbf8e48fc9fcb.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D9%88%D8%A8.wav"
+},
+{
+"id": "w-bf58809f3f",
+"ar": "تَكْسي",
+"he": "מונית",
+"p": "muhammad",
+"raw": "words/bf58809f3fa597e61740.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AA%D9%83%D8%B3%D9%8A.wav"
+},
+{
+"id": "w-a113d207fa",
+"ar": "أُغْنِيِّة",
+"he": "שיר",
+"p": "khalil",
+"raw": "words/a113d207faf16bbdf615.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D9%8F%D8%BA%D9%86%D9%8A%D8%A9.wav"
+},
+{
+"id": "w-9e7d769da4",
+"ar": "عُطْلِة",
+"he": "חופשה",
+"p": "amman",
+"raw": "words/9e7d769da4c37ca16278.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%B9%D8%B7%D9%84%D8%A9.wav"
+},
+{
+"id": "w-a65576e922",
+"ar": "كيف",
+"he": "איך",
+"p": "muhammad",
+"raw": "words/a65576e922bc3525083a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D9%8A%D9%81.wav"
+},
+{
+"id": "w-ae09e7e70b",
+"ar": "مين",
+"he": "מי",
+"p": "basil",
+"raw": "words/ae09e7e70b7edf4f22b6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Basil_(AdrianAbdulBaha)-%D9%85%D9%8A%D9%86.wav"
+},
+{
+"id": "w-9720d3c6e8",
+"ar": "أَشْخاص",
+"he": "אנשים",
+"p": "mahmoud",
+"raw": "words/9720d3c6e89e4827ddb0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%A7%D8%B4%D8%AE%D8%A7%D8%B5.wav"
+},
+{
+"id": "w-c516887030",
+"ar": "كامِل",
+"he": "שלם",
+"p": "muhammad",
+"raw": "words/c516887030d8dba1625d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D8%A7%D9%85%D9%84.wav"
 },
 {
 "id": "t1-1-1",
@@ -2588,54 +2670,1191 @@
 "to": 18.79,
 "src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_familylifeinthepast_as2e.mp4",
 "title": "Past Economic Hardships"
+},
+{
+"id": "t2-1-1-1",
+"key": "cut:t2.p1.s1.f1",
+"p": "tf",
+"raw": [
+"talk/PAL_15.wav"
+],
+"from": 0.24,
+"to": 1.0,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-1-1",
+"ar": "فينا نِحْكي إِنّو العَمَل بِالبَرْنامِج",
+"he": "אפשר לומר שהעבודה בתוכנית",
+"p": "tf",
+"raw": [
+"talk/PAL_15.wav"
+],
+"from": 0.24,
+"to": 3.93,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-1-2-1",
+"key": "cut:t2.p1.s2.f1",
+"p": "tf",
+"raw": [
+"talk/PAL_15.wav"
+],
+"from": 4.765,
+"to": 5.56,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-1-2-2",
+"key": "cut:t2.p1.s2.f2",
+"p": "tf",
+"raw": [
+"talk/PAL_15.wav"
+],
+"from": 5.575,
+"to": 6.1,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-1-2",
+"ar": "اللي هُوِّ شُغُلْنا إِحْنا، الدَّمِج،",
+"he": "שהיא העבודה שלנו, השילוב,",
+"p": "tf",
+"raw": [
+"talk/PAL_15.wav"
+],
+"from": 3.96,
+"to": 6.25,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-1-3-1",
+"key": "cut:t2.p1.s3.f1",
+"p": "tf",
+"raw": [
+"talk/PAL_15.wav"
+],
+"from": 7.36,
+"to": 8.4,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-1-3",
+"ar": "كان مِن سَبِع سْنين.",
+"he": "התחילה לפני שבע שנים.",
+"p": "tf",
+"raw": [
+"talk/PAL_15.wav"
+],
+"from": 6.25,
+"to": 8.4,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-1-4-1",
+"key": "cut:t2.p1.s4.f1",
+"p": "tf",
+"raw": [
+"talk/PAL_15.wav"
+],
+"from": 9.86,
+"to": 10.55,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-1-4-2",
+"key": "cut:t2.p1.s4.f2",
+"p": "tf",
+"raw": [
+"talk/PAL_15.wav"
+],
+"from": 10.865,
+"to": 11.46,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-1-4",
+"ar": "مِن سَبِع سْنين لَليوم تْقَدَّمْنا كْتير.",
+"he": "משבע שנים ועד היום התקדמנו הרבה.",
+"p": "tf",
+"raw": [
+"talk/PAL_15.wav"
+],
+"from": 8.4,
+"to": 12.1,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-1",
+"key": "talk:t2.p1",
+"p": "tf",
+"raw": [
+"talk/PAL_15.wav"
+],
+"from": 0.24,
+"to": 12.1,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-2-1",
+"ar": "طَبْعًا لَأَنّو إِحْنا مُجْتَمَع مَحَلّي ومُجْتَمَع بَسيط،",
+"he": "כמובן, כי אנחנו חברה מקומית וחברה פשוטה,",
+"p": "tf",
+"raw": [
+"talk/PAL_18.wav"
+],
+"from": 0.45,
+"to": 4.18,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-2-2-2",
+"key": "cut:t2.p2.s2.f2",
+"p": "tf",
+"raw": [
+"talk/PAL_18.wav"
+],
+"from": 5.46,
+"to": 6.04,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-2-2",
+"ar": "كُلّ واحَد صار يِحْكي لَلتّاني",
+"he": "כל אחד התחיל לספר לשני",
+"p": "tf",
+"raw": [
+"talk/PAL_18.wav"
+],
+"from": 4.58,
+"to": 6.04,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-2-3-1",
+"key": "cut:t2.p2.s3.f1",
+"p": "tf",
+"raw": [
+"talk/PAL_18.wav"
+],
+"from": 7.205,
+"to": 7.75,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-2-3-2",
+"key": "cut:t2.p2.s3.f2",
+"p": "tf",
+"raw": [
+"talk/PAL_18.wav"
+],
+"from": 8.04,
+"to": 8.77,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-2-3",
+"ar": "إِنّو في المَدارِس هيك بْتِتْقَدَّم،",
+"he": "שבבתי הספר זה ככה מתקדם,",
+"p": "tf",
+"raw": [
+"talk/PAL_18.wav"
+],
+"from": 6.06,
+"to": 9.2,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-2-4-1",
+"key": "cut:t2.p2.s4.f1",
+"p": "tf",
+"raw": [
+"talk/PAL_18.wav"
+],
+"from": 9.76,
+"to": 10.94,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-2-4",
+"ar": "في أَشْخاص مِهْنِيّين بيعْتَنوا بْهاذا الشّي،",
+"he": "יש אנשי מקצוע שמטפלים בדבר הזה,",
+"p": "tf",
+"raw": [
+"talk/PAL_18.wav"
+],
+"from": 9.3,
+"to": 12.2,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-2-5",
+"ar": "فَتْشَجَّعوا.",
+"he": "אז הם קיבלו אומץ.",
+"p": "tf",
+"raw": [
+"talk/PAL_18.wav"
+],
+"from": 12.3,
+"to": 13.45,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-2",
+"key": "talk:t2.p2",
+"p": "tf",
+"raw": [
+"talk/PAL_18.wav"
+],
+"from": 0.45,
+"to": 13.45,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-3-1-1",
+"key": "cut:t2.p3.s1.f1",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_20.wav",
+0,
+2.8
+],
+[
+"talk/PAL_21.wav",
+0,
+13
+]
+],
+"from": 1.5,
+"to": 2.5,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-3-1",
+"ar": "كَمان مُمْكِن نَحْكي عَلى تَدْريب المُعَلِّمين.",
+"he": "אפשר גם לדבר על הכשרת המורים.",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_20.wav",
+0,
+2.8
+],
+[
+"talk/PAL_21.wav",
+0,
+13
+]
+],
+"from": 0,
+"to": 2.7,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-3-2-1",
+"key": "cut:t2.p3.s2.f1",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_20.wav",
+0,
+2.8
+],
+[
+"talk/PAL_21.wav",
+0,
+13
+]
+],
+"from": 2.89,
+"to": 3.525,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-3-2",
+"ar": "ما مِنْوَقِّف إِحْنا هوني عَلى... بَسّ التَّهْيِئَة وكُلّ هاذا الشّي.",
+"he": "אנחנו לא עוצרים כאן, רק בהכנה ובכל הדבר הזה.",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_20.wav",
+0,
+2.8
+],
+[
+"talk/PAL_21.wav",
+0,
+13
+]
+],
+"from": 2.8,
+"to": 7.2,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-3-3-1",
+"key": "cut:t2.p3.s3.f1",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_20.wav",
+0,
+2.8
+],
+[
+"talk/PAL_21.wav",
+0,
+13
+]
+],
+"from": 7.37,
+"to": 8.04,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-3-3",
+"ar": "لَأ، مِنْدَرِّب المُعَلِّمين عَلى كُلّ شي.",
+"he": "לא, אנחנו מכשירים את המורים לכל דבר.",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_20.wav",
+0,
+2.8
+],
+[
+"talk/PAL_21.wav",
+0,
+13
+]
+],
+"from": 7.2,
+"to": 9.5,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-3-4-2",
+"key": "cut:t2.p3.s4.f2",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_20.wav",
+0,
+2.8
+],
+[
+"talk/PAL_21.wav",
+0,
+13
+]
+],
+"from": 10.59,
+"to": 11.29,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-3-4",
+"ar": "كَيْفِيِّة التَّعامُل مَع هَدول الطُّلّاب،",
+"he": "איך להתנהג עם התלמידים האלה,",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_20.wav",
+0,
+2.8
+],
+[
+"talk/PAL_21.wav",
+0,
+13
+]
+],
+"from": 9.6,
+"to": 11.29,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-3-5-1",
+"key": "cut:t2.p3.s5.f1",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_20.wav",
+0,
+2.8
+],
+[
+"talk/PAL_21.wav",
+0,
+13
+]
+],
+"from": 11.32,
+"to": 12.2,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-3-5-2",
+"key": "cut:t2.p3.s5.f2",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_20.wav",
+0,
+2.8
+],
+[
+"talk/PAL_21.wav",
+0,
+13
+]
+],
+"from": 12.19,
+"to": 13.0,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-3-5",
+"ar": "بِنَعْطي المُعَلِّمين دَوْرات تَدْريبِيِّة،",
+"he": "אנחנו נותנים למורים קורסי הכשרה,",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_20.wav",
+0,
+2.8
+],
+[
+"talk/PAL_21.wav",
+0,
+13
+]
+],
+"from": 11.29,
+"to": 13.02,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-3-6-1",
+"key": "cut:t2.p3.s6.f1",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_20.wav",
+0,
+2.8
+],
+[
+"talk/PAL_21.wav",
+0,
+13
+]
+],
+"from": 14.52,
+"to": 15.42,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-3-6",
+"ar": "كَيْفِيِّة التَّعامُل مَعْهُم، كيف يِتْفَهَّموهُم.",
+"he": "איך להתנהג איתם, איך להבין אותם.",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_20.wav",
+0,
+2.8
+],
+[
+"talk/PAL_21.wav",
+0,
+13
+]
+],
+"from": 13.02,
+"to": 15.55,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-3",
+"key": "talk:t2.p3",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_20.wav",
+0,
+2.8
+],
+[
+"talk/PAL_21.wav",
+0,
+13
+]
+],
+"from": 0,
+"to": 15.55,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-4-1",
+"ar": "طَبْعًا في تَجاوُب مِن المُعَلِّمين.",
+"he": "כמובן, יש היענות מצד המורים.",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_23.wav",
+0,
+3.8
+],
+[
+"talk/PAL_24.wav",
+0,
+12.1
+]
+],
+"from": 0.83,
+"to": 2.58,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-4-2-1",
+"key": "cut:t2.p4.s2.f1",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_23.wav",
+0,
+3.8
+],
+[
+"talk/PAL_24.wav",
+0,
+12.1
+]
+],
+"from": 4.545,
+"to": 5.08,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-4-2",
+"ar": "هادا الشُّغُل ما بْيِنْجَح دايمًا",
+"he": "העבודה הזאת לא תמיד מצליחה",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_23.wav",
+0,
+3.8
+],
+[
+"talk/PAL_24.wav",
+0,
+12.1
+]
+],
+"from": 3.82,
+"to": 6.21,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-4-3",
+"ar": "إِلّا إِذا كان المُعَلِّم كَمان مِتْعاوِن مَعْنا.",
+"he": "אלא אם גם המורה משתף איתנו פעולה.",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_23.wav",
+0,
+3.8
+],
+[
+"talk/PAL_24.wav",
+0,
+12.1
+]
+],
+"from": 6.22,
+"to": 8.58,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-4-4-1",
+"key": "cut:t2.p4.s4.f1",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_23.wav",
+0,
+3.8
+],
+[
+"talk/PAL_24.wav",
+0,
+12.1
+]
+],
+"from": 10.7,
+"to": 11.56,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-4-4",
+"ar": "في... مِتْعاوْنين، مُعَلِّمين مُمْتازين،",
+"he": "יש כאלה שמשתפים פעולה, מורים מצוינים,",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_23.wav",
+0,
+3.8
+],
+[
+"talk/PAL_24.wav",
+0,
+12.1
+]
+],
+"from": 8.64,
+"to": 11.56,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-4-5-1",
+"key": "cut:t2.p4.s5.f1",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_23.wav",
+0,
+3.8
+],
+[
+"talk/PAL_24.wav",
+0,
+12.1
+]
+],
+"from": 12.9,
+"to": 13.69,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-4-5",
+"ar": "مُعَلِّمين بيحِبّوا إِنّْهُم يْساعْدوا بْهاذا المَجال ويَعْطوا.",
+"he": "מורים שאוהבים לעזור בתחום הזה ולתת.",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_23.wav",
+0,
+3.8
+],
+[
+"talk/PAL_24.wav",
+0,
+12.1
+]
+],
+"from": 11.58,
+"to": 15.65,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-4",
+"key": "talk:t2.p4",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_23.wav",
+0,
+3.8
+],
+[
+"talk/PAL_24.wav",
+0,
+12.1
+]
+],
+"from": 0.83,
+"to": 15.65,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-5-1-1",
+"key": "cut:t2.p5.s1.f1",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 0.05,
+"to": 0.66,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-5-1-2",
+"key": "cut:t2.p5.s1.f2",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 2.31,
+"to": 2.79,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-5-1",
+"ar": "مِنْحاوِل إِنّو كُلّ المَدارِس نْشَرِّكْها بْهاذا اليوم،",
+"he": "אנחנו מנסים לשתף את כל בתי הספר ביום הזה,",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 0.05,
+"to": 3.46,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-5-2-1",
+"key": "cut:t2.p5.s2.f1",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 3.525,
+"to": 4.6,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-5-2-2",
+"key": "cut:t2.p5.s2.f2",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 4.6,
+"to": 6.0,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-5-2",
+"ar": "بيكون في عِنْدْهُم أُسْبوع كامِل",
+"he": "יש להם שבוע שלם",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 3.5,
+"to": 6.0,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-5-3",
+"ar": "يِشْتَغْلوا عَلى هاذا اليوم.",
+"he": "לעבוד על היום הזה.",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 6.05,
+"to": 7.6,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-5-4-1",
+"key": "cut:t2.p5.s4.f1",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 9.67,
+"to": 10.8,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-5-4",
+"ar": "مُمْكِن نِعْمَل مَهْرَجانات، أَو احْتِفالات.",
+"he": "אפשר לעשות פסטיבלים, או חגיגות.",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 7.63,
+"to": 12.05,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-5-5-2",
+"key": "cut:t2.p5.s5.f2",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 13.875,
+"to": 14.9,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-5-5",
+"ar": "والكُلّ بيشارِك فيها: الطُّلّاب اللي عِنْدْهُم احْتِياجات خاصَّة",
+"he": "וכולם משתתפים בהם: התלמידים שיש להם צרכים מיוחדים",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 12.15,
+"to": 14.92,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-5-6-1",
+"key": "cut:t2.p5.s6.f1",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 15.02,
+"to": 16.025,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-5-6-2",
+"key": "cut:t2.p5.s6.f2",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 16.06,
+"to": 17.15,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness",
+"fade": 0.03
+},
+{
+"id": "t2-5-6",
+"ar": "مَع زُمَلاءْهُم، والطُّلّاب العادِيّين.",
+"he": "עם החברים שלהם, והתלמידים הרגילים.",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 14.92,
+"to": 17.2,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "t2-5",
+"key": "talk:t2.p5",
+"p": "tf",
+"raw": [
+[
+"talk/PAL_31.wav",
+0.4,
+8
+],
+[
+"talk/PAL_32.wav",
+9,
+13.5
+],
+[
+"talk/PAL_33.wav",
+1.9,
+7.1
+]
+],
+"from": 0.05,
+"to": 17.2,
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
 }
 ],
 "compare": [
 {
-"ar": "عِمِلْنا جَوْلِة هْناك مَرَّة",
-"he": "עשינו שם פעם סיור",
-"size": "long",
-"g": "s"
-},
-{
-"ar": "حَكى مَع إِمّو... مِش عارِف شو",
-"he": "הוא דיבר עם אמא שלו... לא יודע מה",
-"size": "long",
-"g": "s"
-},
-{
 "ar": "كَمان مُمْكِن نَحْكي عَلى تَدْريب المُعَلِّمين",
 "he": "אפשר גם לדבר על הכשרת המורים",
-"size": "long",
-"g": "s"
-},
-{
-"ar": "خَلّيها زَيّ ما هِيِّ. مِش مَطْلوب مِنَّك إِشي",
-"he": "תשאיר אותה כמו שהיא. לא דורשים ממך כלום",
-"size": "long",
-"g": "s"
-},
-{
-"ar": "تِسْأَلي إيمْتى انْحَكى، وليش انْحَكى، وكيف انْحَكى",
-"he": "שתשאלי מתי זה נאמר, למה זה נאמר ואיך זה נאמר",
-"size": "long",
-"g": "s"
-},
-{
-"ar": "إِنّو في إِجِر الحَمامِة، عِشْبِة إِسِمْها إِجِر الحَمامِة، كْتير زاكْيِة",
-"he": "יש \"רגל היונה\", צמח שקוראים לו רגל היונה, טעים מאוד",
-"size": "long",
-"g": "s"
-},
-{
-"ar": "في ناس كْتير اجْتَهَدوا في المَوْضوع هاذا",
-"he": "יש הרבה אנשים שהשקיעו מאמץ בנושא הזה",
-"size": "long",
-"g": "s"
-},
-{
-"ar": "بَسّ ما حَكاش كيف إِحْنا حاوَلْنا نْحافِظ",
-"he": "אבל הוא לא סיפר איך אנחנו ניסינו לשמור",
 "size": "long",
 "g": "s"
 },

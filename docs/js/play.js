@@ -7,7 +7,7 @@ import { real } from './real.js';
 import { player } from './player.js';
 import { soundsWrong } from './reader.js';
 
-const WHAT = { drill: 'מילה וסיומת', review: 'חזרה', new: 'משפט חדש', retry: 'עוד סיבוב', story: 'סיפור', talk: 'ריאיון אמיתי' };
+const WHAT = { drill: 'מילה', review: 'חזרה', new: 'משפט חדש', retry: 'עוד סיבוב', story: 'סיפור', talk: 'ריאיון אמיתי' };
 
 export let session = null;
 

@@ -2,7 +2,8 @@
 import { settings, saveSettings, note } from './store.js';
 import { checkKey, myVoices, findVoices, voiceSample, designVoice, dropVoice } from './gemini.js';
 import { encodeWav } from './wav.js';
-import { week, dayClips } from './content.js';
+import { days, dayClips } from './content.js';
+import { currentDay } from './srs.js';
 import { $, esc, icon, toast, trouble, when } from './ui.js';
 import { player } from './player.js';
 import { micCheck } from './miccheck.js';
@@ -105,8 +106,8 @@ export function setup(app, done) {
     if (act === 'usemade') choose(made, '');
     if (act === 'made' && made.sample) hear(made.sample);
     if (act === 'try') {
-      // the first day's sentences are needed anyway, so listening costs nothing extra
-      const first = dayClips(week.days[0]).slice(0, 8), key = first[0].key;
+      // the sentences of the next lesson are needed anyway, so listening costs nothing extra
+      const first = dayClips(currentDay() ?? days.at(-1)).slice(0, 8), key = first[0].key;
       b.disabled = true;
       b.textContent = 'מקליט…';
       studio.want(first, { front: true });

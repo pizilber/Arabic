@@ -20,6 +20,18 @@ def load(path):
     return np.frombuffer(raw, '<i2').astype(np.float32) / 32768
 
 
+def piece(path, a=0, b=None):
+    """קובץ מקור, או קטע ממנו. מה שנחתך באמצע מקבל שוליים רכים, שלא יישמע קליק בחיבור."""
+    x = load(RAW / path)
+    if b is None:
+        return x
+    x = np.pad(x, (0, max(0, round(b * SR) - len(x))))[round(a * SR):round(b * SR)]
+    r = np.linspace(0, 1, SR // 100)
+    x[:len(r)] *= r
+    x[-len(r):] *= r[::-1]
+    return x
+
+
 def squeeze(x, most=.6):
     """מקצר שתיקות ארוכות מאוד בקטע רצוף."""
     n = SR // 100
@@ -37,7 +49,7 @@ def polish(x, trim=True, fade=.012):
     n = SR // 100
     e = np.sqrt((x[:len(x) // n * n].reshape(-1, n) ** 2).mean(1))
     floor, top = np.percentile(e, 8), np.percentile(e, 95)
-    thr = max(floor * 3, top * 0.06, 1e-4)
+    thr = max(min(floor * 3, top * .25), top * 0.06, 1e-4)  # בקטע שנחתך מתוך דיבור רצוף אין שקט, וגם החלק החלש שלו הוא דיבור
     on = np.flatnonzero(e > thr)
     assert len(on), 'silent recording'
     if trim:
@@ -62,9 +74,9 @@ def main():
         name = c['id'] + '.mp3'
         keep.add(name)
         path = out / name
-        raw = [c['raw']] if isinstance(c['raw'], str) else c['raw']
-        if RAW.name and all((RAW / r).exists() for r in raw):
-            x = np.concatenate([load(RAW / r) for r in raw])
+        raw = [r if isinstance(r, list) else [r] for r in ([c['raw']] if isinstance(c['raw'], str) else c['raw'])]
+        if RAW.name and all((RAW / r[0]).exists() for r in raw):
+            x = np.concatenate([piece(*r) for r in raw])
             if 'to' in c:
                 x = x[int(c['from'] * SR):int(c['to'] * SR)]
             x = polish(squeeze(x) if 'key' in c else x, fade=c.get('fade', .012))

@@ -5,15 +5,20 @@ export const bare = (s) => s.replace(/[\u064B-\u0652\u0670]/g, '');
 export const WORD = /[\u0621-\u064A\u064B-\u0652\u0670]+/g;
 export const letters = (s) => (s.match(/[\u0621-\u064A\u05D0-\u05EA]/g) ?? []).length;
 
-export let week = null;
-export let talk = null; // a real interview, sentence by sentence
+export const weeks = []; // in the order of study
+export const days = []; // the days of all weeks, one after the other
+export const talks = []; // real interviews, sentence by sentence
 export const byId = new Map();
+export let phrases = {}; // what the app itself says
+let gloss = {};
 
-export async function loadWeek(n = 1) {
-  week = await (await fetch(`data/week${n}.json`)).json();
-  byId.clear();
+export async function loadWeek(n) {
+  const week = await (await fetch(`data/week${n}.json`)).json();
+  weeks.push(week);
+  if (week.phrases) phrases = week.phrases;
+  gloss = { ...gloss, ...week.gloss };
   week.days.forEach((d, i) => {
-    d.n = i + 1;
+    days.push(Object.assign(d, { n: i + 1, week }));
     for (const x of d.drill) byId.set(x.id, Object.assign(x, { kind: 'w', day: d, base: x.b && { ar: x.b } }));
     d.s.forEach((x, k) => {
       byId.set(x.id, Object.assign(x, { kind: 's', day: d, n1: k + 1 }));
@@ -22,21 +27,19 @@ export async function loadWeek(n = 1) {
     d.part = week.story.p[i];
   });
   week.story.p.forEach((p, i) => {
-    p.n = i + 1;
-    p.kind = 'p';
-    p.day = week.days[i];
-    byId.set(p.id, p);
+    byId.set(p.id, Object.assign(p, { n: i + 1, kind: 'p', day: week.days[i], of: week.story }));
     for (const x of p.s) byId.set(x.id, Object.assign(x, { kind: 'l', part: p }));
   });
   return week;
 }
 
 // Its sentences are studied and reviewed like all others, only the voice is that of the speaker herself
-export async function loadTalk(n = 1) {
-  talk = await (await fetch(`data/talk${n}.json`)).json();
-  week.gloss = { ...week.gloss, ...talk.gloss };
+export async function loadTalk(n) {
+  const talk = await (await fetch(`data/talk${n}.json`)).json();
+  talks.push(talk);
+  gloss = { ...gloss, ...talk.gloss };
   talk.p.forEach((p, i) => {
-    byId.set(p.id, Object.assign(p, { n: i + 1, kind: 'p', whole: `talk:${p.id}` }));
+    byId.set(p.id, Object.assign(p, { n: i + 1, kind: 'p', whole: `talk:${p.id}`, of: talk }));
     p.s.forEach((x, k) => {
       byId.set(x.id, Object.assign(x, { kind: 's', part: p, n1: k + 1 }));
       for (const f of x.f) byId.set(f.id, Object.assign(f, { kind: 'f', of: x }));
@@ -49,13 +52,14 @@ export async function loadTalk(n = 1) {
 // k: a word cut out of the interview itself, which is only right next to its own sentence.
 export const arKey = (c) => c.k ?? 'ar:' + (c.t ?? bare(c.ar));
 export const heKey = (t) => 'he:' + t;
-const ar = (c, size) => ({ key: arKey(c), lang: 'ar', text: c.t ?? bare(c.ar), size });
+// who: a present-tense verb, whose first sound says who is doing it. Such a recording is checked for exactly that.
+const ar = (c, size) => ({ key: arKey(c), lang: 'ar', text: c.t ?? bare(c.ar), size, ...(c.v && size === 'word' ? { who: c.v, full: c.v === 'he' ? c.ar.replace('بي', 'بِي') : c.ar } : {}) });
 const he = (t, size) => ({ key: heKey(t), lang: 'he', text: t, size });
 
 // The bare word behind a form, only where a real speaker recorded it
 const bases = (d) => [...new Set(d.drill.map((x) => x.b).filter(Boolean))].map((b) => ar({ ar: b }, 'word')).filter((c) => real.has(c.key));
 
-export const PHRASES = () => Object.values(week.phrases).map((t) => he(t, 'long'));
+export const PHRASES = () => Object.values(phrases).map((t) => he(t, 'long'));
 
 // Recordings for one day, most needed first
 export function dayClips(d) {
@@ -81,4 +85,4 @@ export function wordClip(token) {
   const t = bare(token);
   return { key: 'ar:' + t, lang: 'ar', text: t, size: 'word' };
 }
-export const meaning = (token) => week.gloss[bare(token)] ?? '';
+export const meaning = (token) => gloss[bare(token)] ?? '';

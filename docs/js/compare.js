@@ -83,7 +83,7 @@ export function compare(app) {
       ${left ? '<button class="btn main" data-act="go">להמשיך בהשוואה</button>' : ''}
       ${off.length ? `<section><h2>הבדלים והערות</h2><div class="rows">${off.map(row).join('')}</div></section>` : ''}
       ${same.length ? `<section><h2>אותו דבר</h2><div class="rows">${same.map(row).join('')}</div></section>` : ''}
-      <button class="btn ${left ? '' : 'main'}" data-act="copy">להעתיק את התוצאות</button><p class="soft">הדבק אותן בצ'אט עם Claude. לפיהן ייקבע כמה מהשיעורים יהיו בקול של Google.</p>
+      <button class="btn ${left ? '' : 'main'}" data-act="copy">להעתיק את התוצאות</button><p class="soft">אפשר להדביק אותן בצ'אט עם Claude.</p>
       <button class="btn quiet" data-act="again">להשוות מהתחלה</button></div>`;
   };
   const draw = () => { if (i < 0 || i >= all.length) { i = all.length; end(); } else card(); };

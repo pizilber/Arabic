@@ -1,7 +1,8 @@
 // Reading: tap a word for its meaning and sound. Also the "this recording sounds wrong" sheet.
 import { settings, saveSettings, progress, saveProgress, clips } from './store.js';
-import { week, talk, byId, arKey, wordClip, meaning, itemClips, WORD } from './content.js';
-import { $, esc, ar, icon, mixed, tappable, sheet, closeSheet, toast, trouble, when } from './ui.js';
+import { weeks, days, talks, byId, arKey, wordClip, meaning, itemClips, WORD } from './content.js';
+import { currentWeek, partDone } from './srs.js';
+import { $, esc, ar, icon, fold, mixed, tappable, sheet, closeSheet, toast, trouble, when } from './ui.js';
 import { player } from './player.js';
 import { studio, dropReal } from './studio.js';
 import { real } from './real.js';
@@ -15,12 +16,19 @@ export function readIndex(app) {
   const part = (p) => `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${p.id}"><span>${name(p)}<small>${esc(p.q)}</small></span>${dot(mark(p.id))}</a>`;
   const day = (d) => {
     const m = d.s.map((x) => mark(x.id)), y = m.filter((v) => v === 1).length;
-    return `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${d.id}"><span>יום ${d.n}: ${esc(d.he)}<small>${y ? `${y} מתוך 8 מובנים בקריאה` : '8 משפטים'}</small></span>${dot(y === 8 ? 1 : m.includes(0) ? 0 : undefined)}</a>`;
+    return `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${d.id}"><span>יום ${d.n}: ${esc(d.he)}<small>${y ? `${y} מתוך ${m.length} מובנים בקריאה` : `${m.length} משפטים`}</small></span>${dot(y === m.length ? 1 : m.includes(0) ? 0 : undefined)}</a>`;
   };
+  // this week and the interview he is in are open, the others are one line each
+  const now = currentWeek(), talk = talks.find((t) => t.p.some((p) => !partDone(p))) ?? talks.at(-1), rows = (l, f) => `<div class="rows">${l.map(f).join('')}</div>`;
+  const others = [
+    ...weeks.filter((w) => w !== now).map((w) => fold(`שבוע ${w.week}: ${w.he}`, `<div class="in"><h3>הסיפור: ${esc(w.story.he)}</h3>${rows(w.story.p, part)}<h3>המשפטים</h3>${rows(w.days, day)}</div>`)),
+    ...talks.filter((t) => t !== talk).map((t) => fold(`ריאיון אמיתי: ${t.he}`, `<div class="in"><p class="soft">${esc(t.about)}</p>${rows(t.p, part)}</div>`)),
+  ];
   app.innerHTML = `<h1>קריאה</h1><p class="soft">הקש על מילה כדי לראות פירוש ולשמוע אותה.</p>
-    <section><h2>הסיפור: ${esc(week.story.he)}</h2><div class="rows">${week.story.p.map(part).join('')}</div></section>
-    ${talk ? `<section><h2>ריאיון אמיתי: ${esc(talk.he)}</h2><p class="soft">${esc(talk.about)}</p><div class="rows">${talk.p.map(part).join('')}</div></section>` : ''}
-    <section><h2>המשפטים של השבוע</h2><div class="rows">${week.days.map(day).join('')}</div></section>`;
+    <section><h2>הסיפור: ${esc(now.story.he)}</h2>${rows(now.story.p, part)}</section>
+    ${talk ? `<section><h2>ריאיון אמיתי: ${esc(talk.he)}</h2><p class="soft">${esc(talk.about)}</p>${rows(talk.p, part)}</section>` : ''}
+    <section><h2>המשפטים של שבוע ${now.week}</h2>${rows(now.days, day)}</section>
+    ${others.length ? `<section><h2>עוד לקריאה</h2>${others.join('')}</section>` : ''}`;
 }
 
 let running = null;
@@ -43,11 +51,11 @@ export async function playItem(clip, { rate = 1, signal } = {}) {
 }
 
 export function readPage(app, id) {
-  const p = byId.get(id), d = p ? null : week.days.find((x) => x.id === id);
+  const p = byId.get(id), d = p ? null : days.find((x) => x.id === id);
   if (!p && !d) { location.hash = '#/read'; return; }
   const lines = p ? p.s : d.s;
   let open = new Set(), all = false;
-  const list = p ? (p.whole ? talk.p : week.story.p) : week.days, at = list.indexOf(p ?? d), nxt = list[at + 1];
+  const list = p ? p.of.p : days, at = list.indexOf(p ?? d), nxt = list[at + 1];
 
   const draw = () => {
     app.innerHTML = `<div class="top"><a class="icon" href="#/read" aria-label="חזרה לקריאה" style="color:inherit">${icon('back')}</a>
@@ -57,7 +65,7 @@ export function readPage(app, id) {
         ${p ? `<button class="btn small" data-act="all" aria-pressed="${all}">${all ? 'בלי פירוש' : 'עם פירוש'}</button>` : ''}</div>
       ${p ? story() : d.s.map(line).join('')}
       ${p ? question() : ''}
-      ${nxt ? `<p style="margin-top:22px"><a class="btn" href="#/read/${nxt.id}">${p ? `ל${name(nxt)}` : `ליום ${nxt.n}`}</a></p>` : ''}`;
+      ${nxt ? `<p style="margin-top:22px"><a class="btn" href="#/read/${nxt.id}">${p ? `ל${name(nxt)}` : `ל${nxt.week === d.week ? '' : `שבוע ${nxt.week.week}, `}יום ${nxt.n}`}</a></p>` : ''}`;
   };
   const story = () => (all
     ? p.s.map((x) => `<div class="line"><div class="text" lang="ar" dir="rtl" data-line="${x.id}">${tappable(x.ar, settings.vowels)}</div><p class="he">${esc(x.he)}</p>${x.n ? `<p class="soft">${mixed(x.n)}</p>` : ''}</div>`).join('')

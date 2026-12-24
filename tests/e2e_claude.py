@@ -37,7 +37,7 @@ class Claude:
 A = lambda heard, kind='answer', score=0, say='': dict(heard=heard, kind=kind, score=score, say=say)
 R = A('קוראים לו ראמי', 'answer', 2); NO = A('')
 PLAN = """async (ids)=>{const [{begin},c,s]=await Promise.all(['play','content','store'].map(x=>import('/Arabic/js/'+x+'.js')));
- s.progress.items={};begin({steps:[{type:'new',items:ids.map(i=>c.byId.get(i)),day:c.week.days[0]}],minutes:1},()=>{location.hash='#/path';setTimeout(()=>{location.hash='#/settings'},80)})}"""
+ s.progress.items={};begin({steps:[{type:'new',items:ids.map(i=>c.byId.get(i)),day:c.days[0]}],minutes:1},()=>{location.hash='#/path';setTimeout(()=>{location.hash='#/settings'},80)})}"""
 def play(page, ids, script):
     seq = iter(script); g.judge = lambda b: next(seq, R); g.judged = 0; c.seen.clear()
     page.evaluate(PLAN, ids); page.evaluate(TRACE); until(page, "!!document.querySelector('[data-leave]')", 90000)
@@ -49,6 +49,7 @@ with sync_playwright() as p:
     c = Claude(); ctx, page = open_app(p, g); ctx.route('https://api.anthropic.com/**', c); seed(page, mode='voice', knows=True)
     until(page, "!document.body.innerText.includes('מקליט את יום')&&!!document.querySelector('[data-act=go]:not([disabled])')", 90000)
     text = lambda: page.inner_text('#app')
+    quiet(page)
 
     m, T = play(page, ['w1.d1.s1'], [R]); ok('without a key Gemini judges', g.judged == 1 and not c.seen and 'Gemini מחליט אם הבנת' in text())
     page.click('[data-act=claude]'); page.wait_for_timeout(200); page.screenshot(path='/tmp/c_sheet.png')

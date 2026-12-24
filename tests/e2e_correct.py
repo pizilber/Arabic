@@ -11,7 +11,7 @@ item = lambda i: next(x for d in WEEK['days'] for x in d['drill'] + d['s'] if x[
 says_it = lambda i: A(item(i)['he'])
 PLAN = """async (steps)=>{const [{begin},c,s]=await Promise.all(['play','content','store'].map(x=>import('/Arabic/js/'+x+'.js')));
  s.progress.items={};s.progress.parts={};s.progress.log=[];
- begin({steps:steps.map(([type,ids])=>({type,items:ids.map(i=>c.byId.get(i)),day:c.week.days[0]})),minutes:1},()=>{window.LEFT=true})}"""
+ begin({steps:steps.map(([type,ids])=>({type,items:ids.map(i=>c.byId.get(i)),day:c.days[0]})),minutes:1},()=>{window.LEFT=true})}"""
 def play(page, steps, script):
     seq = iter(script); left = []
     def judge(b):
@@ -29,7 +29,7 @@ def play(page, steps, script):
 with sync_playwright() as p:
     ctx, page = open_app(p, g); seed(page, mode='voice', knows=True)
     until(page, "!document.body.innerText.includes('מקליט את יום')&&!!document.querySelector('[data-act=go]:not([disabled])')", 90000)
-    page.evaluate('window.LEFT=false')
+    page.evaluate('window.LEFT=false'); quiet(page)
 
     # the last word of the drill, taken back while the first sentence is being asked
     m, o, rest, extra, T = play(page, [['drill', ['w1.d1.w1']], ['new', ['w1.d1.s1']]], [says_it('w1.d1.w1'), A('טעיתי'), NO, R, says_it('w1.d1.w1')])

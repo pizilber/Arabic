@@ -3,7 +3,7 @@ import { clips, kv, note, settings, saveSettings } from './store.js';
 import { speak, ApiError } from './gemini.js';
 import { splitRecording, polish, encodeWav } from './wav.js';
 import { letters } from './content.js';
-import { checkClips } from './brain.js';
+import { checkClips, checkWho } from './brain.js';
 import { real } from './real.js';
 
 const LIMIT = { word: 10, long: 8 }, MAX_LETTERS = 420;
@@ -24,6 +24,10 @@ class Studio extends EventTarget {
     this.have = new Set(await clips.keys());
     this.got = (await kv.get('real')) ?? {};
     Object.assign(this.hold, await kv.get('hold'));
+    // a speaker who was taken out of the app is taken off the phone too
+    const gone = real.size ? Object.keys(this.got).filter((key) => !real.has(key)) : [];
+    for (const key of gone) { await clips.del(key); this.have.delete(key); delete this.got[key]; }
+    if (gone.length) await kv.set('real', this.got);
     // a real speaker replaces an older recording of the same words, which stays in use until then
     const old = await Promise.all([...real].filter(([key, r]) => this.have.has(key) && this.got[key] !== r.f).map(([key]) => clips.get(key)));
     this.bring(old.filter(Boolean));
@@ -162,26 +166,27 @@ class Studio extends EventTarget {
     for (const [i, c] of group.entries()) {
       const x = polish(pcm, sr, cut[i]);
       const rec = { key: c.key, lang: c.lang, text: c.text, say: said(c), size: c.size, sec: x.length / sr, at: Date.now(), wav: new Blob([encodeWav(x, sr)], { type: 'audio/wav' }) };
-      if (c.redo) rec.redo = c.redo;
+      for (const k of ['redo', 'who', 'full']) if (c[k]) rec[k] = c[k];
       await clips.set(c.key, rec);
       this.have.add(c.key);
       made.push(rec);
     }
     this.changed();
-    // single words are too short to be transcribed reliably, so only sentences are checked
-    if (group[0].lang === 'ar' && group[0].size === 'long') this.check(made);
+    // single words are too short to be transcribed reliably. Of those only verbs are checked, for who is meant
+    if (group[0].lang === 'ar') group[0].size === 'long' ? this.check(made, checkClips) : this.check(made.filter((r) => r.who), checkWho);
   }
 
-  // A second model listens to new Arabic sentences. Those with changed words are recorded once more, together.
-  async check(made) {
+  // A second model listens to new Arabic recordings. What is said wrong is recorded once more, together, verbs now with all their vowels.
+  async check(made, how) {
+    if (!made.length) return;
     try {
-      const wrong = await checkClips(await Promise.all(made.map(async (r) => ({ text: r.say, wav: await r.wav.arrayBuffer() }))));
+      const wrong = await how(await Promise.all(made.map(async (r) => ({ text: r.say, who: r.who, wav: await r.wav.arrayBuffer() }))));
       const again = [];
       for (const { i, heard } of wrong) {
         const r = made[i];
         note('studio.check', `expected "${r.say}" heard "${heard}"`);
         await clips.set(r.key, { ...r, doubt: heard });
-        if (!r.redo) again.push({ key: r.key, lang: 'ar', text: r.text, say: r.say, size: r.size, redo: 1 });
+        if (!r.redo) again.push({ key: r.key, lang: 'ar', text: r.text, say: r.full ?? r.say, size: r.size, redo: 1, who: r.who, full: r.full });
       }
       if (again.length && await this.spare()) { this.queue.ar.push(...again); this.run('ar'); }
       if (wrong.length) this.changed();

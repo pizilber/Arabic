@@ -1,12 +1,12 @@
 import { settings, progress, loadState, saveSettings, exportProgress, importProgress, readLog, note, clips } from './store.js';
-import { week, talk, byId, loadWeek, loadTalk, dayClips, talkClips, arKey, itemClips } from './content.js';
+import { weeks, days, talks, byId, loadWeek, loadTalk, dayClips, talkClips, arKey, itemClips } from './content.js';
 import { usage, MODELS } from './gemini.js';
 import { claude, claudeUse } from './claude.js';
 import { tryClaude } from './brain.js';
 import { studio } from './studio.js';
 import { loadReal, people } from './real.js';
 import { compare, compareLeft, loadCompare } from './compare.js';
-import { plan, currentDay, dayOpen, dayDone, partDone, stats, state } from './srs.js';
+import { plan, currentDay, currentWeek, dayOpen, dayDone, partDone, stats, state } from './srs.js';
 import { player } from './player.js';
 import { mic, micDevices } from './mic.js';
 import { ask, sayParts } from './session.js';
@@ -15,7 +15,7 @@ import { readIndex, readPage, playItem, soundsWrong } from './reader.js';
 import { setup } from './setup.js';
 import { micCheck } from './miccheck.js';
 import { VERSION } from './version.js';
-import { $, esc, ar, icon, paintFrames, toast, sheet, closeSheet, sheetOpen, trouble, claudeTrouble, when, count } from './ui.js';
+import { $, esc, ar, icon, fold, paintFrames, toast, sheet, closeSheet, sheetOpen, trouble, claudeTrouble, when, count } from './ui.js';
 
 const app = $('#app'), nav = $('#nav');
 let leave = null, installer = null, booted = false;
@@ -23,16 +23,19 @@ let leave = null, installer = null, booted = false;
 // Recordings are made in the order he will need them
 function prepare() {
   if (!settings.ready) return;
-  const d = currentDay() ?? week.days.at(-1), parts = talk?.p.filter((p) => !partDone(p)) ?? [];
-  studio.want(dayClips(d));
-  for (const p of parts.slice(0, 1)) studio.want(talkClips(p));
-  for (const x of [...week.days.filter((y) => y.n > d.n), ...week.days.filter((y) => y.n < d.n)]) studio.want(dayClips(x));
-  for (const p of parts.slice(1)) studio.want(talkClips(p));
+  const at = days.indexOf(currentDay() ?? days.at(-1)), next = days.slice(at), parts = talks.flatMap((t) => t.p).filter((p) => !partDone(p));
+  while (next.length || parts.length) {
+    for (const d of next.splice(0, 1)) studio.want(dayClips(d));
+    for (const p of parts.splice(0, 1)) studio.want(talkClips(p));
+  }
+  for (const d of days.slice(0, at)) studio.want(dayClips(d));
 }
+// "יום 3", and on the first day of a new week "שבוע 2"
+const dayName = (d) => (d.n === 1 && d !== days[0] ? `שבוע ${d.week.week}` : `יום ${d.n}`);
 
 // ---------- today ----------
 const stepText = {
-  drill: (s) => `${s.items.length} מילים עם סיומות`, review: (s) => count(s.items.length, 'חזרה אחת', 'חזרות'),
+  drill: (s) => `${s.items.length} ${s.day.what ?? 'מילים עם סיומות'}`, review: (s) => count(s.items.length, 'חזרה אחת', 'חזרות'),
   new: (s) => count(s.items.length, 'משפט חדש אחד', 'משפטים חדשים'), story: (s) => `קטע ${s.items[0].n} מהסיפור`,
   talk: (s) => `חלק ${s.part.n} מריאיון אמיתי`,
 };
@@ -45,7 +48,7 @@ function home() {
     app.className = 'home';
     const done = !p.steps.length;
     const only = p.steps.length === 1 && p.steps[0].type === 'talk' ? p.steps[0].part : null;
-    const face = only ? ['مُقابَلِة', talk.about, `ריאיון אמיתי, חלק ${only.n} מתוך ${talk.p.length}`] : !d ? ['مبروك', 'שבוע 1 הושלם', ''] : done ? ['خَلَص لليوم', 'להיום סיימת', `יום ${d.n} נפתח מחר`] : p.day ? [d.ar, d.he, `יום ${d.n} מתוך ${week.days.length}, שבוע ${week.week}`] : ['مُراجَعَة', 'חזרה', `יום ${d.n} נפתח מחר`];
+    const face = only ? ['مُقابَلِة', only.of.about, `ריאיון אמיתי, חלק ${only.n} מתוך ${only.of.p.length}`] : !d ? ['مبروك', `שבוע ${weeks.at(-1).week} הושלם`, 'מה שלמדת ימשיך לחזור בימים הבאים'] : done ? ['خَلَص لليوم', 'להיום סיימת', `${dayName(d)} נפתח מחר`] : p.day ? [d.ar, d.he, `יום ${d.n} מתוך ${d.week.days.length}, שבוע ${d.week.week}`] : ['مُراجَعَة', 'חזרה', `${dayName(d)} נפתח מחר`];
     app.innerHTML = `<div class="top"><h1>ערבית</h1><a class="btn small quiet" href="#/ask" style="width:auto">${icon('ask')} שאלה</a></div>
       <div class="sign"><div class="ar" lang="ar" dir="rtl">${esc(face[0])}</div><p class="he">${esc(face[1])}</p>${face[2] ? `<small>${esc(face[2])}</small>` : ''}</div>
       <div class="gap">
@@ -53,7 +56,7 @@ function home() {
         <div class="seg" role="group" aria-label="איך ללמוד"><button data-act="voice" aria-pressed="${settings.mode === 'voice'}">עונה בקול</button><button data-act="quiet" aria-pressed="${settings.mode !== 'voice'}">רק מקשיב</button></div>
         <button class="btn main" data-act="go" ${ready ? '' : 'disabled'}>${icon('ear')} ${ready ? 'להתחיל להקשיב' : 'מכין הקלטות…'}</button>`}
       ${studioLine(p.day ?? d)}
-      ${p.waiting ? `<button class="btn" data-act="early">להתחיל את יום ${p.waiting.n} כבר עכשיו</button>` : ''}
+      ${p.waiting ? `<button class="btn" data-act="early">להתחיל את ${dayName(p.waiting)} כבר עכשיו</button>` : ''}
       ${st.seen && done ? `<button class="btn" data-act="more">${st.weak.length ? 'לחזור על מה שלא היה ברור' : 'עוד סיבוב על מה שלמדתי'}</button>` : ''}
       ${compareLeft() ? `<a class="btn" href="#/compare">${icon('ear')} דובר אמיתי מול Google</a>` : ''}
       <a class="btn" href="#/read${d?.part ? `/${d.part.id}` : ''}">${icon('book')} ${d ? `לקרוא את קטע ${d.part.n}` : 'קריאה'}</a>
@@ -96,7 +99,7 @@ function studioLine(d) {
   if (!left) return '';
   const total = new Set(all.map((c) => c.key)).size, held = Math.max(studio.heldUntil('ar'), studio.heldUntil('he'));
   const why = !navigator.onLine ? 'אין חיבור, אז ההקלטה מחכה.' : held > Date.now() + 90000 ? `מכסת ההקלטות להיום נגמרה. ממשיך ${when(held)}.` : 'אפשר להתחיל כבר עכשיו, השאר נוסף תוך כדי.';
-  return `<div class="gap-s"><div class="meter"><i style="width:${(100 * (total - left)) / total}%"></i></div><p class="soft">מקליט את יום ${d.n}: ${total - left} מתוך ${total}. ${why}</p></div>`;
+  return `<div class="gap-s"><div class="meter"><i style="width:${(100 * (total - left)) / total}%"></i></div><p class="soft">מקליט את ${d.week === days[0].week ? '' : `שבוע ${d.week.week}, `}יום ${d.n}: ${total - left} מתוך ${total}. ${why}</p></div>`;
 }
 
 function play(p) {
@@ -154,19 +157,25 @@ function askPage() {
 }
 
 // ---------- the road ----------
-const WEEKS = [
-  ['סיומות', 'شُغْلي، شُغْلَك، شُغْلو'], ['ה-ק שנעלמת, והווה', 'قال، وَقِت، بَعْرِف'], ['עבר', 'شُفِت، شُفْنا، شافوا'], ['שלילה', 'ما بَعْرِفِش، مِش، فِشّ'],
-  ['מילים שנבלעות', 'عَالبَيْت، بِالشُّغُل، هَالبِنْت'], ['פועל עם סיומת', 'شُفْتْها، سِمْعوني، جيب لي'], ['עתיד ורצון', 'رَح، بِدّي، كان بِدّي'], ['חזרה גדולה', 'كُلّ إِشي مَع بَعْض'],
+// Weeks that are still to be written, by their number
+const AHEAD = [
+  [3, 'עבר', 'شُفِت، شُفْنا، شافوا'], [4, 'עוד על שלילה', 'ما كانِش، مِش، فِشّ'], [5, 'מילים שנבלעות', 'عَالبَيْت، بِالشُّغُل، هَالبِنْت'],
+  [6, 'פועל עם סיומת', 'شُفْتْها، سِمْعوني، جيب لي'], [7, 'עתיד ורצון', 'رَح، بِدّي، كان بِدّي'], [8, 'חזרה גדולה', 'كُلّ إِشي مَع بَعْض'],
 ];
 function path() {
-  const st = stats(), days = new Set(progress.log.map((l) => l.d)), min = progress.log.reduce((n, l) => n + l.min, 0);
-  const dayDot = (d) => `<i class="dot ${dayDone(d) ? 'y' : d.s.some((x) => state(x.id)) ? 'h' : ''}"></i>`;
+  const st = stats(), on = new Set(progress.log.map((l) => l.d)), min = progress.log.reduce((n, l) => n + l.min, 0), now = currentWeek();
+  const link = 'class="row" style="color:inherit;font-weight:400;text-decoration:none"';
+  const day = (d) => `<a ${link} href="#/read/${d.id}"><span>יום ${d.n}: ${esc(d.he)}${dayDone(d) || dayOpen(d) || d === currentDay() ? '' : '<small>נפתח בהמשך</small>'}</span><i class="dot ${dayDone(d) ? 'y' : d.s.some((x) => state(x.id)) ? 'h' : ''}"></i></a>`;
+  const part = (p) => `<a ${link} href="#/read/${p.id}"><span>חלק ${p.n}: ${count(p.s.length, 'משפט אחד', 'משפטים')}</span><i class="dot ${partDone(p) ? 'y' : ''}"></i></a>`;
+  // what he is doing now is open, the rest is one line each
+  const box = (title, list, row, open, done, hint = '') => (open ? `<section><h2>${esc(title)}</h2>${hint}<div class="rows">${list.map(row).join('')}</div></section>` : fold(title, `<div class="rows">${list.map(row).join('')}</div>`, done));
+  const talk = talks.find((t) => t.p.some((p) => !partDone(p))) ?? talks.at(-1);
   app.innerHTML = `<h1>המסלול</h1>
-    <section class="gap-s" style="margin-top:14px">${st.heard ? `<p>שמעת ${count(st.seen, 'משפט אחד', 'משפטים')} מתוך ${st.total}. ${st.firstTime} מהם הבנת כבר בשמיעה ראשונה, ואת ${st.now} אתה מבין היום.</p><p class="soft">${count(days.size, 'יום לימוד אחד', 'ימי לימוד')}, ${count(min, 'דקה', 'דקות')} בסך הכול.</p>` : '<p>אחרי ההאזנה הראשונה תראה כאן כמה משפטים אתה מבין, ומה עוד צריך חזרה.</p>'}</section>
+    <section class="gap-s" style="margin-top:14px">${st.heard ? `<p>שמעת ${count(st.seen, 'משפט אחד', 'משפטים')} מתוך ${st.total}. ${st.firstTime} מהם הבנת כבר בשמיעה ראשונה, ואת ${st.now} אתה מבין היום.</p><p class="soft">${count(on.size, 'יום לימוד אחד', 'ימי לימוד')}, ${count(min, 'דקה', 'דקות')} בסך הכול.</p>` : '<p>אחרי ההאזנה הראשונה תראה כאן כמה משפטים אתה מבין, ומה עוד צריך חזרה.</p>'}</section>
     ${st.weak.length ? `<section><h2>צריך עוד חזרה</h2><div class="rows">${st.weak.slice(0, 12).map((x) => `<div class="row"><span>${ar(x.ar)}<small>${esc(x.he)}</small></span><button class="icon" data-play="${x.id}" aria-label="השמעה">${icon('play')}</button><button class="icon" data-fix="${x.id}" aria-label="ההקלטה נשמעת לא נכון">${icon('flag')}</button></div>`).join('')}</div></section>` : ''}
-    <section><h2>שבוע 1: ${esc(week.he)}</h2><div class="rows">${week.days.map((d) => `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${d.id}"><span>יום ${d.n}: ${esc(d.he)}${dayDone(d) || dayOpen(d) || d === currentDay() ? '' : '<small>נפתח בהמשך</small>'}</span>${dayDot(d)}</a>`).join('')}</div></section>
-    ${talk ? `<section><h2>ריאיון אמיתי: ${esc(talk.he)}</h2><p class="soft">חלק אחד בכל יום, לצד השיעור.</p><div class="rows">${talk.p.map((p) => `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${p.id}"><span>חלק ${p.n}: ${count(p.s.length, 'משפט אחד', 'משפטים')}</span><i class="dot ${partDone(p) ? 'y' : ''}"></i></a>`).join('')}</div></section>` : ''}
-    <section><h2>השבועות הבאים</h2><div class="rows">${WEEKS.slice(1).map(([h, a], i) => `<div class="row"><span>שבוע ${i + 2}: ${esc(h)}<small lang="ar" dir="rtl" style="font-size:20px;text-align:right">${esc(a)}</small></span></div>`).join('')}</div></section>`;
+    <section>${weeks.map((w) => box(`שבוע ${w.week}: ${w.he}`, w.days, day, w === now, w.days.every(dayDone))).join('')}</section>
+    <section>${talks.map((t) => box(`ריאיון אמיתי: ${t.he}`, t.p, part, t === talk, t.p.every(partDone), '<p class="soft">חלק אחד בכל יום, לצד השיעור.</p>')).join('')}</section>
+    <section><h2>השבועות הבאים</h2><div class="rows">${AHEAD.filter(([n]) => n > weeks.at(-1).week).map(([n, h, a]) => `<div class="row"><span>שבוע ${n}: ${esc(h)}<small lang="ar" dir="rtl" style="font-size:20px;text-align:right">${esc(a)}</small></span></div>`).join('')}</div></section>`;
   app.onclick = (e) => {
     const p = e.target.closest('[data-play]'), f = e.target.closest('[data-fix]');
     if (p) playItem(itemClips(byId.get(p.dataset.play))[0]);
@@ -181,7 +190,7 @@ function settingsPage() {
   const sw = (k, t, s) => `<button class="switch" role="switch" aria-checked="${!!settings[k]}" data-sw="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
   const sel = (k, opts) => `<select data-set="${k}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${settings[k] === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
   const draw = async () => {
-    const all = week.days.flatMap(dayClips), total = new Set(all.map((c) => c.key)).size, left = studio.missing(all).length;
+    const now = currentWeek(), all = now.days.flatMap(dayClips), total = new Set(all.map((c) => c.key)).size, left = studio.missing(all).length;
     const ttsN = (used?.n[MODELS.ar[0]] ?? 0), heN = (used?.n[MODELS.he[0]] ?? 0), held = Math.max(studio.heldUntil('ar'), studio.heldUntil('he'));
     app.innerHTML = `<h1>הגדרות</h1>
     <section><h2>קולות</h2><div class="gap">
@@ -206,7 +215,7 @@ function settingsPage() {
       <p>Gemini מחליט אם הבנת, ועונה על השאלות שלך. אפשר להעביר את זה ל-Claude.</p>
       <button class="btn small" data-act="claude" style="width:100%">לעבור ל-Claude</button>`}</div></section>
     <section><h2>הקלטות</h2><div class="gap">
-      <p>${left ? `מוכנות ${total - left} מתוך ${total} הקלטות של שבוע 1.` : 'כל ההקלטות של שבוע 1 מוכנות.'}${held ? ` המכסה נגמרה, ממשיך ${when(held)}.` : ''}${store ? ` הן תופסות ${store} מגה.` : ''}</p>
+      <p>${left ? `מוכנות ${total - left} מתוך ${total} הקלטות של שבוע ${now.week}.` : `כל ההקלטות של שבוע ${now.week} מוכנות.`}${held ? ` המכסה נגמרה, ממשיך ${when(held)}.` : ''}${store ? ` הן תופסות ${store} מגה.` : ''}</p>
       ${studio.trouble ? `<p class="note">${esc(trouble(studio.trouble.kind))}</p>` : ''}
       <p class="soft">בקשות קול שנשלחו היום: ${ttsN} בערבית, ${heN} בעברית.</p>
       <div class="two"><button class="btn small" data-act="retry" style="width:100%">לנסות עכשיו</button><button class="btn small" data-act="doubts" style="width:100%">הקלטות לבדיקה</button></div></div></section>
@@ -214,7 +223,8 @@ function settingsPage() {
     <section><h2>תקלות</h2><div class="gap-s"><p class="soft">אם משהו לא עובד, העתק את היומן והדבק אותו בצ'אט עם Claude. הוא כולל את מה שהאפליקציה שמעה אותך אומר, אבל לא את המפתח.</p><button class="btn small" data-act="log">להעתיק את יומן התקלות</button><button class="btn small quiet" data-act="setup">המפתח, הקול והמיקרופון</button></div></section>
     <section><h2>הדוברים האמיתיים</h2><p class="soft">המילים והביטויים: ${Object.values(people).filter((p) => p.by !== 'LangMedia').map((p) => `<bdi dir="ltr">${esc(p.by)}</bdi> (${esc(p.he)})`).join(', ')}. את רובם הקליט <bdi dir="ltr">AdrianAbdulBaha</bdi>. מקורן ב-<a href="https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-ajp" target="_blank" rel="noopener">Wikimedia Commons</a>, ברישיון <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
       <p class="soft" style="margin-top:10px">המשפטים: מתוך ראיונות של <a href="https://www.langmedia.fivecolleges.edu/" target="_blank" rel="noopener">LangMedia</a>, Five College Center for World Languages, לפי התמלול של <a href="https://huggingface.co/datasets/shams-nlp/shams" target="_blank" rel="noopener">SHAMS</a>, ברישיון <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
-      <p class="soft" style="margin-top:10px">כל ההקלטות נחתכו והותאמו בעוצמה.</p>
+      <p class="soft" style="margin-top:10px">כל ההקלטות נחתכו והותאמו בעוצמה.</p></section>
+    <section><h2>המשפטים בשיעורים</h2><p class="soft">רבים מהמשפטים של שבוע 2 לקוחים מהמילון הפלסטיני <bdi dir="ltr">Maknuune</bdi>, דרך <a href="https://github.com/Anna023000/OpenLevantine" target="_blank" rel="noopener">OpenLevantine</a>, ברישיון <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-SA 4.0</a>. חלקם שונו מעט.</p>
       <p class="soft" style="text-align:center;margin-top:18px">גרסה ${VERSION}</p></section>`;
   };
   app.onclick = async (e) => {
@@ -291,7 +301,7 @@ function save(name, text) {
 }
 async function doubts() {
   const list = (await clips.all()).filter((c) => c.lang === 'ar' && c.doubt && !c.chosen);
-  sheet(list.length ? `<h2>כדאי להאזין</h2><p class="soft">בבדיקה אוטומטית נשמעו בהקלטות האלה מילים אחרות מהטקסט. לפעמים הבדיקה טועה.</p><div class="rows">${list.map((c, i) => `<div class="row"><span>${ar(c.say)}<small lang="ar" dir="rtl">${esc(c.doubt)}</small></span><button class="icon" data-act="p${i}" aria-label="השמעה">${icon('play')}</button><button class="btn small" data-act="ok${i}">תקין</button></div>`).join('')}</div>`
+  sheet(list.length ? `<h2>כדאי להאזין</h2><p class="soft">בבדיקה אוטומטית נשמע בהקלטות האלה משהו אחר מהטקסט. לפעמים הבדיקה טועה.</p><div class="rows">${list.map((c, i) => `<div class="row"><span>${ar(c.say)}${/[\u05D0-\u05EA]/.test(c.doubt) ? `<small>${esc(c.doubt)}</small>` : `<small lang="ar" dir="rtl">${esc(c.doubt)}</small>`}</span><button class="icon" data-act="p${i}" aria-label="השמעה">${icon('play')}</button><button class="btn small" data-act="ok${i}">תקין</button></div>`).join('')}</div>`
     : '<h2>אין הקלטות לבדיקה</h2><p>כל הקלטה נבדקת אוטומטית, ומה שנראה חשוד יופיע כאן. בכל משפט אפשר גם לסמן בעצמך שההקלטה נשמעת לא נכון, במסך המסלול.</p><button class="btn" data-act="close">סגור</button>', async (a, b) => {
     const i = +a.replace(/\D/g, '');
     if (a.startsWith('p')) player.blob(list[i].wav, { rate: settings.rate });
@@ -352,6 +362,8 @@ try {
   await loadCompare();
   await loadWeek(1);
   await loadTalk(1).catch((e) => note('talk', e.message));
+  // the first week is enough to go on with when the rest is not on the phone yet
+  try { await loadWeek(2); await loadTalk(2); } catch (e) { note('course', e.message); }
   await studio.init();
   booted = true;
   route();

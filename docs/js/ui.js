@@ -20,6 +20,8 @@ const I = {
   ask: '<path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 .9-1 1.7M12 17.5v.01"/><circle cx="12" cy="12" r="9.5"/>',
   yes: '<path d="M5 13l4.5 4.5L19 7"/>', no: '<path d="M6 12h12"/>', back: '<path d="M9 5l7 7-7 7"/>', flag: '<path d="M6 21V4h11l-2 4 2 4H6"/>',
 };
+// Something finished, or not reached yet: one line that opens
+export const fold = (title, inner, done) => `<details class="fold"><summary><span>${esc(title)}</span>${done ? '<i class="dot y"></i>' : ''}</summary>${inner}</details>`;
 export const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
 export const star = `<svg class="star" viewBox="0 0 132 132" aria-hidden="true"><g class="a"><rect class="a" x="28" y="28" width="76" height="76"/></g><g class="b"><rect class="b" x="28" y="28" width="76" height="76" transform="rotate(45 66 66)"/></g><g><circle cx="66" cy="66" r="11"/></g></svg>`;

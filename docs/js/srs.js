@@ -1,6 +1,6 @@
 // When each item comes back. Boxes grow the gap after a first-hearing success and shrink it after a miss.
 import { progress, saveProgress } from './store.js';
-import { week, talk, byId } from './content.js';
+import { days, talks, byId } from './content.js';
 
 export const GAPS = [1, 1, 3, 7, 14, 30, 60];
 const DAY = 86400000;
@@ -42,19 +42,21 @@ export function due(kinds, d = today()) {
 export const partDone = (p) => !!progress.parts[p.id];
 export const fresh = (d) => d.s.filter((x) => !state(x.id));
 export const dayDone = (d) => !fresh(d).length && partDone(d.part);
-export const currentDay = () => week.days.find((d) => !dayDone(d)) ?? null;
+export const currentDay = () => days.find((d) => !dayDone(d)) ?? null;
+export const currentWeek = () => (currentDay() ?? days.at(-1)).week;
 
 // The next new day opens on a new calendar day; it can still be started early by choice
 export function dayOpen(d, t = today()) {
-  if (d.n === 1 || progress.days[d.id]) return true;
-  const before = progress.days[week.days[d.n - 2].id];
+  const at = days.indexOf(d);
+  if (at < 1 || progress.days[d.id]) return true;
+  const before = progress.days[days[at - 1].id];
   return !!before && before.start < t;
 }
 
-// The interview goes on by one part a day, whatever day of the course it is
+// The interviews go on by one part a day, whatever day of the course it is
 export function talkPart(t = today()) {
-  const p = talk?.p.find((x) => !partDone(x));
-  return p && !talk.p.some((x) => partDone(x) && today(progress.parts[x.id].at) === t) ? p : null;
+  const all = talks.flatMap((x) => x.p), p = all.find((x) => !partDone(x));
+  return p && !all.some((x) => partDone(x) && today(progress.parts[x.id].at) === t) ? p : null;
 }
 
 export function plan({ early = false } = {}) {

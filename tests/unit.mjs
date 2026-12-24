@@ -10,7 +10,9 @@ const { readError, nextReset } = await import('../docs/js/gemini.js');
 const content = await import('../docs/js/content.js');
 const srs = await import('../docs/js/srs.js');
 const { progress } = await import('../docs/js/store.js');
-const { command, person, sameMeaning } = await import('../docs/js/intent.js');
+const { command, persons, sameMeaning } = await import('../docs/js/intent.js');
+const { otherStart } = await import('../docs/js/brain.js');
+const [w1, w2] = [await content.loadWeek(1), await content.loadWeek(2)];
 
 const tests = {
   'speech detection matches the original model'() {
@@ -53,17 +55,21 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
   async 'real answers are never taken for commands'() {
     const none = ['העבודה שלי','אחותי גדולה ממני בהרבה','היינו עשרה בבית ועכשיו אנחנו פחות','לא היה לנו זמן ובכל זאת עזרנו להם','מה זה תואם','מה אתה עושה עכשיו אני מבשל','איך קוראים לאח שלך ובן כמה הוא','מה למדתם ומאיזו אוניברסיטה סיימתם','מחר אבקר אתכם אחר הצהריים','אני רוצה ללמוד ערבית','הבית הזה מוצא חן בעיניי','למה אומרים כאן נון','לא אהבתי את העבודה','פעם הייתי במכונית','הוא אמר לי','אמר לי','מה ההבדל בין שוב ועוד פעם','אני לא יודע איפה המפתח','איתו','לידנו','נהיינו'];
     for (const t of none) assert.equal(command(t), null, t);
-    const w = await content.loadWeek(1);
-    for (const d of w.days) for (const x of [...d.drill, ...d.s, ...d.s.flatMap((y) => y.f), ...d.part.s]) for (const m of [x.he, ...x.he.split(',')]) assert.equal(command(m), null, m);
-    for (const p of w.story.p) assert.equal(command(p.a), null);
+    for (const d of content.days) for (const x of [...d.drill, ...d.s, ...d.part.s]) for (const m of [x.he, ...x.he.split(',')]) assert.equal(command(m), null, m);
+    for (const w of content.weeks) for (const p of w.story.p) assert.equal(command(p.a), null);
   },
   async 'a word form counts only when the ending is right'() {
-    const w = await content.loadWeek(1);
-    for (const d of w.days) for (const x of d.drill) { assert.ok(sameMeaning(x.he, x.he), x.he); for (const y of d.drill) if (y !== x) assert.ok(!sameMeaning(y.he, x.he), `${y.he} / ${x.he}`); }
+    for (const d of content.days) for (const x of d.drill) { assert.ok(sameMeaning(x.he, x.he), x.he); for (const y of d.drill) if (y !== x) for (const m of [y.he, ...y.he.split(',')]) assert.ok(!sameMeaning(m, x.he), `${m} / ${x.he}`); }
     assert.ok(sameMeaning('אה, עבודה שלי', 'העבודה שלי')); assert.ok(sameMeaning('אצלנו', 'יש לנו, אצלנו')); assert.ok(!sameMeaning('שוב פעם', 'העבודה שלי')); assert.ok(!sameMeaning('', 'העבודה שלי')); assert.ok(!sameMeaning('העבודה', 'העבודה שלי'));
   },
-  'two transcripts that disagree on whose it is are noticed'() {
-    assert.notEqual(person('העבודה שלי'), person('העבודה שלו')); assert.equal(person('העבודה שלנו'), person('ההורים שלנו')); assert.equal(person('העבודה'), -1); assert.notEqual(person('איתי'), person('איתו'));
+  'two transcripts that disagree on who is meant are noticed'() {
+    assert.notDeepEqual(persons('העבודה שלי'), persons('העבודה שלו')); assert.deepEqual(persons('העבודה שלנו'), persons('ההורים שלנו')); assert.deepEqual(persons('העבודה'), []); assert.notDeepEqual(persons('איתי'), persons('איתו'));
+    assert.deepEqual(persons('אני אומר לך'), [0, 1]); assert.deepEqual(persons('הוא אומר לך'), [2, 1]); assert.deepEqual(persons('את שותה'), [1]); assert.deepEqual(persons('הוא שותה את המים'), [2]);
+  },
+  'a verb that begins like someone else\'s is noticed in a recording'() {
+    for (const [a, b] of [['بتوفر', 'تتوفر'], ['بتتوفر', 'تتوفر'], ['بتعرف', 'بيعرف'], ['بيقول', 'بتقول'], ['بشرب', 'تشرب']]) assert.ok(otherStart(a, b), `${a} ${b}`);
+    // spelling only, or another word altogether, which is the business of the word check
+    for (const [a, b] of [['منشوف', 'بنشوف'], ['بيشرب', 'بشرب'], ['بشوفها', 'بيشوفها'], ['بنت', 'بيت'], ['قهوة', 'اهوة'], ['مش', 'من'], ['الوقت', 'الوقت']]) assert.ok(!otherStart(a, b), `${a} ${b}`);
   },
   async 'requests to Claude keep to its schema rules, and its errors are told apart'() {
     const { strict, readError } = await import('../docs/js/claude.js');
@@ -76,8 +82,8 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
       ['credit', 429, err('rate_limit_error', 'You have reached your API usage limits: x', { error_code: 'enforced_spend_limit_reached' })], ['minute', 429, err('rate_limit_error', 'x')], ['missing', 404, err('not_found_error', 'model: x')],
       ['blocked', 403, err('permission_error', 'x')], ['busy', 529, err('overloaded_error', 'Overloaded')], ['busy', 500, null], ['bad', 400, err('invalid_request_error', 'output_config: x')]]) assert.equal(readError(st, b).kind, k, `${st} ${JSON.stringify(b)}`);
   },
-  async 'five days of study'() {
-    const w = await content.loadWeek(1), real = Date.now;
+  async 'two weeks of study'() {
+    const real = Date.now;
     let now = new Date(2026, 11, 23, 21, 0).getTime();
     Date.now = () => now;
     const study = (p, score) => { for (const s of p.steps) { if (s.day) progress.days[s.day.id] ??= { start: srs.today() }; for (const it of s.items) it.kind === 'p' ? (progress.parts[it.id] = { at: now, score: 2 }) : srs.record(it.id, score(it)); } };
@@ -93,14 +99,33 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
     now += 864e5; p = srs.plan(); assert.equal(p.day.n, 3); assert.ok(p.steps.find((s) => s.type === 'review').items.length <= 14);
     study(p, () => 2);
     for (let d = 4; d <= 5; d++) { now += 864e5; p = srs.plan(); assert.equal(p.day.n, d); study(p, () => 2); }
-    assert.equal(srs.currentDay(), null);
+    // the second week begins like any other day: not on the same evening, unless he wants to
+    p = srs.plan(); assert.equal(p.waiting, w2.days[0]); assert.equal(srs.currentWeek(), w2);
+    let st = srs.stats(); assert.equal(st.seen, 40); assert.equal(st.firstTime, 38); assert.equal(st.total, 80);
+    for (const d of w2.days) { now += 864e5; p = srs.plan(); assert.equal(p.day, d); assert.ok(shape(p).endsWith('drill:7 new:8 story:1'), shape(p)); assert.ok((p.steps.find((s) => s.type === 'review')?.items.length ?? 0) <= 14); study(p, () => 2); }
+    assert.equal(srs.currentDay(), null); assert.equal(srs.currentWeek(), w2);
     now += 3 * 864e5; p = srs.plan(); assert.ok(p.steps.every((s) => s.type === 'review') && p.steps.length === 1);
-    const st = srs.stats(); assert.equal(st.seen, 40); assert.equal(st.firstTime, 38);
+    st = srs.stats(); assert.equal(st.seen, 80);
     Date.now = real;
   },
+  async 'one part of an interview a day, and then the next interview'() {
+    const real = Date.now, [t1, t2] = [await content.loadTalk(1), await content.loadTalk(2)];
+    let now = new Date(2027, 0, 20, 21, 0).getTime();
+    Date.now = () => now;
+    for (const p of [...t1.p, ...t2.p]) {
+      assert.equal(srs.talkPart(), p); progress.parts[p.id] = { at: now, score: 2 };
+      assert.equal(srs.talkPart(), null); now += 864e5;
+    }
+    assert.equal(srs.talkPart(), null); Date.now = real;
+    for (const t of [t1, t2]) for (const p of t.p) for (const x of [p, ...p.s]) for (const m of [x.a ?? x.he, ...(x.a ?? x.he).split(',')]) assert.equal(command(m), null, m);
+  },
   async 'every recording the course needs is well formed'() {
-    const w = await content.loadWeek(1);
-    for (const d of w.days) for (const c of content.dayClips(d)) { assert.ok(c.text && c.key === `${c.lang}:${c.text}`); if (c.lang === 'ar') assert.ok(!/[\u05D0-\u05EA]/.test(c.text), c.text); else assert.ok(!/[\u0600-\u06FF]/.test(c.text), c.text); }
+    for (const d of content.days) for (const c of content.dayClips(d)) { assert.ok(c.text && c.key === `${c.lang}:${c.text}`); if (c.lang === 'ar') assert.ok(!/[\u05D0-\u05EA]/.test(c.text), c.text); else assert.ok(!/[\u0600-\u06FF]/.test(c.text), c.text); }
+    // a verb is checked for the person it is about, and is recorded again with all its vowels
+    const verbs = w2.days.flatMap((d) => content.dayClips(d)).filter((c) => c.who);
+    assert.ok(verbs.length > 40 && verbs.every((c) => c.size === 'word' && ['I', 'you', 'he', 'we'].includes(c.who) && content.bare(c.full) !== c.full)); assert.ok(!w1.days.some((d) => content.dayClips(d).some((c) => c.who)));
+    // every word can be tapped for its meaning
+    for (const d of content.days) for (const x of [...d.s, ...d.part.s]) for (const t of x.ar.match(content.WORD)) assert.ok(content.meaning(t), t);
   },
 };
 let bad = 0;

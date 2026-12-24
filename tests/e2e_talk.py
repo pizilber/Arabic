@@ -8,7 +8,7 @@ TALK = json.loads((APP / 'data/talk1.json').read_text('utf-8')); REAL = json.loa
 bare = lambda s: re.sub(r'[\u064B-\u0652\u0670]', '', s)
 said = lambda: [t.strip() for path, b in g.log if b and 'tts' in b.get('model', '') for t in b['input'][0]['content'][0]['text'].split('<long pause>')]
 SPY = """async ()=>{const {player}=await import('/Arabic/js/player.js');window.K=[];const f=player.clip.bind(player);player.clip=(k,o)=>{if(!k.startsWith('he:'))K.push(k);return f(k,o)}}"""
-DAY1 = """async (back)=>{const [m,c,{today}]=await Promise.all(['store','content','srs'].map(x=>import('/Arabic/js/'+x+'.js')));const d=c.week.days[0],at=Date.now()-back*864e5;
+DAY1 = """async (back)=>{const [m,c,{today}]=await Promise.all(['store','content','srs'].map(x=>import('/Arabic/js/'+x+'.js')));const d=c.days[0],at=Date.now()-back*864e5;
  for(const x of [...d.s,...d.drill])m.progress.items[x.id]={b:4,due:today()+9,n:1,ok:1,h:[2],last:at};m.progress.parts[d.part.id]={at,score:2};m.progress.days[d.id]={start:today()-back};await m.saveProgress()}"""
 P1, P2 = TALK['p'][0], TALK['p'][1]; lines = lambda p: ['ar:' + bare(x['ar']) for x in p['s']]
 ok('every sentence and every part has a recording', all(k in REAL for p in TALK['p'] for k in lines(p) + [f"talk:{p['id']}"] + [f['k'] for x in p['s'] for f in x['f'] if 'k' in f]))

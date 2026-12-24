@@ -1,12 +1,12 @@
 // One hands-free study session: hear, answer in Hebrew, get corrected, hear again.
 import { settings, saveSettings, progress, saveProgress, note } from './store.js';
-import { week, arKey } from './content.js';
+import { phrases, arKey } from './content.js';
 import { player, sleep } from './player.js';
 import { mic } from './mic.js';
 import { studio } from './studio.js';
 import { real } from './real.js';
 import { judge, explain, hear } from './brain.js';
-import { record, openDay, today } from './srs.js';
+import { record, openDay, today, currentWeek } from './srs.js';
 
 export async function sayParts(parts, signal) {
   const ar = parts.filter((p) => p.lang === 'ar').map((p) => ({ key: arKey({ ar: p.text }), lang: 'ar', text: p.text, size: 'long' }));
@@ -47,6 +47,7 @@ export class Session extends EventTarget {
     this.view.voice = settings.mode === 'voice';
     this.view.total = plan.steps.reduce((n, s) => n + s.items.length, 0);
     this.began = Date.now();
+    this.title = (plan.day?.week ?? currentWeek()).he;
   }
 
   set(p) { Object.assign(this.view, p); this.dispatchEvent(new Event('view')); }
@@ -89,7 +90,7 @@ export class Session extends EventTarget {
     player.startBed();
     player.playing(true);
     player.controls({
-      title: week.he, sub: 'ערבית',
+      title: this.title, sub: 'ערבית',
       on: { play: () => this.do('resume'), pause: () => this.do('pause'), stop: () => this.do('pause'), nexttrack: () => this.do('next'), previoustrack: () => this.do('again') },
     });
     this.lock();
@@ -104,10 +105,10 @@ export class Session extends EventTarget {
       const one = (type) => this.plan.steps.find((s) => s.type === type), story = one('story'), talk = one('talk');
       const main = this.plan.steps.filter((s) => s !== story && s !== talk);
       let said = false;
-      if (this.view.voice && !settings.knows && main.length) { await this.announce(week.phrases.how); if (this.alive) saveSettings({ knows: true }); }
+      if (this.view.voice && !settings.knows && main.length) { await this.announce(phrases.how); if (this.alive) saveSettings({ knows: true }); }
       for (const s of main) {
         if (s.day) await openDay(s.day);
-        await this.announce(s.type === 'drill' ? s.day.intro : s.type === 'new' ? (said || main.length > 1 ? week.phrases.new : '') : week.phrases.review);
+        await this.announce(s.type === 'drill' ? s.day.intro : s.type === 'new' ? (said || main.length > 1 ? phrases.new : '') : phrases.review);
         said = true;
         if (s.type === 'drill') await this.bare(s.items);
         await this.run(s.items, s.type);
@@ -115,7 +116,7 @@ export class Session extends EventTarget {
       await this.again([...this.scores.keys()], 8);
       if (this.alive && story) {
         await openDay(story.day);
-        await this.announce(week.phrases.story);
+        await this.announce(phrases.story);
         await this.run(story.items.slice(0, 1), 'story');
       }
       if (this.alive && talk) {
@@ -124,10 +125,10 @@ export class Session extends EventTarget {
         await this.announce(talk.part.intro);
         await this.run(lines, 'talk');
         await this.again(lines, 3);
-        if (lines.length) await this.announce(week.phrases.whole);
+        if (lines.length) await this.announce(phrases.whole);
         if (this.alive) await this.run([talk.part], 'talk');
       }
-      if (this.alive) { this.finished = true; await this.announce(week.phrases.done); }
+      if (this.alive) { this.finished = true; await this.announce(phrases.done); }
     } finally {
       await this.end();
     }
@@ -138,7 +139,7 @@ export class Session extends EventTarget {
     const l = items.filter((it) => it.kind !== 'p' && (this.scores.get(it) ?? 2) < 1.5).slice(0, most);
     if (!this.alive || !l.length) return;
     this.set({ total: this.view.total + l.length });
-    await this.announce(week.phrases.retry);
+    await this.announce(phrases.retry);
     await this.run(l, 'retry');
   }
 
@@ -152,7 +153,7 @@ export class Session extends EventTarget {
         const { item, type: as } = this.last;
         await this.undo(item, as);
         this.view.at -= 2;
-        if (await this.one(item, as, { score: 0, say: week.phrases.admitted, kind: 'dont_know' })) await this.score(item, as, 0);
+        if (await this.one(item, as, { score: 0, say: phrases.admitted, kind: 'dont_know' })) await this.score(item, as, 0);
         if (type === 'retry' && as !== 'retry' && !items.includes(item, i)) { items.push(item); this.set({ total: this.view.total + 1 }); }
         i--;
       } else if (out === 'back') {
@@ -185,7 +186,7 @@ export class Session extends EventTarget {
     mic.stop();
     player.stopBed();
     player.playing(false);
-    player.controls({ title: week.he, sub: 'ערבית' });
+    player.controls({ title: this.title, sub: 'ערבית' });
     const s = [...this.scores].filter(([, v]) => v !== null);
     if (this.scores.size) {
       progress.log.push({ d: today(), at: this.began, min: Math.max(1, Math.round((Date.now() - this.began) / 60000)), n: this.scores.size, ok: s.filter(([, v]) => v >= 1.5).length, of: s.length });
@@ -244,7 +245,7 @@ export class Session extends EventTarget {
       if (!good && res.say) await player.he(res.say, { signal: sig, live: true });
       if (res.score !== 2) await player.he(item.a, { signal: sig });
       if (good) return;
-      await player.he(week.phrases.line, { signal: sig });
+      await player.he(phrases.line, { signal: sig });
       for (const [i, x] of item.s.entries()) {
         this.set({ line: i });
         await player.clip(arKey(x), { rate: settings.rate, signal: sig });
@@ -263,7 +264,7 @@ export class Session extends EventTarget {
     if (item.f && (fresh || scored)) {
       for (const f of item.f) {
         await sleep(200, sig);
-        await player.clip(arKey(f), { signal: sig });
+        await player.clip(arKey(f), { rate: f.k ? 0.85 : 1, signal: sig }); // cut out of fluent speech: a little slower on its own
         await player.he(f.he, { signal: sig });
       }
       await sleep(250, sig);
@@ -308,13 +309,13 @@ export class Session extends EventTarget {
           try { a = await mic.listen({ signal: sig, onState: (l, s) => this.dispatchEvent(new CustomEvent('level', { detail: { l, s } })) }); } catch (e) {
             if (sig.aborted) throw e;
             this.set({ voice: false, trouble: 'mic' });
-            await player.he(week.phrases.nomic, { signal: sig });
+            await player.he(phrases.nomic, { signal: sig });
             next = 'gap';
             return;
           }
           if (!a.spoke) {
             if (++silent === 1 && item.kind !== 'p') { rate = slow; next = 'hear'; return; }
-            if (++this.deaf === 2) await player.he(week.phrases.far, { signal: sig });
+            if (++this.deaf === 2) await player.he(phrases.far, { signal: sig });
             res = { score: 0, say: '', kind: 'dont_know' };
             next = 'tell';
             return;
@@ -326,7 +327,7 @@ export class Session extends EventTarget {
           try { r = await judge(item, a.wav, { signal: sig, tries: plays - 1, earlier, onHeard: (all) => this.set({ heard: all }) }).finally(() => clearInterval(tick)); } catch (e) {
             if (sig.aborted) throw e;
             this.set({ trouble: e.kind ?? 'net' });
-            if (!this.told) { this.told = true; await player.he(e.kind === 'net' ? week.phrases.offline : week.phrases.nojudge, { signal: sig }); }
+            if (!this.told) { this.told = true; await player.he(e.kind === 'net' ? phrases.offline : phrases.nojudge, { signal: sig }); }
             res = { score: null, say: '' };
             next = 'tell';
             return;
@@ -346,7 +347,7 @@ export class Session extends EventTarget {
           else if (k === 'slow') { rate = slow; next = 'hear'; }
           else if (k === 'next') next = 'end';
           else if (k === 'back') { out = 'back'; next = 'end'; }
-          else if (k === 'unclear') { earlier = got.all; await player.he(week.phrases.unclear, { signal: sig }); next = 'answer'; }
+          else if (k === 'unclear') { earlier = got.all; await player.he(phrases.unclear, { signal: sig }); next = 'answer'; }
           else if (k === 'claim' || k === 'admit' || k === 'flip') {
             // the app has moved on, so this is about the item before
             const last = this.last;
@@ -354,15 +355,15 @@ export class Session extends EventTarget {
             else if (k === 'admit' || (k === 'flip' && last.score >= 1.5)) { out = 'wrong'; next = 'end'; }
             else {
               if (last.score < 1.5) { await this.undo(last.item, last.type); await this.score(last.item, last.type, 2); }
-              await player.he(week.phrases.marked, { signal: sig });
+              await player.he(phrases.marked, { signal: sig });
               plays = 0; rate = 1; next = 'hear';
             }
           }
           else if (k === 'question') { then = 'hear'; next = 'reply'; }
-          else if (k === 'repeat') { await player.he(week.phrases.meaning, { signal: sig }); next = 'answer'; }
+          else if (k === 'repeat') { await player.he(phrases.meaning, { signal: sig }); next = 'answer'; }
           else if (k === 'pause') { this.set({ paused: true }); player.playing(false); player.stopBed(); next = 'hear'; }
           else if (k === 'stop') { this.alive = false; next = 'end'; }
-          else if (++unheard === 1) { await player.he(week.phrases.unheard, { signal: sig }); next = 'answer'; }
+          else if (++unheard === 1) { await player.he(phrases.unheard, { signal: sig }); next = 'answer'; }
           else { rate = 1; next = unheard > 2 ? 'tell' : 'hear'; res ??= unheard > 2 ? { score: null, say: '' } : null; }
         } else if (stage === 'tell') {
           await this.tell(item, type, res, sig);
@@ -381,7 +382,7 @@ export class Session extends EventTarget {
               this.set({ phase: 'play' });
               await this.hear(item, r.kind === 'slow' ? slow : 1, sig);
               next = 'more';
-            } else if (r.kind === 'claim' || r.kind === 'flip') { first = plays > 1 ? 1.5 : 2; res = { ...res, score: first }; await player.he(week.phrases.marked, { signal: sig }); } else if (r.kind === 'admit') first = 0;
+            } else if (r.kind === 'claim' || r.kind === 'flip') { first = plays > 1 ? 1.5 : 2; res = { ...res, score: first }; await player.he(phrases.marked, { signal: sig }); } else if (r.kind === 'admit') first = 0;
             else if (r.kind === 'back') out = 'back';
             else if (r.kind === 'stop') this.alive = false;
           }
@@ -396,13 +397,13 @@ export class Session extends EventTarget {
           this.set({ phase: 'think', heard: got.heard ? [got.heard] : [] });
           try {
             const reply = await ask({ text: got.wav ? '' : got.heard, wav: got.wav, item, signal: sig, onHeard: (all) => this.set({ heard: all }) });
-            if (!reply) { await player.he(week.phrases.unheard, { signal: sig }); next = then; return; }
+            if (!reply) { await player.he(phrases.unheard, { signal: sig }); next = then; return; }
             this.set({ phase: 'tell', reply, shown: res ? this.view.shown : false });
             await sayParts(reply.parts, sig);
           } catch (e) {
             if (sig.aborted) throw e;
             this.set({ trouble: e.kind ?? 'net' });
-            await player.he(week.phrases.noreply, { signal: sig });
+            await player.he(phrases.noreply, { signal: sig });
           }
           rate = 1;
           next = then;
