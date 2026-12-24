@@ -1,9 +1,10 @@
 // Makes the recordings: groups texts into few requests, cuts them, checks them, keeps them on the phone.
-import { clips, kv, note, settings } from './store.js';
+import { clips, kv, note, settings, saveSettings } from './store.js';
 import { speak, ApiError } from './gemini.js';
 import { splitRecording, polish, encodeWav } from './wav.js';
 import { letters } from './content.js';
 import { checkClips } from './brain.js';
+import { real } from './real.js';
 
 const LIMIT = { word: 10, long: 8 }, MAX_LETTERS = 420;
 const PAUSE = ' <long pause>\n';
@@ -16,10 +17,16 @@ class Studio extends EventTarget {
   trouble = null;
   tries = new Map();
   timers = {};
+  got = {}; // recordings of real speakers that are already on the phone
+  coming = new Set();
 
   async init() {
     this.have = new Set(await clips.keys());
+    this.got = (await kv.get('real')) ?? {};
     Object.assign(this.hold, await kv.get('hold'));
+    // a real speaker replaces an older recording of the same words, which stays in use until then
+    const old = await Promise.all([...real].filter(([key, r]) => this.have.has(key) && this.got[key] !== r.f).map(([key]) => clips.get(key)));
+    this.bring(old.filter(Boolean));
   }
 
   changed() { this.dispatchEvent(new Event('change')); }
@@ -27,8 +34,9 @@ class Studio extends EventTarget {
 
   // front: jump the line, for something the user is waiting for right now
   want(list, { front = false } = {}) {
+    this.bring(this.missing(list).filter((c) => real.has(c.key)));
     for (const lang of ['ar', 'he']) {
-      const add = this.missing(list).filter((c) => c.lang === lang);
+      const add = this.missing(list).filter((c) => c.lang === lang && !real.has(c.key));
       if (!add.length) continue;
       const keys = new Set(add.map((c) => c.key));
       const rest = this.queue[lang].filter((c) => !keys.has(c.key));
@@ -38,8 +46,33 @@ class Studio extends EventTarget {
     this.changed();
   }
 
+  // Recordings of real speakers come with the app and are only copied to the phone
+  async bring(list) {
+    const todo = list.filter((c) => !this.coming.has(c.key));
+    if (!todo.length) return;
+    for (const c of todo) this.coming.add(c.key);
+    let lost = [];
+    for (const c of todo) {
+      const { f } = real.get(c.key);
+      try {
+        const r = await fetch(`voices/${f}`);
+        if (r.ok) {
+          await clips.set(c.key, { key: c.key, lang: 'ar', text: c.text, say: c.text, size: c.size, at: Date.now(), real: f, wav: await r.blob() });
+          this.got[c.key] = f;
+          this.have.add(c.key);
+        } else { real.delete(c.key); lost.push(c); }
+      } catch (e) { note('voices', `${f} ${e.message}`); }
+      this.coming.delete(c.key);
+    }
+    await kv.set('real', this.got);
+    this.changed();
+    if (lost.length) this.want(lost); // not in the app after all: Google records it
+  }
+
   waiting(lang) { return this.queue[lang].length; }
   heldUntil(lang) { return this.hold[lang] > Date.now() ? this.hold[lang] : 0; }
+  // Why an Arabic recording will not arrive now. Those of real speakers do not depend on Google.
+  stuck(key) { return real.has(key) ? '' : this.trouble?.kind ?? (this.heldUntil('ar') ? 'quota' : ''); }
 
   retry() {
     this.trouble = null;
@@ -180,9 +213,18 @@ class Studio extends EventTarget {
 
   // New voice: Arabic starts over
   async forget(lang) {
-    for (const k of await clips.keys()) if (k.startsWith(lang + ':')) { await clips.del(k); this.have.delete(k); }
+    for (const k of await clips.keys()) if ((k.startsWith(lang + ':') || (lang === 'ar' && k.startsWith('cmp:'))) && !this.got[k]) { await clips.del(k); this.have.delete(k); }
     this.queue[lang] = [];
     this.changed();
   }
+}
+// He prefers Google's voice for these words
+export async function dropReal(key) {
+  await saveSettings({ skipReal: [...settings.skipReal, key] });
+  real.delete(key);
+  delete studio.got[key];
+  await kv.set('real', studio.got);
+  await clips.del(key);
+  studio.have.delete(key);
 }
 export const studio = new Studio();

@@ -1,9 +1,10 @@
 // Reading: tap a word for its meaning and sound. Also the "this recording sounds wrong" sheet.
 import { settings, saveSettings, progress, saveProgress, clips } from './store.js';
-import { week, byId, bare, arKey, wordClip, meaning, itemClips, WORD } from './content.js';
+import { week, byId, arKey, wordClip, meaning, itemClips, WORD } from './content.js';
 import { $, esc, ar, icon, mixed, tappable, sheet, closeSheet, toast, trouble, when } from './ui.js';
 import { player } from './player.js';
-import { studio } from './studio.js';
+import { studio, dropReal } from './studio.js';
+import { real } from './real.js';
 
 const mark = (id) => progress.reads[id];
 const dot = (v) => `<i class="dot ${v === 1 ? 'y' : v === 0 ? 'n' : ''}"></i>`;
@@ -25,14 +26,15 @@ const halt = () => { running?.abort(); running = null; };
 // Plays Arabic; records it first if it is not on the phone yet
 export async function playItem(clip, { rate = 1, signal } = {}) {
   if (!studio.have.has(clip.key)) {
-    const held = studio.heldUntil('ar');
+    const mine = real.has(clip.key), held = !mine && studio.heldUntil('ar');
     if (held) { toast(`נגמרה מכסת ההקלטות להיום. ממשיך ${when(held)}.`); return false; }
     if (!navigator.onLine) { toast(trouble('net')); return false; }
-    toast('מקליט…', 15000);
+    toast(mine ? 'טוען…' : 'מקליט…', 15000);
     studio.want([clip], { front: true });
-    const ok = await player.until(() => studio.have.has(clip.key) || studio.heldUntil('ar') || studio.trouble, 25000, signal);
+    await player.until(() => studio.have.has(clip.key) || studio.stuck(clip.key), 25000, signal);
     $('#toast').hidden = true;
-    if (!studio.have.has(clip.key)) { toast(studio.trouble ? trouble(studio.trouble.kind) : ok ? 'נגמרה מכסת ההקלטות להיום.' : 'ההקלטה מתעכבת. נסה שוב עוד רגע.'); return false; }
+    const why = studio.stuck(clip.key);
+    if (!studio.have.has(clip.key)) { toast(why === 'quota' ? 'נגמרה מכסת ההקלטות להיום.' : why ? trouble(why) : 'ההקלטה מתעכבת. נסה שוב עוד רגע.'); return false; }
   }
   return player.clip(clip.key, { rate: rate * settings.rate, signal });
 }
@@ -106,24 +108,27 @@ export function readPage(app, id) {
 
 // The other words of the passage are recorded in the same request, so the next taps are instant
 function neighbours(token, item) {
-  const lines = item.kind === 'l' ? item.part.s : item.day.s, seen = new Set([bare(token)]), out = [wordClip(token)];
+  const first = wordClip(token);
+  if (real.has(first.key)) return [first]; // comes with the app
+  const lines = item.kind === 'l' ? item.part.s : item.day.s, seen = new Set([first.text]), out = [];
   for (const t of [...item.ar.matchAll(WORD), ...lines.flatMap((x) => [...x.ar.matchAll(WORD)])].map((m) => m[0])) {
     const c = wordClip(t);
     if (!seen.has(c.text) && c.text.length > 1) { seen.add(c.text); out.push(c); }
   }
-  return [out[0], ...studio.missing(out.slice(1)).slice(0, 9)];
+  return [first, ...studio.missing(out).filter((c) => !real.has(c.key)).slice(0, 9)];
 }
 
 function word(el, item) {
   const t = el.dataset.w;
   el.classList.add('on');
-  sheet(`<div class="word" lang="ar" dir="rtl">${esc(t)}</div><p style="font-size:20px">${mixed(meaning(t) || 'אין פירוש שמור למילה הזאת.')}</p>
+  const by = real.get(wordClip(t).key)?.he;
+  sheet(`<div class="word" lang="ar" dir="rtl">${esc(t)}</div>${by ? `<p class="turq">${esc(by)}</p>` : ''}<p style="font-size:20px">${mixed(meaning(t) || 'אין פירוש שמור למילה הזאת.')}</p>
     <div class="two"><button class="btn" data-act="w">${icon('play')} המילה</button><button class="btn" data-act="s">${icon('play')} המשפט</button></div>
     <div id="more"><button class="btn quiet" data-act="he">פירוש המשפט</button></div>`,
   async (a) => {
     if (a === 'w') {
-      const list = neighbours(t, item);
-      if (!studio.have.has(list[0].key) && !studio.heldUntil('ar')) studio.want(list, { front: true });
+      const list = neighbours(t, item), { key } = list[0];
+      if (!studio.have.has(key) && (real.has(key) || !studio.heldUntil('ar'))) studio.want(list, { front: true });
       playItem(list[0]);
     }
     if (a === 's') playItem(itemClips(item)[0]);
@@ -136,6 +141,14 @@ export async function soundsWrong(item) {
   if (!item || item.kind === 'p') { toast('אפשר לתקן משפט בודד במסך הקריאה.'); return; }
   const key = arKey(item), old = await clips.get(key);
   if (!old) return;
+  if (old.real) {
+    sheet(`<h2>זו הקלטה של ${esc(real.get(key)?.he ?? 'דובר אמיתי')}</h2>${ar(item.ar)}<p>אם היא לא ברורה, Google יכול להקליט את המשפט במקומה.</p>
+      <div class="two"><button class="btn" data-act="old">${icon('play')} להשמיע שוב</button><button class="btn main" data-act="google">לעבור ל-Google</button></div>`, async (a) => {
+      if (a === 'old') player.blob(old.wav, { rate: settings.rate });
+      if (a === 'google') { closeSheet(); await dropReal(key); playItem(itemClips(item)[0]).catch(() => {}); }
+    });
+    return;
+  }
   let take = null;
   const box = sheet(`<h2>ההקלטה נשמעת לא נכון?</h2>${ar(item.ar)}
     <label class="field"><span>הטקסט שנשלח להקלטה</span><input type="text" lang="ar" dir="rtl" id="say" value="${esc(old.say)}" style="font-size:22px"></label>

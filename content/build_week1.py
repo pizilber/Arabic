@@ -236,6 +236,20 @@ PHRASES = {
 }
 
 
+# המילה בלי הסיומת, כשיש לה הקלטה של דובר אמיתי
+BASE = {'w1.d1': ['شُغُل'] * 7, 'w1.d2': [None, None, None, 'مُدير', 'جامْعَة', 'أَهِل', 'عَيْلِة'],
+        'w1.d3': ['مَع', 'مَع', None, None, 'عَن', None, 'جَنْب'], 'w1.d5': [None] * 5 + ['كُلّ', None]}
+REAL = json.loads((OUT.parent / 'voices.json').read_text('utf-8'))['clips']
+
+
+def base(day, j):
+    b = BASE.get(day, [None] * 7)[j - 1]
+    if not b:
+        return {}
+    assert 'ar:' + bare(b) in REAL, b
+    return {'b': b}
+
+
 def clip(ar, he, t=None):
     d = {'ar': ar, 'he': he}
     t = t or tts(ar)
@@ -251,7 +265,7 @@ week = {'week': 1, 'he': 'סיומות', 'ar': 'شُغْلي، شُغْلَك، 
 for i, d in enumerate(D, 1):
     week['days'].append({
         'id': f'w1.d{i}', 'he': d['he'], 'ar': d['ar'], 'intro': d['intro'],
-        'drill': [{'id': f'w1.d{i}.w{j}', **clip(*x)} for j, x in enumerate(d['drill'], 1)],
+        'drill': [{'id': f'w1.d{i}.w{j}', **clip(*x), **base(f'w1.d{i}', j)} for j, x in enumerate(d['drill'], 1)],
         's': [{'id': f'w1.d{i}.s{j}', **clip(a, h), 'f': [{'id': f'w1.d{i}.s{j}.f{k}', **clip(*y)} for k, y in enumerate(f, 1)], 'n': n}
               for j, (a, h, f, n) in enumerate(d['s'], 1)],
     })

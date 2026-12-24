@@ -1,14 +1,15 @@
 // Keeps the app usable offline. Always prefers the newest version when there is a connection.
 const CACHE = 'arabic-shell';
 const FILES = ['./', 'app.css', 'manifest.webmanifest', 'data/week1.json', 'vendor/vad/silero16k.bin',
-  'js/main.js', 'js/version.js', 'js/intent.js', 'js/miccheck.js', 'js/ui.js', 'js/store.js', 'js/content.js', 'js/gemini.js', 'js/claude.js', 'js/wav.js', 'js/studio.js', 'js/brain.js', 'js/srs.js', 'js/player.js', 'js/mic.js', 'js/vad.js', 'js/mic-worklet.js', 'js/session.js', 'js/play.js', 'js/reader.js', 'js/setup.js',
+  'js/main.js', 'js/version.js', 'js/intent.js', 'js/miccheck.js', 'js/ui.js', 'js/store.js', 'js/content.js', 'js/gemini.js', 'js/claude.js', 'js/wav.js', 'js/studio.js', 'js/real.js', 'js/compare.js', 'data/voices.json', 'data/compare.json', 'js/brain.js', 'js/srs.js', 'js/player.js', 'js/mic.js', 'js/vad.js', 'js/mic-worklet.js', 'js/session.js', 'js/play.js', 'js/reader.js', 'js/setup.js',
   'fonts/alef-hebrew-400-normal.woff2', 'fonts/alef-hebrew-700-normal.woff2', 'fonts/alef-latin-400-normal.woff2', 'fonts/alef-latin-700-normal.woff2', 'fonts/noto-naskh-arabic-arabic-500-normal.woff2', 'fonts/noto-naskh-arabic-arabic-700-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  // recordings of speakers are kept with all other recordings, not here
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('.mp3')) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE), page = e.request.mode === 'navigate', old = await c.match(page ? './' : e.request, { ignoreSearch: true });
     // fonts and model weights never change under the same name

@@ -4,7 +4,8 @@
 
 ## איך זה עובד
 
-- כל משפט מוקלט פעם אחת ב-Gemini, בקול ובהנחיה שנבחרו, ונשמר בטלפון. מכאן והלאה מנגנים את הקובץ השמור.
+- כשיש הקלטה של דובר פלסטיני אמיתי, משתמשים בה. את כל השאר מקליט Gemini פעם אחת, בקול ובהנחיה שנבחרו. הכול נשמר בטלפון, ומכאן והלאה מנגנים את הקובץ השמור.
+- מסך "דובר אמיתי מול Google" משמיע את אותו טקסט בשני הקולות, כדי לשמוע אם אפשר לסמוך על Google.
 - בהאזנה האפליקציה משמיעה משפט, מזהה במכשיר עצמו מתי מדברים (Silero VAD) ומקליטה את התשובה.
 - שני מודלים שונים של Google כותבים מה נאמר, בלי לדעת מה התשובה הנכונה. האפליקציה משווה בין שני התמלולים, ואם הם סותרים בפרט שמכריע היא מבקשת לחזור על התשובה.
 - פקודות כמו "שוב פעם", "צדקתי" ו"טעיתי" מזוהות במכשיר. תשובה חופשית נשלחת כטקסט למודל שבודק אם המשמעות נכונה.
@@ -18,6 +19,8 @@
 | `docs/` | האתר עצמו. זה מה ש-GitHub Pages מפרסם |
 | `docs/js/session.js` | מהלך ההאזנה: שמיעה, תשובה, תיקון, חזרה |
 | `docs/js/studio.js` | הכנת ההקלטות: קיבוץ לבקשות, חיתוך, בדיקה |
+| `docs/js/real.js`, `docs/voices/` | ההקלטות של הדוברים האמיתיים |
+| `docs/js/compare.js` | ההשוואה בין דובר אמיתי ל-Google |
 | `docs/js/brain.js` | ההנחיות למודל שבודק תשובות ועונה על שאלות, והשוואת שני התמלולים |
 | `docs/js/intent.js` | זיהוי הפקודות הקוליות במכשיר |
 | `docs/js/srs.js` | מתי כל משפט חוזר, ומה לומדים היום |
@@ -28,7 +31,7 @@
 
 ## להוסיף או לתקן תוכן
 
-עורכים את `content/build_week1.py` ומריצים `python3 content/build_week1.py`. הסקריפט בודק שלכל מילה יש פירוש ושכל צורה מודגשת מופיעה במשפט שלה. משפט שהטקסט שלו השתנה יוקלט מחדש מעצמו.
+ההקלטות של הדוברים רשומות ב-`content/voices_src.json`, עם מקור לכל אחת, ו-`content/build_voices.py` מכין אותן. אחריו עורכים את `content/build_week1.py` ומריצים `python3 content/build_week1.py`. הסקריפט בודק שלכל מילה יש פירוש ושכל צורה מודגשת מופיעה במשפט שלה. משפט שהטקסט שלו השתנה יוקלט מחדש מעצמו.
 
 ## הרצה ובדיקות
 
@@ -45,5 +48,11 @@ python3 tests/e2e_session.py     # שיעור שלם בדפדפן, מול תחל
 GitHub Pages מפרסם את התיקייה `docs` מהענף `main`. כל עדכון ב-`main` עולה לאתר מעצמו.
 
 ## רישיונות של צד שלישי
+
+הקבצים `docs/voices/w-*.mp3` הם הקלטות של דוברי Lingua Libre ‏(Khalil.rantissi, ‏Muhammad, ‏MahmoudM, ‏AseelF, ‏IbrahimZ, ‏AmmanM, ‏Basil), שהקליטו Khalil.rantissi ו-AdrianAbdulBaha, מתוך Wikimedia Commons, ברישיון CC BY-SA 4.0. הן נחתכו והותאמו בעוצמה, וגם הגרסה הזאת ניתנת באותו רישיון.
+
+הקבצים `docs/voices/s-*.mp3` הם משפטים מתוך ראיונות של [LangMedia](https://www.langmedia.fivecolleges.edu/), ‏Five College Center for World Languages, לפי החיתוך והתמלול של [SHAMS](https://arxiv.org/abs/2610.01427) ‏(Sapirstein, Mattar, Mor-Lan, Mohamed, Cerqueglini, Alper). הרישיון באתר של LangMedia הוא CC BY-NC-SA 4.0, ולכן מותר להשתמש בהם רק שימוש לא מסחרי, עם קרדיט ובאותו רישיון. גם הם הותאמו בעוצמה.
+
+המקור של כל הקלטה רשום ב-`content/voices_src.json`.
 
 Silero VAD ‏(MIT, ‏`docs/vendor/vad/LICENSE`), הגופנים Alef ו-Noto Naskh Arabic ‏(OFL, ‏`docs/fonts/`), והקלטת הבדיקה `tests/fixture_speech.raw` מתוך CMU PocketSphinx ‏(BSD).

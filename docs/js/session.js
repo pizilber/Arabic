@@ -4,6 +4,7 @@ import { week, arKey } from './content.js';
 import { player, sleep } from './player.js';
 import { mic } from './mic.js';
 import { studio } from './studio.js';
+import { real } from './real.js';
 import { judge, explain, hear } from './brain.js';
 import { record, openDay, today } from './srs.js';
 
@@ -13,7 +14,7 @@ export async function sayParts(parts, signal) {
   for (const p of parts) {
     if (p.lang === 'he') { await player.he(p.text, { signal, live: true }); continue; }
     const key = arKey({ ar: p.text });
-    if (!studio.have.has(key) && !studio.heldUntil('ar')) await player.until(() => studio.have.has(key) || studio.heldUntil('ar') || studio.trouble, 15000, signal);
+    if (!studio.have.has(key)) await player.until(() => studio.have.has(key) || studio.stuck(key), 15000, signal);
     await player.clip(key, { signal });
     await sleep(250, signal);
   }
@@ -107,6 +108,7 @@ export class Session extends EventTarget {
         if (s.day) await openDay(s.day);
         await this.announce(s.type === 'drill' ? s.day.intro : s.type === 'new' ? (said || main.length > 1 ? week.phrases.new : '') : week.phrases.review);
         said = true;
+        if (s.type === 'drill') await this.bare(s.items);
         await this.run(s.items, s.type);
       }
       const again = [...this.scores].filter(([it, v]) => it.kind !== 'p' && v !== null && v < 1.5).map(([it]) => it).slice(0, 8);
@@ -201,6 +203,13 @@ export class Session extends EventTarget {
     while (c === 'resumed' || c === 'again' || c === 'slow');
   }
 
+  // Seven forms of one word: first the word itself, by a real speaker
+  async bare(items) {
+    const b = items[0].base;
+    if (!this.alive || !b || !real.has(arKey(b)) || items.some((x) => x.base?.ar !== b.ar)) return;
+    await this.step(async (sig) => { await player.clip(arKey(b), { rate: settings.rate, signal: sig }); await sleep(500, sig); });
+  }
+
   async hear(item, rate, signal) {
     if (item.kind !== 'p') return player.clip(arKey(item), { rate: rate * settings.rate, signal });
     for (const [i, x] of item.s.entries()) {
@@ -242,6 +251,11 @@ export class Session extends EventTarget {
         await player.clip(arKey(f), { signal: sig });
         await player.he(f.he, { signal: sig });
       }
+      await sleep(250, sig);
+    }
+    // after a miss the bare word comes first, by a real speaker, so that the ending stands out
+    if (!good && item.base && real.has(arKey(item.base))) {
+      await player.clip(arKey(item.base), { rate: settings.rate, signal: sig });
       await sleep(250, sig);
     }
     if (!good && item.kind === 's') await player.clip(arKey(item), { rate: slow * settings.rate, signal: sig });

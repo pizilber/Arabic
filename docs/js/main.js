@@ -4,6 +4,8 @@ import { usage, MODELS } from './gemini.js';
 import { claude, claudeUse } from './claude.js';
 import { tryClaude } from './brain.js';
 import { studio } from './studio.js';
+import { loadReal, people } from './real.js';
+import { compare, compareLeft, loadCompare } from './compare.js';
 import { plan, currentDay, dayOpen, dayDone, stats, state } from './srs.js';
 import { player } from './player.js';
 import { mic, micDevices } from './mic.js';
@@ -48,6 +50,7 @@ function home() {
       ${studioLine(p.day ?? d)}
       ${p.waiting ? `<button class="btn" data-act="early">להתחיל את יום ${p.waiting.n} כבר עכשיו</button>` : ''}
       ${st.seen && done ? `<button class="btn" data-act="more">${st.weak.length ? 'לחזור על מה שלא היה ברור' : 'עוד סיבוב על מה שלמדתי'}</button>` : ''}
+      ${compareLeft() ? `<a class="btn" href="#/compare">${icon('ear')} דובר אמיתי מול Google</a>` : ''}
       <a class="btn" href="#/read${d?.part ? `/${d.part.id}` : ''}">${icon('book')} ${d ? `לקרוא את קטע ${d.part.n}` : 'קריאה'}</a>
       <button class="btn quiet" data-act="how">איך זה עובד</button>
       ${installer ? '<button class="btn quiet" data-act="install">להוסיף למסך הבית</button>' : ''}</div>`;
@@ -180,6 +183,7 @@ function settingsPage() {
       <label class="field"><span>מהירות הערבית: <output>${settings.rate}</output></span><input type="range" data-num="rate" min="0.7" max="1.2" step="0.05" value="${settings.rate}"></label>
       <label class="field"><span>מהירות החזרה האיטית: <output>${settings.slow}</output></span><input type="range" data-num="slow" min="0.5" max="0.9" step="0.05" value="${settings.slow}"></label>
       <label class="field"><span>הקול העברי</span>${sel('heVoice', HE_VOICES)}</label>
+      <a class="btn small" href="#/compare" style="width:100%">דובר אמיתי מול Google</a>
       <label class="field"><span>מאיפה בא הקול העברי</span>${sel('heSpeech', [['auto', 'הקלטות, והשאר בקול של הטלפון'], ['phone', 'רק הקול של הטלפון']])}</label></div></section>
     <section><h2>תשובה בקול</h2><div class="gap">
       <label class="field"><span>כמה זמן לחכות לתשובה</span>${sel('think', [['short', 'קצר'], ['normal', 'רגיל'], ['long', 'ארוך']])}</label>
@@ -201,7 +205,11 @@ function settingsPage() {
       <p class="soft">בקשות קול שנשלחו היום: ${ttsN} בערבית, ${heN} בעברית.</p>
       <div class="two"><button class="btn small" data-act="retry" style="width:100%">לנסות עכשיו</button><button class="btn small" data-act="doubts" style="width:100%">הקלטות לבדיקה</button></div></div></section>
     <section><h2>גיבוי ההתקדמות</h2><div class="two"><button class="btn small" data-act="export" style="width:100%">לשמור לקובץ</button><button class="btn small" data-act="import" style="width:100%">לטעון מקובץ</button></div></section>
-    <section><h2>תקלות</h2><div class="gap-s"><p class="soft">אם משהו לא עובד, העתק את היומן והדבק אותו בצ'אט עם Claude. הוא כולל את מה שהאפליקציה שמעה אותך אומר, אבל לא את המפתח.</p><button class="btn small" data-act="log">להעתיק את יומן התקלות</button><button class="btn small quiet" data-act="setup">המפתח, הקול והמיקרופון</button><p class="soft" style="text-align:center">גרסה ${VERSION}</p></div></section>`;
+    <section><h2>תקלות</h2><div class="gap-s"><p class="soft">אם משהו לא עובד, העתק את היומן והדבק אותו בצ'אט עם Claude. הוא כולל את מה שהאפליקציה שמעה אותך אומר, אבל לא את המפתח.</p><button class="btn small" data-act="log">להעתיק את יומן התקלות</button><button class="btn small quiet" data-act="setup">המפתח, הקול והמיקרופון</button></div></section>
+    <section><h2>הדוברים האמיתיים</h2><p class="soft">המילים והביטויים: ${Object.values(people).filter((p) => p.by !== 'LangMedia').map((p) => `<bdi dir="ltr">${esc(p.by)}</bdi> (${esc(p.he)})`).join(', ')}. את רובם הקליט <bdi dir="ltr">AdrianAbdulBaha</bdi>. מקורן ב-<a href="https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-ajp" target="_blank" rel="noopener">Wikimedia Commons</a>, ברישיון <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+      <p class="soft" style="margin-top:10px">המשפטים: מתוך ראיונות של <a href="https://www.langmedia.fivecolleges.edu/" target="_blank" rel="noopener">LangMedia</a>, Five College Center for World Languages, לפי התמלול של <a href="https://huggingface.co/datasets/shams-nlp/shams" target="_blank" rel="noopener">SHAMS</a>, ברישיון <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
+      <p class="soft" style="margin-top:10px">כל ההקלטות נחתכו והותאמו בעוצמה.</p>
+      <p class="soft" style="text-align:center;margin-top:18px">גרסה ${VERSION}</p></section>`;
   };
   app.onclick = async (e) => {
     const s = e.target.closest('[data-sw]'), b = e.target.closest('[data-act]');
@@ -303,10 +311,10 @@ function route() {
   if (h === '#/play') { location.replace('#/'); return; }
   const page = h.split('/')[1];
   nav.hidden = page === 'setup';
-  nav.innerHTML = `<div>${TABS.map(([u, i, t]) => `<a href="${u}" ${u === (page === 'ask' ? '#/' : `#/${page}`) ? 'aria-current="page"' : ''}>${icon(i)}${t}</a>`).join('')}</div>`;
+  nav.innerHTML = `<div>${TABS.map(([u, i, t]) => `<a href="${u}" ${u === (page === 'ask' || page === 'compare' ? '#/' : `#/${page}`) ? 'aria-current="page"' : ''}>${icon(i)}${t}</a>`).join('')}</div>`;
   swap(() => ({
     setup: () => setup(app, () => { prepare(); location.hash = '#/'; }), read: () => (h.split('/')[2] ? readPage(app, h.split('/')[2]) : readIndex(app)),
-    path, settings: settingsPage, ask: askPage,
+    path, settings: settingsPage, ask: askPage, compare: () => compare(app),
   })[page]?.() ?? (page ? undefined : home()));
 }
 
@@ -334,6 +342,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintFrame
 paintFrames();
 try {
   await loadState();
+  await loadReal();
+  await loadCompare();
   await loadWeek(1);
   await studio.init();
   booted = true;

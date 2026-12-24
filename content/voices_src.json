@@ -1,0 +1,2309 @@
+{
+"people": {
+"khalil": {
+"he": "דובר מלוד",
+"by": "Khalil.rantissi"
+},
+"muhammad": {
+"he": "דובר מרמאללה",
+"by": "Muhammad"
+},
+"aseel": {
+"he": "דוברת מעמאן",
+"by": "AseelF"
+},
+"mahmoud": {
+"he": "דובר מירושלים",
+"by": "MahmoudM"
+},
+"amman": {
+"he": "דובר מעמאן",
+"by": "AmmanM"
+},
+"ibrahim": {
+"he": "דובר מבית לחם",
+"by": "IbrahimZ"
+},
+"basil": {
+"he": "דובר מביר זית",
+"by": "Basil"
+},
+"tm": {
+"he": "דובר פלסטיני, מתוך ריאיון",
+"by": "LangMedia"
+},
+"tf": {
+"he": "דוברת פלסטינית, מתוך ריאיון",
+"by": "LangMedia"
+}
+},
+"clips": [
+{
+"id": "w-805e5a9b3e",
+"ar": "عَم",
+"he": "ממש עכשיו, לפני פועל",
+"p": "muhammad",
+"raw": "words/805e5a9b3e0f4338a4bc.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B9%D9%85%D9%91.wav"
+},
+{
+"id": "w-eb6cdadd03",
+"ar": "تمام",
+"he": "בסדר, טוב",
+"p": "mahmoud",
+"raw": "words/eb6cdadd036e9e84cdef.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%AA%D9%85%D8%A7%D9%85.wav"
+},
+{
+"id": "w-e493980ccd",
+"ar": "آه",
+"he": "כן",
+"p": "khalil",
+"raw": "words/e493980ccd2244f06759.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A2%D9%87.wav"
+},
+{
+"id": "w-9d01cee5ac",
+"ar": "لا",
+"he": "לא",
+"p": "khalil",
+"raw": "words/9d01cee5acd816305ae3.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%84%D8%A3.wav"
+},
+{
+"id": "w-f13cbcbd56",
+"ar": "في",
+"he": "ב",
+"p": "mahmoud",
+"raw": "words/f13cbcbd5688f99b54cb.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%81%D9%8A.wav"
+},
+{
+"id": "w-11dd2f1205",
+"ar": "إحنا",
+"he": "אנחנו",
+"p": "mahmoud",
+"raw": "words/11dd2f1205f28e91c0b4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%A7%D8%AD%D9%86%D8%A7.wav"
+},
+{
+"id": "w-2529bd3339",
+"ar": "أنا",
+"he": "אני",
+"p": "mahmoud",
+"raw": "words/2529bd33394f88e874a1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%A7%D9%86%D8%A7.wav"
+},
+{
+"id": "w-f873ee022b",
+"ar": "إنتي",
+"he": "את",
+"p": "mahmoud",
+"raw": "words/f873ee022b3cbe248242.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%A7%D9%86%D8%AA%D9%8A.wav"
+},
+{
+"id": "w-1019498d2e",
+"ar": "إنتو",
+"he": "אתם",
+"p": "mahmoud",
+"raw": "words/1019498d2ec0b869cf05.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%A7%D9%86%D8%AA%D9%88.wav"
+},
+{
+"id": "w-ea7f1473a7",
+"ar": "هوّ",
+"he": "הוא",
+"p": "mahmoud",
+"raw": "words/ea7f1473a77157fee611.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%87%D9%88.wav"
+},
+{
+"id": "w-786152b925",
+"ar": "هيّ",
+"he": "היא",
+"p": "mahmoud",
+"raw": "words/786152b92529feeda1a6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%87%D9%8A.wav"
+},
+{
+"id": "w-323898762e",
+"ar": "همّ",
+"he": "הם",
+"p": "khalil",
+"raw": "words/323898762eae6e1edbfc.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%87%D9%8E%D9%85%D9%91.wav"
+},
+{
+"id": "w-232f052ffd",
+"ar": "مش",
+"he": "לא",
+"p": "muhammad",
+"raw": "words/232f052ffde11b8cb14b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%B4.wav"
+},
+{
+"id": "w-c3596b56a0",
+"ar": "كل",
+"he": "כל",
+"p": "muhammad",
+"raw": "words/c3596b56a055c4bba5a2.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D9%84%D9%91.wav"
+},
+{
+"id": "w-4015d468ca",
+"ar": "بس",
+"he": "אבל",
+"p": "mahmoud",
+"raw": "words/4015d468ca5eba33a3f7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%A8%D9%8E%D8%B3%D9%91.wav"
+},
+{
+"id": "w-ebaa759ca0",
+"ar": "كمان",
+"he": "גם",
+"p": "mahmoud",
+"raw": "words/ebaa759ca0f6919b0615.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%83%D9%85%D8%A7%D9%86.wav"
+},
+{
+"id": "w-3a102125bf",
+"ar": "وقت",
+"he": "זמן",
+"p": "aseel",
+"raw": "words/3a102125bf33f5deaf1b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D9%88%D9%8E%D9%82%D8%AA.wav"
+},
+{
+"id": "w-6c672c9131",
+"ar": "كلمة",
+"he": "מילה",
+"p": "muhammad",
+"raw": "words/6c672c9131d6793fb7cc.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D9%84%D9%85%D8%A9.wav"
+},
+{
+"id": "w-4f77da4ca9",
+"ar": "القدس",
+"he": "ירושלים",
+"p": "khalil",
+"raw": "words/4f77da4ca9cfe0126a53.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D9%84%D9%82%D8%AF%D8%B3.wav"
+},
+{
+"id": "w-afea61df56",
+"ar": "يوم",
+"he": "יום",
+"p": "aseel",
+"raw": "words/afea61df56bd0873b385.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D9%8A%D9%88%D9%85.wav"
+},
+{
+"id": "w-d2b5142e61",
+"ar": "شمس",
+"he": "שמש",
+"p": "muhammad",
+"raw": "words/d2b5142e6173e9fbde5f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D9%85%D8%B3.wav"
+},
+{
+"id": "w-78c6e9eac6",
+"ar": "منيح",
+"he": "היטב, טוב",
+"p": "mahmoud",
+"raw": "words/78c6e9eac6c402151599.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%85%D9%86%D9%8A%D8%AD.wav"
+},
+{
+"id": "w-54b16a4b99",
+"ar": "كتير",
+"he": "מאוד, הרבה",
+"p": "muhammad",
+"raw": "words/54b16a4b99ba2e89e688.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D8%AA%D9%8A%D8%B1.wav"
+},
+{
+"id": "w-2b525fde3f",
+"ar": "كبير",
+"he": "גדול",
+"p": "muhammad",
+"raw": "words/2b525fde3f08e56e412c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D8%A8%D9%8A%D8%B1.wav"
+},
+{
+"id": "w-d84bd12296",
+"ar": "زغير",
+"he": "קטן",
+"p": "muhammad",
+"raw": "words/d84bd1229668d3c3c9aa.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B2%D8%BA%D9%8A%D8%B1.wav"
+},
+{
+"id": "w-015964439c",
+"ar": "صعب",
+"he": "קשה",
+"p": "muhammad",
+"raw": "words/015964439ca1a8eab657.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B5%D8%B9%D8%A8.wav"
+},
+{
+"id": "w-a8a3b5389a",
+"ar": "رخيص",
+"he": "זול",
+"p": "muhammad",
+"raw": "words/a8a3b5389a49e2cff9d2.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B1%D8%AE%D9%8A%D8%B5.wav"
+},
+{
+"id": "w-e302de9d56",
+"ar": "حلو",
+"he": "יפה, מתוק",
+"p": "mahmoud",
+"raw": "words/e302de9d56738095c7a0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%AD%D9%84%D9%88.wav"
+},
+{
+"id": "w-d00bd8b23f",
+"ar": "اليوم",
+"he": "היום",
+"p": "aseel",
+"raw": "words/d00bd8b23f9478c0b4b9.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%A7%D9%84%D9%8A%D9%88%D9%85.wav"
+},
+{
+"id": "w-4027360660",
+"ar": "هون",
+"he": "כאן",
+"p": "mahmoud",
+"raw": "words/40273606603708678293.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%87%D9%88%D9%86.wav"
+},
+{
+"id": "w-249e2fe60b",
+"ar": "شكرًا",
+"he": "תודה",
+"p": "mahmoud",
+"raw": "words/249e2fe60b468fae8217.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B4%D9%83%D8%B1%D9%8B%D8%A7.wav"
+},
+{
+"id": "w-0a2b8ab9bc",
+"ar": "طيّب",
+"he": "טוב",
+"p": "mahmoud",
+"raw": "words/0a2b8ab9bcb7e1af4c02.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B7%D9%8A%D9%91%D8%A8.wav"
+},
+{
+"id": "w-ce4d82a8cd",
+"ar": "بدون",
+"he": "בלי",
+"p": "mahmoud",
+"raw": "words/ce4d82a8cdbfe4e4f9c8.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%A8%D8%AF%D9%88%D9%86.wav"
+},
+{
+"id": "w-3c282643c5",
+"ar": "مع",
+"he": "עם",
+"p": "mahmoud",
+"raw": "words/3c282643c55e64654922.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%85%D8%B9.wav"
+},
+{
+"id": "w-7086b45609",
+"ar": "جنب",
+"he": "ליד",
+"p": "muhammad",
+"raw": "words/7086b45609b500207786.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AC%D9%86%D8%A8.wav"
+},
+{
+"id": "w-53d5e3923b",
+"ar": "هدول",
+"he": "אלה",
+"p": "muhammad",
+"raw": "words/53d5e3923ba59306a941.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%87%D8%AF%D9%88%D9%84.wav"
+},
+{
+"id": "w-76a90d6839",
+"ar": "هادي",
+"he": "זאת",
+"p": "muhammad",
+"raw": "words/76a90d68399d81647a0d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%87%D8%A7%D8%AF%D9%8A.wav"
+},
+{
+"id": "w-48c306480b",
+"ar": "هادا",
+"he": "זה",
+"p": "muhammad",
+"raw": "words/48c306480b4603395dc5.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%87%D8%A7%D8%AF%D8%A7.wav"
+},
+{
+"id": "w-329afff7ab",
+"ar": "بدّي",
+"he": "אני רוצה",
+"p": "basil",
+"raw": "words/329afff7abe6fb1bc669.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Basil_(AdrianAbdulBaha)-%D8%A8%D8%AF%D9%91%D9%8A.wav"
+},
+{
+"id": "w-e15656fe37",
+"ar": "فكرة",
+"he": "רעיון",
+"p": "muhammad",
+"raw": "words/e15656fe3787259842f5.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%81%D9%83%D8%B1%D8%A9.wav"
+},
+{
+"id": "w-068e7696e5",
+"ar": "قهوة",
+"he": "קפה",
+"p": "ibrahim",
+"raw": "words/068e7696e5e6093d2f97.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D9%82%D9%87%D9%88%D8%A9.wav"
+},
+{
+"id": "w-70c147e08e",
+"ar": "شاي",
+"he": "תה",
+"p": "ibrahim",
+"raw": "words/70c147e08eaac63007aa.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%B4%D8%A7%D9%8A.wav"
+},
+{
+"id": "w-c4760ab2e9",
+"ar": "إشي",
+"he": "דבר, משהו",
+"p": "muhammad",
+"raw": "words/c4760ab2e9a1a3c8621e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A5%D8%B4%D9%8A.wav"
+},
+{
+"id": "w-81d20ed225",
+"ar": "سكّر",
+"he": "סוכר",
+"p": "khalil",
+"raw": "words/81d20ed225b4edb6ff19.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D9%8F%D9%83%D9%91%D8%B1.wav"
+},
+{
+"id": "w-623948c35e",
+"ar": "حليب",
+"he": "חלב",
+"p": "ibrahim",
+"raw": "words/623948c35ed193c1fc52.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%AD%D9%84%D9%8A%D8%A8.wav"
+},
+{
+"id": "w-28371d3961",
+"ar": "أكل",
+"he": "אוכל",
+"p": "ibrahim",
+"raw": "words/28371d39618fc178e6aa.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%A7%D9%83%D9%84.wav"
+},
+{
+"id": "w-d22dfa37f0",
+"ar": "إم",
+"he": "אמא",
+"p": "khalil",
+"raw": "words/d22dfa37f09f72d29d93.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A5%D9%85%D9%91.wav"
+},
+{
+"id": "w-21f45d86d5",
+"ar": "مدرسة",
+"he": "בית ספר",
+"p": "muhammad",
+"raw": "words/21f45d86d55b9a64f7d0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%AF%D8%B1%D8%B3%D8%A9.wav"
+},
+{
+"id": "w-118f811e16",
+"ar": "ابن",
+"he": "בן",
+"p": "khalil",
+"raw": "words/118f811e16a43c3cc224.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D8%A8%D9%86.wav"
+},
+{
+"id": "w-96436f6c86",
+"ar": "خال",
+"he": "דוד (אח של האם)",
+"p": "muhammad",
+"raw": "words/96436f6c865f719ce964.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AE%D8%A7%D9%84.wav"
+},
+{
+"id": "w-df09b97d73",
+"ar": "كلب",
+"he": "כלב",
+"p": "muhammad",
+"raw": "words/df09b97d735d874c28dc.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D9%84%D8%A8.wav"
+},
+{
+"id": "w-6e8911ce83",
+"ar": "عيلة",
+"he": "משפחה",
+"p": "mahmoud",
+"raw": "words/6e8911ce837518d775be.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B9%D9%8A%D9%84%D8%A9.wav"
+},
+{
+"id": "w-bbf1572134",
+"ar": "شغل",
+"he": "עבודה",
+"p": "amman",
+"raw": "words/bbf1572134a308abb79f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%B4%D9%8F%D8%BA%D9%84.wav"
+},
+{
+"id": "w-20a61b89a9",
+"ar": "رأي",
+"he": "דעה",
+"p": "muhammad",
+"raw": "words/20a61b89a9b06edaf3bb.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B1%D8%A7%D9%8A.wav"
+},
+{
+"id": "w-0eebf7f8e7",
+"ar": "أهل",
+"he": "הורים",
+"p": "mahmoud",
+"raw": "words/0eebf7f8e7f1af45452b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%A7%D9%87%D9%84.wav"
+},
+{
+"id": "w-6c7d0cf9ce",
+"ar": "تعبان",
+"he": "חולה, עייף",
+"p": "khalil",
+"raw": "words/6c7d0cf9ce5bce61d566.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D9%8E%D8%B9%D8%A8%D8%A7%D9%86.wav"
+},
+{
+"id": "w-5d031881c7",
+"ar": "تاني",
+"he": "אחר, שני",
+"p": "muhammad",
+"raw": "words/5d031881c7ef1a8967f6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AA%D8%A7%D9%86%D9%8A.wav"
+},
+{
+"id": "w-cbcb20461d",
+"ar": "زاكي",
+"he": "טעים",
+"p": "khalil",
+"raw": "words/cbcb20461d63fc68749b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B2%D8%A7%D9%83%D9%8A.wav"
+},
+{
+"id": "w-d6456adae9",
+"ar": "ميّة",
+"he": "מאה",
+"p": "muhammad",
+"raw": "words/d6456adae9d201383426.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%90%D9%8A%D8%A9.wav"
+},
+{
+"id": "w-2896d921c9",
+"ar": "تلاتة",
+"he": "שלוש",
+"p": "aseel",
+"raw": "words/2896d921c9f23f65e4c1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%AA%D9%84%D8%A7%D8%AA%D8%A9.wav"
+},
+{
+"id": "w-26aff4c198",
+"ar": "حكي",
+"he": "דיבור",
+"p": "muhammad",
+"raw": "words/26aff4c1986cc507001d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AD%D9%83%D9%8A.wav"
+},
+{
+"id": "w-ee6993f6d9",
+"ar": "جامعة",
+"he": "אוניברסיטה",
+"p": "muhammad",
+"raw": "words/ee6993f6d9c58a6de7b0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9.wav"
+},
+{
+"id": "w-33b48b2323",
+"ar": "عمر",
+"he": "חיים, גיל",
+"p": "mahmoud",
+"raw": "words/33b48b232371ae2455e6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B9%D9%85%D8%B1.wav"
+},
+{
+"id": "w-7302effefc",
+"ar": "بنطلون",
+"he": "מכנסיים",
+"p": "muhammad",
+"raw": "words/7302effefc0421fb3610.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A8%D9%86%D8%B7%D9%84%D9%88%D9%86.wav"
+},
+{
+"id": "w-fc0e6667cb",
+"ar": "تاريخ",
+"he": "תאריך",
+"p": "khalil",
+"raw": "words/fc0e6667cbc3706c6540.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE.wav"
+},
+{
+"id": "w-c0374c0085",
+"ar": "مدير",
+"he": "מנהל",
+"p": "amman",
+"raw": "words/c0374c00851c746b13b2.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D9%85%D8%AF%D9%8A%D8%B1.wav"
+},
+{
+"id": "w-df2af21167",
+"ar": "مفتاح",
+"he": "מפתח",
+"p": "muhammad",
+"raw": "words/df2af211677cf8f97d2c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%81%D8%AA%D8%A7%D8%AD.wav"
+},
+{
+"id": "w-7235537835",
+"ar": "قلم",
+"he": "עט",
+"p": "muhammad",
+"raw": "words/7235537835584761280c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%82%D9%84%D9%85.wav"
+},
+{
+"id": "w-58a30c4d69",
+"ar": "أسبوع",
+"he": "שבוע",
+"p": "aseel",
+"raw": "words/58a30c4d6980ecd834c1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%A7%D9%8F%D8%B3%D8%A8%D9%88%D8%B9.wav"
+},
+{
+"id": "w-e807a08760",
+"ar": "ساعة",
+"he": "שעה, שעון",
+"p": "aseel",
+"raw": "words/e807a08760fc61987557.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%B3%D8%A7%D8%B9%D8%A9.wav"
+},
+{
+"id": "w-defca27dea",
+"ar": "صف",
+"he": "כיתה, שורה",
+"p": "khalil",
+"raw": "words/defca27dea04ac01db7e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B5%D9%8E%D9%81%D9%91.wav"
+},
+{
+"id": "w-d3ebe59942",
+"ar": "بصل",
+"he": "בצל",
+"p": "ibrahim",
+"raw": "words/d3ebe59942c53f81759e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%A8%D8%B5%D9%84.wav"
+},
+{
+"id": "w-a9d70f53a2",
+"ar": "معلّم",
+"he": "מורה",
+"p": "muhammad",
+"raw": "words/a9d70f53a2740f68e09b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%B9%D9%84%D9%91%D9%85.wav"
+},
+{
+"id": "w-c34b17abf0",
+"ar": "عربي",
+"he": "ערבית",
+"p": "khalil",
+"raw": "words/c34b17abf00d4a69d9ad.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B9%D9%8E%D8%B1%D9%8E%D8%A8%D9%8A%D9%91.wav"
+},
+{
+"id": "w-35f3cfcb0a",
+"ar": "إنجليزي",
+"he": "אנגלית",
+"p": "khalil",
+"raw": "words/35f3cfcb0a730303a562.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A5%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A%D9%91.wav"
+},
+{
+"id": "w-be11bb9fe2",
+"ar": "راس",
+"he": "ראש",
+"p": "muhammad",
+"raw": "words/be11bb9fe2f7885fda86.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B1%D8%A7%D8%B3.wav"
+},
+{
+"id": "w-9c537180a0",
+"ar": "شوي",
+"he": "קצת",
+"p": "muhammad",
+"raw": "words/9c537180a08c2a21bc60.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D9%88%D9%8A.wav"
+},
+{
+"id": "w-4bb5e49ce6",
+"ar": "مشغول",
+"he": "עסוק",
+"p": "muhammad",
+"raw": "words/4bb5e49ce65f3af88e20.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%B4%D8%BA%D9%88%D9%84.wav"
+},
+{
+"id": "w-3511aa4f90",
+"ar": "متأكّد",
+"he": "בטוח",
+"p": "muhammad",
+"raw": "words/3511aa4f906eb4d70209.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%AA%D8%A3%D9%83%D9%91%D8%AF.wav"
+},
+{
+"id": "w-a8d48e420c",
+"ar": "بعد",
+"he": "אחרי",
+"p": "aseel",
+"raw": "words/a8d48e420ceb47615345.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%A8%D9%8E%D8%B9%D8%AF.wav"
+},
+{
+"id": "w-43afb76a06",
+"ar": "قبل",
+"he": "לפני",
+"p": "aseel",
+"raw": "words/43afb76a06d9e7ddf89c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D9%82%D9%8E%D8%A8%D9%84.wav"
+},
+{
+"id": "w-98b18dbc43",
+"ar": "ناس",
+"he": "אנשים",
+"p": "muhammad",
+"raw": "words/98b18dbc437a9c669a44.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%86%D8%A7%D8%B3.wav"
+},
+{
+"id": "w-9e59ff0f0c",
+"ar": "صبح",
+"he": "בוקר",
+"p": "aseel",
+"raw": "words/9e59ff0f0cb7391ed9bf.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%B5%D9%8F%D8%A8%D9%8F%D8%AD.wav"
+},
+{
+"id": "w-806e2a4af8",
+"ar": "دكّان",
+"he": "חנות",
+"p": "amman",
+"raw": "words/806e2a4af862ab6cea07.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%AF%D9%83%D9%91%D8%A7%D9%86.wav"
+},
+{
+"id": "w-ded2e834a5",
+"ar": "ليلة",
+"he": "לילה",
+"p": "aseel",
+"raw": "words/ded2e834a56f7afa08ad.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D9%84%D9%8A%D9%84%D8%A9.wav"
+},
+{
+"id": "w-f2f57293ee",
+"ar": "الخليل",
+"he": "חברון",
+"p": "khalil",
+"raw": "words/f2f57293ee7dc056cd8a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D9%84.wav"
+},
+{
+"id": "w-79b532d580",
+"ar": "مطبخ",
+"he": "מטבח",
+"p": "ibrahim",
+"raw": "words/79b532d5808c16053ddc.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D9%85%D9%8E%D8%B7%D8%A8%D9%8E%D8%AE.wav"
+},
+{
+"id": "w-f209a56441",
+"ar": "باب",
+"he": "דלת",
+"p": "khalil",
+"raw": "words/f209a564413f5ac8ceb4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D8%A7%D8%A8.wav"
+},
+{
+"id": "w-a0a394540d",
+"ar": "متأخّر",
+"he": "מאוחר",
+"p": "aseel",
+"raw": "words/a0a394540d3e874cf42c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D9%85%D8%AA%D8%A3%D8%AE%D9%90%D9%91%D8%B1.wav"
+},
+{
+"id": "w-c43a787b19",
+"ar": "مهم",
+"he": "חשוב",
+"p": "muhammad",
+"raw": "words/c43a787b191f5655412a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%87%D9%85%D9%91.wav"
+},
+{
+"id": "w-b24d912de8",
+"ar": "خفيف",
+"he": "קל",
+"p": "muhammad",
+"raw": "words/b24d912de8bb691e9164.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AE%D9%81%D9%8A%D9%81.wav"
+},
+{
+"id": "w-43615c558f",
+"ar": "دايمًا",
+"he": "תמיד",
+"p": "aseel",
+"raw": "words/43615c558fb9a0915fce.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%AF%D8%A7%D9%8A%D9%85%D9%8B%D8%A7.wav"
+},
+{
+"id": "w-3503900868",
+"ar": "بكرا",
+"he": "מחר",
+"p": "aseel",
+"raw": "words/350390086868df328f96.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%A8%D9%8F%D9%83%D8%B1%D8%A7.wav"
+},
+{
+"id": "w-b67d4fa123",
+"ar": "عادةً",
+"he": "בדרך כלל",
+"p": "muhammad",
+"raw": "words/b67d4fa123b0dbfaf0ed.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B9%D8%A7%D8%AF%D8%A9%D9%8B.wav"
+},
+{
+"id": "w-27c47ee66a",
+"ar": "منشان",
+"he": "כדי, בשביל",
+"p": "khalil",
+"raw": "words/27c47ee66a5b49563bd4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%85%D9%90%D9%86%D8%B4%D8%A7%D9%86.wav"
+},
+{
+"id": "w-c903cf7319",
+"ar": "زي",
+"he": "כמו",
+"p": "muhammad",
+"raw": "words/c903cf731976575825cd.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B2%D9%8A%D9%91.wav"
+},
+{
+"id": "w-d95d3f882f",
+"ar": "عن",
+"he": "על, אודות",
+"p": "muhammad",
+"raw": "words/d95d3f882f046e39e7cb.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B9%D9%86.wav"
+},
+{
+"id": "w-5e9e9b45fa",
+"ar": "لازم",
+"he": "צריך",
+"p": "muhammad",
+"raw": "words/5e9e9b45fa81b1433a52.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%84%D8%A7%D8%B2%D9%85.wav"
+},
+{
+"id": "w-870fddb199",
+"ar": "ممكن",
+"he": "אפשר",
+"p": "muhammad",
+"raw": "words/870fddb1997bbb6d50c7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%85%D9%83%D9%86.wav"
+},
+{
+"id": "w-8f022a0cc6",
+"ar": "تنتين",
+"he": "שתיים",
+"p": "aseel",
+"raw": "words/8f022a0cc68f0364d751.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%AA%D9%86%D8%AA%D9%8A%D9%86.wav"
+},
+{
+"id": "w-a89ca3f497",
+"ar": "ربع",
+"he": "רבע",
+"p": "muhammad",
+"raw": "words/a89ca3f4975fc06b3af0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B1%D9%8F%D8%A8%D8%B9.wav"
+},
+{
+"id": "w-3789ec9ce6",
+"ar": "تلت",
+"he": "שליש",
+"p": "muhammad",
+"raw": "words/3789ec9ce667053815ef.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AA%D9%8F%D9%84%D8%AA.wav"
+},
+{
+"id": "w-24d6161c93",
+"ar": "نص",
+"he": "חצי",
+"p": "muhammad",
+"raw": "words/24d6161c932d71cd72c4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%86%D8%B5%D9%91.wav"
+},
+{
+"id": "w-70a5aa0700",
+"ar": "غدا",
+"he": "ארוחת צהריים",
+"p": "ibrahim",
+"raw": "words/70a5aa07008537abbcbb.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%BA%D8%AF%D8%A7.wav"
+},
+{
+"id": "w-b6c5e18b9e",
+"ar": "بحر",
+"he": "ים",
+"p": "khalil",
+"raw": "words/b6c5e18b9ef0641abadb.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D9%8E%D8%AD%D8%B1.wav"
+},
+{
+"id": "w-1980dc5f8c",
+"ar": "مصاري",
+"he": "כסף",
+"p": "muhammad",
+"raw": "words/1980dc5f8c72fa377f7a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%B5%D8%A7%D8%B1%D9%8A.wav"
+},
+{
+"id": "w-f5fb94bf8f",
+"ar": "راديو",
+"he": "רדיו",
+"p": "muhammad",
+"raw": "words/f5fb94bf8fd423703258.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B1%D8%A7%D8%AF%D9%8A%D9%88.wav"
+},
+{
+"id": "w-1ac4b7372e",
+"ar": "ضهر",
+"he": "צהריים",
+"p": "muhammad",
+"raw": "words/1ac4b7372ef1a94fb734.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B6%D9%8F%D9%87%D8%B1.wav"
+},
+{
+"id": "w-aca5ef2bd4",
+"ar": "أستاذ",
+"he": "מורה",
+"p": "muhammad",
+"raw": "words/aca5ef2bd4d2cbd15ab9.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D8%B3%D8%AA%D8%A7%D8%B0.wav"
+},
+{
+"id": "w-920f574f15",
+"ar": "مبسوط",
+"he": "נהנה, מרוצה",
+"p": "muhammad",
+"raw": "words/920f574f15544cef7dab.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%A8%D8%B3%D9%88%D8%B7.wav"
+},
+{
+"id": "w-96338c3b31",
+"ar": "طويل",
+"he": "ארוך",
+"p": "muhammad",
+"raw": "words/96338c3b31528b1f209e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B7%D9%88%D9%8A%D9%84.wav"
+},
+{
+"id": "w-f4c3d6bc6d",
+"ar": "مسكّر",
+"he": "סגור",
+"p": "muhammad",
+"raw": "words/f4c3d6bc6d5da69554e3.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%B3%D9%83%D9%91%D8%B1.wav"
+},
+{
+"id": "w-c58cea7c41",
+"ar": "قصير",
+"he": "קצר",
+"p": "muhammad",
+"raw": "words/c58cea7c412682711911.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%82%D8%B5%D9%8A%D8%B1.wav"
+},
+{
+"id": "w-287c9bac67",
+"ar": "بارد",
+"he": "קר",
+"p": "muhammad",
+"raw": "words/287c9bac67d83619d125.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A8%D8%A7%D8%B1%D8%AF.wav"
+},
+{
+"id": "w-a2dd70e252",
+"ar": "شاطر",
+"he": "חכם",
+"p": "mahmoud",
+"raw": "words/a2dd70e2528cbd9cd3ca.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B4%D8%A7%D8%B7%D8%B1.wav"
+},
+{
+"id": "w-0f1607f587",
+"ar": "بعدين",
+"he": "אחר כך",
+"p": "aseel",
+"raw": "words/0f1607f587ce0bc76bd6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%A8%D8%B9%D8%AF%D9%8A%D9%86.wav"
+},
+{
+"id": "w-bb446d4dc7",
+"ar": "متأسّف",
+"he": "מצטער",
+"p": "mahmoud",
+"raw": "words/bb446d4dc7f9a5b44651.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%85%D8%AA%D8%A3%D8%B3%D9%91%D9%81.wav"
+},
+{
+"id": "w-7b755f2e9f",
+"ar": "أكتر",
+"he": "יותר, הכי",
+"p": "muhammad",
+"raw": "words/7b755f2e9f23ff2df36b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D9%83%D8%AA%D8%B1.wav"
+},
+{
+"id": "w-d882902c59",
+"ar": "أحسن",
+"he": "יותר טוב, הכי טוב",
+"p": "khalil",
+"raw": "words/d882902c594e1389e31e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A3%D8%AD%D8%B3%D9%8E%D9%86.wav"
+},
+{
+"id": "w-b46bc421ab",
+"ar": "لحدّ",
+"he": "עד",
+"p": "mahmoud",
+"raw": "words/b46bc421abfa1e165691.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%84%D8%AD%D8%AF%D9%91.wav"
+},
+{
+"id": "w-90ce3a130b",
+"ar": "حبّ",
+"he": "אהב",
+"p": "khalil",
+"raw": "words/90ce3a130b2a80f5cdad.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AD%D8%A8%D9%91.wav"
+},
+{
+"id": "w-52a3af1a2a",
+"ar": "إيد",
+"he": "יד",
+"p": "khalil",
+"raw": "words/52a3af1a2a516274bf07.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A5%D9%8A%D8%AF.wav"
+},
+{
+"id": "w-9c79b9bb9c",
+"ar": "سيد",
+"he": "אדון, סבא",
+"p": "muhammad",
+"raw": "words/9c79b9bb9c23cde8d145.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D9%8A%D8%AF.wav"
+},
+{
+"id": "w-9a2d3f3999",
+"ar": "زلمة",
+"he": "איש",
+"p": "mahmoud",
+"raw": "words/9a2d3f3999aebf695a94.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B2%D9%84%D9%85%D8%A9.wav"
+},
+{
+"id": "w-5fe673d12f",
+"ar": "مستشفى",
+"he": "בית חולים",
+"p": "muhammad",
+"raw": "words/5fe673d12f0830ef53c8.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%B3%D8%AA%D8%B4%D9%81%D9%89.wav"
+},
+{
+"id": "w-5017a7c0f6",
+"ar": "زوج",
+"he": "בעל",
+"p": "muhammad",
+"raw": "words/5017a7c0f66609eae9ef.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B2%D9%88%D8%AC.wav"
+},
+{
+"id": "w-fe4b8a171d",
+"ar": "ست",
+"he": "גברת, סבתא",
+"p": "muhammad",
+"raw": "words/fe4b8a171df673916b23.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D8%AA%D9%91.wav"
+},
+{
+"id": "w-0152fc29ab",
+"ar": "صيف",
+"he": "קיץ",
+"p": "muhammad",
+"raw": "words/0152fc29ab8a039c5683.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B5%D9%8A%D9%81.wav"
+},
+{
+"id": "w-3a13872658",
+"ar": "شمال",
+"he": "צפון",
+"p": "muhammad",
+"raw": "words/3a138726588dfae97caf.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D9%8E%D9%85%D8%A7%D9%84.wav"
+},
+{
+"id": "w-d4fd569012",
+"ar": "لوح",
+"he": "לוח",
+"p": "muhammad",
+"raw": "words/d4fd569012ad551d5186.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%84%D9%88%D8%AD.wav"
+},
+{
+"id": "w-169b1f7a38",
+"ar": "عيد",
+"he": "חג",
+"p": "khalil",
+"raw": "words/169b1f7a38f73a3bc6e3.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B9%D9%8A%D8%AF.wav"
+},
+{
+"id": "w-6cfe0a748c",
+"ar": "طبخة",
+"he": "תבשיל",
+"p": "khalil",
+"raw": "words/6cfe0a748c4c5f669b95.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B7%D9%8E%D8%A8%D8%AE%D8%A9.wav"
+},
+{
+"id": "w-d63c69a757",
+"ar": "سهل",
+"he": "קל",
+"p": "muhammad",
+"raw": "words/d63c69a75782fd059d77.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D9%87%D9%92%D9%84.wav"
+},
+{
+"id": "w-476a3f2dd6",
+"ar": "خرافي",
+"he": "אגדי",
+"p": "muhammad",
+"raw": "words/476a3f2dd637055d4eb1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AE%D8%B1%D8%A7%D9%81%D9%8A.wav"
+},
+{
+"id": "w-f2e3de49f4",
+"ar": "مرّات",
+"he": "לפעמים",
+"p": "muhammad",
+"raw": "words/f2e3de49f42ec43021b8.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%B1%D9%91%D8%A7%D8%AA.wav"
+},
+{
+"id": "w-f65044ad66",
+"ar": "آسف",
+"he": "מצטער",
+"p": "mahmoud",
+"raw": "words/f65044ad6693aa0d415c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%A2%D8%B3%D9%81.wav"
+},
+{
+"id": "w-84f0738947",
+"ar": "اللي",
+"he": "אשר, ש",
+"p": "muhammad",
+"raw": "words/84f0738947f3e9f0490d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A7%D9%84%D9%84%D9%8A.wav"
+},
+{
+"id": "w-518108037c",
+"ar": "أواعي",
+"he": "בגדים",
+"p": "khalil",
+"raw": "words/518108037cdd40c7671e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A3%D9%88%D8%A7%D8%B9%D9%8A.wav"
+},
+{
+"id": "w-87d7f22ff7",
+"ar": "قنّينة",
+"he": "בקבוק",
+"p": "ibrahim",
+"raw": "words/87d7f22ff7285956dd51.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D9%82%D9%86%D9%91%D9%8A%D9%86%D8%A9.wav"
+},
+{
+"id": "w-f50bcc27da",
+"ar": "محلّ",
+"he": "חנות",
+"p": "amman",
+"raw": "words/f50bcc27da161455e855.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D9%85%D8%AD%D9%84%D9%91.wav"
+},
+{
+"id": "w-c5739aa5da",
+"ar": "طاقيّة",
+"he": "כובע, כיפה",
+"p": "muhammad",
+"raw": "words/c5739aa5da4696be43ab.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B7%D8%A7%D9%82%D9%8A%D9%91%D8%A9.wav"
+},
+{
+"id": "w-10ff4aab22",
+"ar": "بلد",
+"he": "כפר, עיר, יישוב",
+"p": "muhammad",
+"raw": "words/10ff4aab228f923cfaf7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A8%D9%84%D8%AF.wav"
+},
+{
+"id": "w-307bdcafc8",
+"ar": "سوق",
+"he": "שוק",
+"p": "muhammad",
+"raw": "words/307bdcafc80741935082.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D9%88%D9%82.wav"
+},
+{
+"id": "w-7464834644",
+"ar": "دكتور",
+"he": "רופא",
+"p": "muhammad",
+"raw": "words/746483464414ff513847.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AF%D9%83%D8%AA%D9%88%D8%B1.wav"
+},
+{
+"id": "w-eea99c7f1f",
+"ar": "تلفون",
+"he": "טלפון",
+"p": "muhammad",
+"raw": "words/eea99c7f1f4d02682818.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AA%D9%84%D9%81%D9%88%D9%86.wav"
+},
+{
+"id": "w-429c41d3e4",
+"ar": "خزانة",
+"he": "ארון",
+"p": "muhammad",
+"raw": "words/429c41d3e4cb9bc4c111.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AE%D8%B2%D8%A7%D9%86%D8%A9.wav"
+},
+{
+"id": "w-f7f7ef1a56",
+"ar": "طريق",
+"he": "דרך",
+"p": "muhammad",
+"raw": "words/f7f7ef1a56a28da6d546.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B7%D8%B1%D9%8A%D9%82.wav"
+},
+{
+"id": "w-cd00b4a180",
+"ar": "حياة",
+"he": "חיים",
+"p": "mahmoud",
+"raw": "words/cd00b4a18041a1282622.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%AD%D9%8A%D8%A7%D8%A9.wav"
+},
+{
+"id": "w-cb47e7940c",
+"ar": "قلب",
+"he": "לב",
+"p": "muhammad",
+"raw": "words/cb47e7940c0917c516bb.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%82%D9%84%D8%A8.wav"
+},
+{
+"id": "w-773419e952",
+"ar": "بسيط",
+"he": "פשוט",
+"p": "muhammad",
+"raw": "words/773419e952e7c45d4296.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A8%D8%B3%D9%8A%D8%B7.wav"
+},
+{
+"id": "w-4e0f682507",
+"ar": "عطشان",
+"he": "צמא",
+"p": "khalil",
+"raw": "words/4e0f6825070eb9e56d27.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B9%D9%8E%D8%B7%D8%B4%D8%A7%D9%86.wav"
+},
+{
+"id": "w-b752123457",
+"ar": "موجود",
+"he": "נמצא",
+"p": "muhammad",
+"raw": "words/b7521234573aa1d8ca3e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%88%D8%AC%D9%88%D8%AF.wav"
+},
+{
+"id": "w-0b47543a5d",
+"ar": "مريض",
+"he": "חולה",
+"p": "muhammad",
+"raw": "words/0b47543a5d00cc9a0c98.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%B1%D9%8A%D8%B6.wav"
+},
+{
+"id": "w-e5da74277c",
+"ar": "ختيار",
+"he": "זקן",
+"p": "basil",
+"raw": "words/e5da74277cddc7c30997.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Basil_(AdrianAbdulBaha)-%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1.wav"
+},
+{
+"id": "w-86f3e8c071",
+"ar": "عفوًا",
+"he": "בבקשה (תשובה לשכרן)",
+"p": "mahmoud",
+"raw": "words/86f3e8c0710e5a2003bb.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B9%D9%81%D9%88%D9%8B%D8%A7.wav"
+},
+{
+"id": "w-0649b130f7",
+"ar": "عشان",
+"he": "כי, כדי ש",
+"p": "mahmoud",
+"raw": "words/0649b130f704041f1b6b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B9%D8%B4%D8%A7%D9%86.wav"
+},
+{
+"id": "w-1bcd66ceb6",
+"ar": "مسا",
+"he": "ערב",
+"p": "aseel",
+"raw": "words/1bcd66ceb6f1ee019673.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D9%85%D9%8E%D8%B3%D8%A7.wav"
+},
+{
+"id": "w-5f57993433",
+"ar": "ريحة",
+"he": "ריח, בושם",
+"p": "muhammad",
+"raw": "words/5f579934330f76510b02.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B1%D9%8A%D8%AD%D8%A9.wav"
+},
+{
+"id": "w-57ae2263c4",
+"ar": "زبالة",
+"he": "זבל",
+"p": "muhammad",
+"raw": "words/57ae2263c422f6709172.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B2%D8%A8%D8%A7%D9%84%D8%A9.wav"
+},
+{
+"id": "w-8b2613c6f1",
+"ar": "عالم",
+"he": "עולם",
+"p": "muhammad",
+"raw": "words/8b2613c6f11a37d89f44.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B9%D8%A7%D9%84%D9%8E%D9%85.wav"
+},
+{
+"id": "w-9a773c1104",
+"ar": "سرعة",
+"he": "מהירות",
+"p": "muhammad",
+"raw": "words/9a773c110487cfb15762.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D8%B1%D8%B9%D8%A9.wav"
+},
+{
+"id": "w-54ce9f18e5",
+"ar": "بسرعة",
+"he": "במהירות, מהר",
+"p": "amman",
+"raw": "words/54ce9f18e5261caa1085.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%A8%D8%B3%D8%B1%D8%B9%D8%A9.wav"
+},
+{
+"id": "w-8c2286b474",
+"ar": "أبدًا",
+"he": "אף פעם",
+"p": "aseel",
+"raw": "words/8c2286b4745a37fd74e0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%A7%D8%A8%D9%8E%D8%AF%D9%8B%D8%A7.wav"
+},
+{
+"id": "w-693fe49545",
+"ar": "تفضّل",
+"he": "בבקשה, התכבד",
+"p": "khalil",
+"raw": "words/693fe49545b1e6a05d93.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D9%81%D9%8E%D8%B6%D9%8E%D9%91%D9%84.wav"
+},
+{
+"id": "w-72f5790143",
+"ar": "بعض",
+"he": "אחד את השני (הדדיות)",
+"p": "mahmoud",
+"raw": "words/72f579014340338834b0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%A8%D8%B9%D8%B6.wav"
+},
+{
+"id": "w-12bb295f50",
+"ar": "هوا",
+"he": "אוויר, אהבה",
+"p": "khalil",
+"raw": "words/12bb295f50e8ac8bfe8c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%87%D9%88%D8%A7.wav"
+},
+{
+"id": "w-f30c178217",
+"ar": "يمين",
+"he": "ימין",
+"p": "mahmoud",
+"raw": "words/f30c1782170e91b76de7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%8A%D9%85%D9%8A%D9%86.wav"
+},
+{
+"id": "w-50716a2c2c",
+"ar": "أكيد",
+"he": "בטח, ברור",
+"p": "khalil",
+"raw": "words/50716a2c2c8c08da5703.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A3%D9%83%D9%8A%D8%AF.wav"
+},
+{
+"id": "w-58a5ee45a4",
+"ar": "لسّا",
+"he": "עדיין",
+"p": "aseel",
+"raw": "words/58a5ee45a442c252a0c1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D9%84%D9%90%D8%B3%D9%91%D8%A7.wav"
+},
+{
+"id": "w-7722341704",
+"ar": "ممنوع",
+"he": "אסור",
+"p": "muhammad",
+"raw": "words/7722341704fca84eb332.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%85%D9%86%D9%88%D8%B9.wav"
+},
+{
+"id": "w-807f83c694",
+"ar": "رابع",
+"he": "רביעי (סודר)",
+"p": "muhammad",
+"raw": "words/807f83c69487c58207ed.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B1%D8%A7%D8%A8%D8%B9.wav"
+},
+{
+"id": "w-309034c0f3",
+"ar": "خامس",
+"he": "חמישי (סודר)",
+"p": "muhammad",
+"raw": "words/309034c0f31efed20420.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AE%D8%A7%D9%85%D8%B3.wav"
+},
+{
+"id": "w-d2eefc208e",
+"ar": "سادس",
+"he": "שישי (סודר)",
+"p": "muhammad",
+"raw": "words/d2eefc208e9b61c4f7d8.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D8%A7%D8%AF%D8%B3.wav"
+},
+{
+"id": "w-207173178b",
+"ar": "سابع",
+"he": "שביעי",
+"p": "muhammad",
+"raw": "words/207173178bbf63de119f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D8%A7%D8%A8%D8%B9.wav"
+},
+{
+"id": "w-884d0e3f9a",
+"ar": "تامن",
+"he": "שמיני",
+"p": "muhammad",
+"raw": "words/884d0e3f9ae86b727b9b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AA%D8%A7%D9%85%D9%86.wav"
+},
+{
+"id": "w-a674b27647",
+"ar": "تاسع",
+"he": "תשיעי",
+"p": "muhammad",
+"raw": "words/a674b2764773b92e0f96.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AA%D8%A7%D8%B3%D8%B9.wav"
+},
+{
+"id": "w-0d4505c7e6",
+"ar": "عاشر",
+"he": "עשירי",
+"p": "muhammad",
+"raw": "words/0d4505c7e668246cd957.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B9%D8%A7%D8%B4%D8%B1.wav"
+},
+{
+"id": "w-4926ea89a6",
+"ar": "مول",
+"he": "קניון",
+"p": "muhammad",
+"raw": "words/4926ea89a644405c76cf.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%88%D9%84.wav"
+},
+{
+"id": "w-61c3050f27",
+"ar": "عشا",
+"he": "ארוחת ערב",
+"p": "ibrahim",
+"raw": "words/61c3050f27430cb295ce.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%B9%D8%B4%D8%A7.wav"
+},
+{
+"id": "w-df00a4b73e",
+"ar": "بقرة",
+"he": "פרה",
+"p": "muhammad",
+"raw": "words/df00a4b73eb652e90797.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A8%D9%82%D8%B1%D8%A9.wav"
+},
+{
+"id": "w-5d5e89f93b",
+"ar": "دوام",
+"he": "משמרת",
+"p": "amman",
+"raw": "words/5d5e89f93b683f6c5105.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%AF%D9%88%D8%A7%D9%85.wav"
+},
+{
+"id": "w-b16f7cf917",
+"ar": "لحم",
+"he": "בשר",
+"p": "khalil",
+"raw": "words/b16f7cf917e9c0ebe814.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%84%D8%AD%D9%85.wav"
+},
+{
+"id": "w-f5e1fa28d2",
+"ar": "بدري",
+"he": "מוקדם",
+"p": "aseel",
+"raw": "words/f5e1fa28d210ac43cdf3.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%A8%D8%AF%D8%B1%D9%8A.wav"
+},
+{
+"id": "w-eeeb0d777b",
+"ar": "دوش",
+"he": "מקלחת",
+"p": "muhammad",
+"raw": "words/eeeb0d777b41941d97f5.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AF%D9%88%D8%B4.wav"
+},
+{
+"id": "w-c21337f249",
+"ar": "جوّال",
+"he": "טלפון סלולרי",
+"p": "muhammad",
+"raw": "words/c21337f2499456e017c4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AC%D9%88%D9%91%D8%A7%D9%84.wav"
+},
+{
+"id": "w-648ed6ba87",
+"ar": "طول",
+"he": "כל ה-, לאורך ה-",
+"p": "muhammad",
+"raw": "words/648ed6ba879c07bb9071.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B7%D9%88%D9%84.wav"
+},
+{
+"id": "w-a5e5b881bd",
+"ar": "خلص",
+"he": "זהו, די",
+"p": "khalil",
+"raw": "words/a5e5b881bde2161ed428.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AE%D9%8E%D9%84%D8%B5.wav"
+},
+{
+"id": "w-2a9b2aa526",
+"ar": "جاج",
+"he": "עוף",
+"p": "muhammad",
+"raw": "words/2a9b2aa526bb1723388d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AC%D8%A7%D8%AC.wav"
+},
+{
+"id": "w-a837acdde4",
+"ar": "غير",
+"he": "מלבד",
+"p": "mahmoud",
+"raw": "words/a837acdde4a670ef4cba.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%BA%D9%8A%D8%B1.wav"
+},
+{
+"id": "w-d68ee4676f",
+"ar": "هديك",
+"he": "ההיא",
+"p": "muhammad",
+"raw": "words/d68ee4676f8e992eb83b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%87%D8%AF%D9%8A%D9%83.wav"
+},
+{
+"id": "w-8b7a101866",
+"ar": "الأردن",
+"he": "ירדן",
+"p": "khalil",
+"raw": "words/8b7a10186651ded45b3a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86.wav"
+},
+{
+"id": "w-c911907342",
+"ar": "زيت",
+"he": "שמן",
+"p": "ibrahim",
+"raw": "words/c911907342b75bd2c69d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%B2%D9%8A%D8%AA.wav"
+},
+{
+"id": "w-d7adbf6c3c",
+"ar": "ملح",
+"he": "מלח",
+"p": "khalil",
+"raw": "words/d7adbf6c3c630c0e4e78.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%85%D9%84%D8%AD.wav"
+},
+{
+"id": "w-f123fc96b6",
+"ar": "فوق",
+"he": "למעלה",
+"p": "mahmoud",
+"raw": "words/f123fc96b6ffc93d8fbf.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%81%D9%88%D9%82.wav"
+},
+{
+"id": "w-678e7823a2",
+"ar": "استفزّ",
+"he": "התגרה",
+"p": "khalil",
+"raw": "words/678e7823a25c223ffe65.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D8%B3%D8%AA%D9%8E%D9%81%D9%8E%D8%B2%D9%91.wav"
+},
+{
+"id": "w-87565c65c2",
+"ar": "متل",
+"he": "כמו",
+"p": "muhammad",
+"raw": "words/87565c65c2ee2bcc3544.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%90%D8%AA%D9%84.wav"
+},
+{
+"id": "w-dc061e0da7",
+"ar": "أجار",
+"he": "שכר דירה, שכירות",
+"p": "muhammad",
+"raw": "words/dc061e0da79692a01a06.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D8%AC%D8%A7%D8%B1.wav"
+},
+{
+"id": "w-4f09b927e8",
+"ar": "أرجيلة",
+"he": "נרגילה",
+"p": "khalil",
+"raw": "words/4f09b927e80c4b9f7874.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A3%D8%B1%D8%AC%D9%8A%D9%84%D8%A9.wav"
+},
+{
+"id": "w-4bb9282ea2",
+"ar": "جوّ",
+"he": "אוויר, אווירה",
+"p": "muhammad",
+"raw": "words/4bb9282ea29293f2be19.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AC%D9%88%D9%91.wav"
+},
+{
+"id": "w-a7df8bc046",
+"ar": "مرميّة",
+"he": "מרווה",
+"p": "ibrahim",
+"raw": "words/a7df8bc046ec3236fb9a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D9%85%D8%B1%D9%85%D9%8A%D9%91%D8%A9.wav"
+},
+{
+"id": "w-c0f129fbd7",
+"ar": "تخت",
+"he": "מיטה",
+"p": "muhammad",
+"raw": "words/c0f129fbd70e59f523c4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AA%D8%AE%D8%AA.wav"
+},
+{
+"id": "w-f99845e68a",
+"ar": "مرّة",
+"he": "פעם",
+"p": "mahmoud",
+"raw": "words/f99845e68a3ae255b23f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%85%D8%B1%D9%91%D8%A9.wav"
+},
+{
+"id": "w-4f5596c74a",
+"ar": "أرض",
+"he": "אדמה, רצפה",
+"p": "khalil",
+"raw": "words/4f5596c74a9d48457957.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A3%D8%B1%D8%B6.wav"
+},
+{
+"id": "w-a459d7a549",
+"ar": "أقلّ",
+"he": "פחות",
+"p": "muhammad",
+"raw": "words/a459d7a5495842ef0707.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D9%82%D9%84.wav"
+},
+{
+"id": "w-56cc263a84",
+"ar": "بداية",
+"he": "התחלה",
+"p": "khalil",
+"raw": "words/56cc263a842d2cf58179.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D9%90%D8%AF%D8%A7%D9%8A%D8%A9.wav"
+},
+{
+"id": "w-f61a4b743c",
+"ar": "بكّير",
+"he": "מוקדם",
+"p": "aseel",
+"raw": "words/f61a4b743c3df6cb3047.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%A8%D9%8E%D9%83%D9%91%D9%8A%D8%B1.wav"
+},
+{
+"id": "w-ee2ea36124",
+"ar": "مبروك",
+"he": "מזל טוב",
+"p": "muhammad",
+"raw": "words/ee2ea3612410ea52ec32.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%A8%D8%B1%D9%88%D9%83.wav"
+},
+{
+"id": "w-10a8c23dbb",
+"ar": "هدولاك",
+"he": "ההם",
+"p": "muhammad",
+"raw": "words/10a8c23dbb395898e444.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%87%D8%AF%D9%88%D9%84%D8%A7%D9%83.wav"
+},
+{
+"id": "w-c95f59d812",
+"ar": "هداك",
+"he": "ההוא",
+"p": "muhammad",
+"raw": "words/c95f59d812878b58ec87.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%87%D8%AF%D8%A7%D9%83.wav"
+},
+{
+"id": "w-032fdbe915",
+"ar": "تبع",
+"he": "של",
+"p": "khalil",
+"raw": "words/032fdbe915b01843fe31.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D9%8E%D8%A8%D9%8E%D8%B9.wav"
+},
+{
+"id": "w-e379844d11",
+"ar": "نهاية",
+"he": "סוף",
+"p": "khalil",
+"raw": "words/e379844d115bb121475d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%86%D9%87%D8%A7%D9%8A%D8%A9.wav"
+},
+{
+"id": "w-8ec85080a9",
+"ar": "طلعة",
+"he": "יציאה",
+"p": "muhammad",
+"raw": "words/8ec85080a9801e01c6c6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B7%D9%84%D8%B9%D8%A9.wav"
+},
+{
+"id": "w-aaec6183a0",
+"ar": "الكل",
+"he": "כולם, הכול",
+"p": "muhammad",
+"raw": "words/aaec6183a0c625c8c794.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A7%D9%84%D9%83%D9%84%D9%91.wav"
+},
+{
+"id": "w-5d8af76e3f",
+"ar": "بالزبط",
+"he": "בדיוק",
+"p": "muhammad",
+"raw": "words/5d8af76e3f16eaab89af.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A8%D8%A7%D9%84%D8%B2%D8%A8%D8%B7.wav"
+},
+{
+"id": "w-b15b10f3c4",
+"ar": "أوتيل",
+"he": "מלון",
+"p": "khalil",
+"raw": "words/b15b10f3c4b7d25a03cd.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D9%8F%D9%88%D8%AA%D9%8A%D9%84.wav"
+},
+{
+"id": "w-4f8417d2e1",
+"ar": "ورا",
+"he": "אחורה, מאחורי",
+"p": "mahmoud",
+"raw": "words/4f8417d2e19f16e0733e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%88%D8%B1%D8%A7.wav"
+},
+{
+"id": "w-2424808c38",
+"ar": "عصير",
+"he": "מיץ",
+"p": "ibrahim",
+"raw": "words/2424808c383de670105a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%B9%D8%B5%D9%8A%D8%B1.wav"
+},
+{
+"id": "w-88e88bb0a7",
+"ar": "قلقان",
+"he": "דואג",
+"p": "khalil",
+"raw": "words/88e88bb0a771f4daadd4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%82%D9%8E%D9%84%D9%82%D8%A7%D9%86.wav"
+},
+{
+"id": "w-21cd6cddaa",
+"ar": "قدّام",
+"he": "לפני, מול, קדימה",
+"p": "mahmoud",
+"raw": "words/21cd6cddaa11e18e2e10.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%82%D8%AF%D9%91%D8%A7%D9%85.wav"
+},
+{
+"id": "w-7f9c584ab3",
+"ar": "تلفزيون",
+"he": "טלוויזיה",
+"p": "muhammad",
+"raw": "words/7f9c584ab378802e2286.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AA%D9%84%D9%81%D8%B2%D9%8A%D9%88%D9%86.wav"
+},
+{
+"id": "w-b04e2de5a3",
+"ar": "حتّى",
+"he": "עד ש, כדי",
+"p": "mahmoud",
+"raw": "words/b04e2de5a31ed1c43258.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%AD%D8%AA%D9%91%D9%89.wav"
+},
+{
+"id": "w-c938a79e1a",
+"ar": "نابلس",
+"he": "שכם",
+"p": "khalil",
+"raw": "words/c938a79e1a6906484a2b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%86%D8%A7%D8%A8%D9%84%D8%B3.wav"
+},
+{
+"id": "w-f31e7f6e31",
+"ar": "سَنِة",
+"he": "שנה",
+"p": "aseel",
+"raw": "words/f31e7f6e31a81111b5dc.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%B3%D9%8E%D9%86%D8%A9.wav"
+},
+{
+"id": "w-500fb6ccd1",
+"ar": "بَنات",
+"he": "בנות",
+"p": "mahmoud",
+"raw": "words/500fb6ccd1c677fbd4fc.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%A8%D9%86%D8%A7%D8%AA.wav"
+},
+{
+"id": "w-c7fbc8f66f",
+"ar": "شو",
+"he": "מה",
+"p": "basil",
+"raw": "words/c7fbc8f66f8676914826.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Basil_(AdrianAbdulBaha)-%D8%B4%D9%88.wav"
+},
+{
+"id": "w-136e6e3c13",
+"ar": "خَمْس",
+"he": "חמש",
+"p": "muhammad",
+"raw": "words/136e6e3c133ed0bb0668.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AE%D9%85%D8%B3.wav"
+},
+{
+"id": "w-87b10654e6",
+"ar": "قاعِد",
+"he": "יושב",
+"p": "khalil",
+"raw": "words/87b10654e66e880775af.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%82%D8%A7%D8%B9%D8%AF.wav"
+},
+{
+"id": "w-cc06933fcf",
+"ar": "حالِيًّا",
+"he": "כרגע",
+"p": "aseel",
+"raw": "words/cc06933fcf6fd72be600.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%AD%D8%A7%D9%84%D9%8A%D9%8B%D8%A7.wav"
+},
+{
+"id": "w-6ae38e4b49",
+"ar": "أَيّ",
+"he": "איזה, איזו",
+"p": "basil",
+"raw": "words/6ae38e4b495432613777.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Basil_(AdrianAbdulBaha)-%D8%A3%D9%8A%D9%91.wav"
+},
+{
+"id": "w-2f66829aba",
+"ar": "تْأَخَّر",
+"he": "איחר",
+"p": "khalil",
+"raw": "words/2f66829aba933e80f3d6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D8%A3%D8%AE%D9%8E%D9%91%D8%B1.wav"
+},
+{
+"id": "w-3df6c4b828",
+"ar": "كان",
+"he": "היה. كان في = היה, הייתה",
+"p": "khalil",
+"raw": "words/3df6c4b8281bcd1f30f9.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%83%D8%A7%D9%86.wav"
+},
+{
+"id": "w-42fc74bd83",
+"ar": "أَزْمِة",
+"he": "עומס, פקק. أزمة سير = פקק תנועה",
+"p": "amman",
+"raw": "words/42fc74bd835e2186ee74.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%A7%D8%B2%D9%85%D8%A9.wav"
+},
+{
+"id": "w-62b87eebfb",
+"ar": "حابِب",
+"he": "רוצה, מתחשק לי (حبّ)",
+"p": "khalil",
+"raw": "words/62b87eebfb233f8e295b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AD%D8%A7%D8%A8%D8%A8.wav"
+},
+{
+"id": "w-11e3663ffb",
+"ar": "مُشْكِلِة",
+"he": "בעיה",
+"p": "muhammad",
+"raw": "words/11e3663ffbe2961c74a3.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%B4%D9%83%D9%84%D8%A9.wav"
+},
+{
+"id": "w-116b1c473a",
+"ar": "رَح",
+"he": "עתיד: הולך ל…",
+"p": "muhammad",
+"raw": "words/116b1c473a339c4e78a3.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B1%D8%AD.wav"
+},
+{
+"id": "w-89a6acc3c0",
+"ar": "غالي",
+"he": "יקר",
+"p": "muhammad",
+"raw": "words/89a6acc3c0569879e85d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%BA%D8%A7%D9%84%D9%8A.wav"
+},
+{
+"id": "w-4c35c6b656",
+"ar": "بَدَل",
+"he": "במקום. بدل ما = במקום ש…",
+"p": "muhammad",
+"raw": "words/4c35c6b656e9596d7e5a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A8%D8%AF%D9%84.wav"
+},
+{
+"id": "w-87946d807e",
+"ar": "سِمِع",
+"he": "שמע",
+"p": "khalil",
+"raw": "words/87946d807e580eb4a2b8.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D9%90%D9%85%D9%90%D8%B9.wav"
+},
+{
+"id": "w-b05af1ed97",
+"ar": "ساكِن",
+"he": "גר",
+"p": "khalil",
+"raw": "words/b05af1ed9704d011e2dc.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D8%A7%D9%83%D9%86.wav"
+},
+{
+"id": "w-40994a9a85",
+"ar": "كُرْسي",
+"he": "כיסא",
+"p": "muhammad",
+"raw": "words/40994a9a85b179e3e893.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D8%B1%D8%B3%D9%8A.wav"
+},
+{
+"id": "w-206844b452",
+"ar": "قال",
+"he": "אמר",
+"p": "khalil",
+"raw": "words/206844b4527e40d0d582.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%82%D8%A7%D9%84.wav"
+},
+{
+"id": "w-37e90f38a6",
+"ar": "خايِف",
+"he": "מפחד (خاف)",
+"p": "muhammad",
+"raw": "words/37e90f38a658e90ddf58.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AE%D8%A7%D9%8A%D9%81.wav"
+},
+{
+"id": "w-63afea5980",
+"ar": "مَيّ",
+"he": "מים",
+"p": "ibrahim",
+"raw": "words/63afea59805a7b9248ca.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D9%85%D9%8A.wav"
+},
+{
+"id": "w-f3a70edd70",
+"ar": "قَميص",
+"he": "חולצה",
+"p": "muhammad",
+"raw": "words/f3a70edd705d11605ba6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%82%D9%85%D9%8A%D8%B5.wav"
+},
+{
+"id": "w-fb4b7f5d41",
+"ar": "جْديد",
+"he": "חדש",
+"p": "muhammad",
+"raw": "words/fb4b7f5d4129e04fa41b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AC%D8%AF%D9%8A%D8%AF.wav"
+},
+{
+"id": "w-9784eecdde",
+"ar": "صار",
+"he": "נהיה. صار لي = אני כבר (פרק זמן)",
+"p": "khalil",
+"raw": "words/9784eecddeadb10debba.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B5%D8%A7%D8%B1.wav"
+},
+{
+"id": "w-c1b27d6397",
+"ar": "لَو سَمَحْت",
+"he": "בבקשה, אם אפשר",
+"p": "mahmoud",
+"raw": "words/c1b27d63971bf8ddceb0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%84%D9%88_%D8%B3%D9%85%D8%AD%D8%AA.wav"
+},
+{
+"id": "w-cbfbc7b64a",
+"ar": "طَويل البال",
+"he": "סבלני, עם אורך רוח",
+"p": "muhammad",
+"raw": "words/cbfbc7b64a29825c8113.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B7%D9%88%D9%8A%D9%84_%D8%A7%D9%84%D8%A8%D8%A7%D9%84.wav"
+},
+{
+"id": "w-8025c5aa66",
+"ar": "وَقَّف بْوَجْهو",
+"he": "הוא התנגד לו, עמד מולו",
+"p": "muhammad",
+"raw": "words/8025c5aa66b7c23dbe45.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%88%D9%82%D9%91%D9%81_%D8%A8%D9%88%D8%AC%D9%87%D9%87.wav"
+},
+{
+"id": "w-0606b9b47c",
+"ar": "إِجا عَالوَجَع",
+"he": "זה פגע בנקודה הכואבת",
+"p": "basil",
+"raw": "words/0606b9b47cd738b32d69.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Basil_(AdrianAbdulBaha)-%D8%A5%D8%AC%D8%A7_%D8%B9%D8%A7%D9%84%D9%88%D8%AC%D8%B9.wav"
+},
+{
+"id": "w-5d0ad56f4a",
+"ar": "إِجا يْكَحِّلْها عَماها",
+"he": "בא לתקן וקלקל",
+"p": "muhammad",
+"raw": "words/5d0ad56f4a36f25cf625.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A5%D8%AC%D8%A7_%D9%8A%D9%83%D8%AD%D9%91%D9%84%D9%87%D8%A7_%D8%B9%D9%85%D8%A7%D9%87%D8%A7.wav"
+},
+{
+"id": "w-b4c15a90be",
+"ar": "آخِر الأُسْبوع",
+"he": "סוף השבוע",
+"p": "muhammad",
+"raw": "words/b4c15a90beede3da77e5.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A2%D8%AE%D8%B1_%D8%A7%D9%84%D8%A3%D8%B3%D8%A8%D9%88%D8%B9.wav"
+},
+{
+"id": "w-f8e0eb6faa",
+"ar": "حْزام الأَمان",
+"he": "חגורת בטיחות",
+"p": "muhammad",
+"raw": "words/f8e0eb6faa009f4fa924.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AD%D8%B2%D8%A7%D9%85_%D8%A7%D9%84%D8%A3%D9%85%D8%A7%D9%86.wav"
+},
+{
+"id": "w-11d7b230b4",
+"ar": "دار بالو",
+"he": "הוא שם לב, נזהר",
+"p": "muhammad",
+"raw": "words/11d7b230b4ada3dede74.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AF%D8%A7%D8%B1_%D8%A8%D8%A7%D9%84%D9%87.wav"
+},
+{
+"id": "w-79ebc2f3da",
+"ar": "هَيْك هَيْك",
+"he": "ככה וככה",
+"p": "muhammad",
+"raw": "words/79ebc2f3dacfcb2323f4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%87%D9%8A%D9%83_%D9%87%D9%8A%D9%83.wav"
+},
+{
+"id": "w-58abac6caf",
+"ar": "وَقَّف في صَفّو",
+"he": "הוא עמד לצידו, תמך בו",
+"p": "muhammad",
+"raw": "words/58abac6caff86ecdf126.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%88%D9%82%D9%81_%D9%81%D9%8A_%D8%B5%D9%81%D9%87.wav"
+},
+{
+"id": "w-2668b83e20",
+"ar": "جاي عَبالو",
+"he": "מתחשק לו",
+"p": "muhammad",
+"raw": "words/2668b83e202d8732c9bc.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AC%D8%A7%D9%8A_%D8%B9%D8%A8%D8%A7%D9%84%D9%87.wav"
+},
+{
+"id": "s-174",
+"ar": "عِمِلْنا جَوْلِة هْناك مَرَّة",
+"he": "עשינו שם פעם סיור",
+"p": "tm",
+"raw": "talk/PAL_174.wav",
+"src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditions_s9e.mp4",
+"title": "Longing to Preserve Tradition"
+},
+{
+"id": "s-114",
+"ar": "حَكى مَع إِمّو... مِش عارِف شو",
+"he": "הוא דיבר עם אמא שלו... לא יודע מה",
+"p": "tm",
+"raw": "talk/PAL_114.wav",
+"src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditions_proverbs_s2e.mp4",
+"title": "Palestinian Proverbs"
+},
+{
+"id": "s-20",
+"ar": "كَمان مُمْكِن نَحْكي عَلى تَدْريب المُعَلِّمين",
+"he": "אפשר גם לדבר על הכשרת המורים",
+"p": "tf",
+"raw": "talk/PAL_20.wav",
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+},
+{
+"id": "s-297",
+"ar": "خَلّيها زَيّ ما هِيِّ. مِش مَطْلوب مِنَّك إِشي",
+"he": "תשאיר אותה כמו שהיא. לא דורשים ממך כלום",
+"p": "tm",
+"raw": "talk/PAL_297.wav",
+"src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditional_music_s2e.mp4",
+"title": "Palestinian Identity through Song -Part 2"
+},
+{
+"id": "s-118",
+"ar": "تِسْأَلي إيمْتى انْحَكى، وليش انْحَكى، وكيف انْحَكى",
+"he": "שתשאלי מתי זה נאמר, למה זה נאמר ואיך זה נאמר",
+"p": "tm",
+"raw": "talk/PAL_118.wav",
+"src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditions_proverbs_s2e.mp4",
+"title": "Palestinian Proverbs"
+},
+{
+"id": "s-255",
+"ar": "إِنّو في إِجِر الحَمامِة، عِشْبِة إِسِمْها إِجِر الحَمامِة، كْتير زاكْيِة",
+"he": "יש \"רגל היונה\", צמח שקוראים לו רגל היונה, טעים מאוד",
+"p": "tm",
+"raw": "talk/PAL_255.wav",
+"src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditional_music_s2e.mp4",
+"title": "Palestinian Identity through Song -Part 2"
+},
+{
+"id": "s-264",
+"ar": "في ناس كْتير اجْتَهَدوا في المَوْضوع هاذا",
+"he": "יש הרבה אנשים שהשקיעו מאמץ בנושא הזה",
+"p": "tm",
+"raw": "talk/PAL_264.wav",
+"src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditional_music_s2e.mp4",
+"title": "Palestinian Identity through Song -Part 2"
+},
+{
+"id": "s-179",
+"ar": "بَسّ ما حَكاش كيف إِحْنا حاوَلْنا نْحافِظ",
+"he": "אבל הוא לא סיפר איך אנחנו ניסינו לשמור",
+"p": "tm",
+"raw": "talk/PAL_179.wav",
+"src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditions_s9e.mp4",
+"title": "Longing to Preserve Tradition"
+},
+{
+"id": "s-25",
+"ar": "قَدّيش المُعَلِّم بِتْوَفَّر عِنْدو المَهارَة بِالتَّعْليم",
+"he": "כמה יש למורה מיומנות בהוראה",
+"p": "tf",
+"raw": "talk/PAL_25.wav",
+"src": "https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs",
+"title": "Training and Awareness"
+}
+],
+"compare": [
+{
+"ar": "عِمِلْنا جَوْلِة هْناك مَرَّة",
+"he": "עשינו שם פעם סיור",
+"size": "long",
+"g": "s"
+},
+{
+"ar": "حَكى مَع إِمّو... مِش عارِف شو",
+"he": "הוא דיבר עם אמא שלו... לא יודע מה",
+"size": "long",
+"g": "s"
+},
+{
+"ar": "كَمان مُمْكِن نَحْكي عَلى تَدْريب المُعَلِّمين",
+"he": "אפשר גם לדבר על הכשרת המורים",
+"size": "long",
+"g": "s"
+},
+{
+"ar": "خَلّيها زَيّ ما هِيِّ. مِش مَطْلوب مِنَّك إِشي",
+"he": "תשאיר אותה כמו שהיא. לא דורשים ממך כלום",
+"size": "long",
+"g": "s"
+},
+{
+"ar": "تِسْأَلي إيمْتى انْحَكى، وليش انْحَكى، وكيف انْحَكى",
+"he": "שתשאלי מתי זה נאמר, למה זה נאמר ואיך זה נאמר",
+"size": "long",
+"g": "s"
+},
+{
+"ar": "إِنّو في إِجِر الحَمامِة، عِشْبِة إِسِمْها إِجِر الحَمامِة، كْتير زاكْيِة",
+"he": "יש \"רגל היונה\", צמח שקוראים לו רגל היונה, טעים מאוד",
+"size": "long",
+"g": "s"
+},
+{
+"ar": "في ناس كْتير اجْتَهَدوا في المَوْضوع هاذا",
+"he": "יש הרבה אנשים שהשקיעו מאמץ בנושא הזה",
+"size": "long",
+"g": "s"
+},
+{
+"ar": "بَسّ ما حَكاش كيف إِحْنا حاوَلْنا نْحافِظ",
+"he": "אבל הוא לא סיפר איך אנחנו ניסינו לשמור",
+"size": "long",
+"g": "s"
+},
+{
+"ar": "قَدّيش المُعَلِّم بِتْوَفَّر عِنْدو المَهارَة بِالتَّعْليم",
+"he": "כמה יש למורה מיומנות בהוראה",
+"size": "long",
+"g": "s",
+"look": "איך נשמעת ה-ق שבתחילת המשפט?"
+},
+{
+"ar": "جاي عَبالو",
+"he": "מתחשק לו",
+"size": "long",
+"g": "e"
+},
+{
+"ar": "وَقَّف في صَفّو",
+"he": "הוא עמד לצידו, תמך בו",
+"size": "long",
+"look": "איך נשמעים ה-ق והסיומת?",
+"g": "e"
+},
+{
+"ar": "لَو سَمَحْت",
+"he": "בבקשה, אם אפשר",
+"size": "long",
+"g": "e"
+},
+{
+"ar": "إِجا عَالوَجَع",
+"he": "זה פגע בנקודה הכואבת",
+"size": "long",
+"g": "e"
+},
+{
+"ar": "إِجا يْكَحِّلْها عَماها",
+"he": "בא לתקן וקלקל",
+"size": "long",
+"g": "e"
+},
+{
+"ar": "قَهْوِة",
+"he": "קפה",
+"size": "word",
+"look": "איך נשמעת ה-ق? זה המקום שבו הכי קל לשמוע ניב.",
+"g": "w"
+},
+{
+"ar": "وَقِت",
+"he": "זמן",
+"size": "word",
+"look": "ה-ق שוב, והתנועה שלפני ה-ת.",
+"g": "w"
+},
+{
+"ar": "يَوْم",
+"he": "יום",
+"size": "word",
+"look": "האם נשמע יוֹם, או יַוְם?",
+"g": "w"
+},
+{
+"ar": "زَيْت",
+"he": "שמן",
+"size": "word",
+"look": "האם נשמע זֵית, כמו צֵל, או זַיְת?",
+"g": "w"
+},
+{
+"ar": "مَدْرَسِة",
+"he": "בית ספר",
+"size": "word",
+"look": "איך נגמרת המילה, ב-e או ב-a?",
+"g": "w"
+},
+{
+"ar": "جْديد",
+"he": "חדש",
+"size": "word",
+"look": "איך נשמעת ה-ج, ואיך היא נדבקת ל-ד?",
+"g": "w"
+}
+]
+}
