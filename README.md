@@ -5,6 +5,7 @@
 ## איך זה עובד
 
 - כשיש הקלטה של דובר פלסטיני אמיתי, משתמשים בה. את כל השאר מקליט Gemini פעם אחת, בקול ובהנחיה שנבחרו. הכול נשמר בטלפון, ומכאן והלאה מנגנים את הקובץ השמור.
+- בכל יום נשמע גם חלק מריאיון אמיתי: קודם משפט אחר משפט, ואחר כך ברצף, כמו שנאמר.
 - מסך "דובר אמיתי מול Google" משמיע את אותו טקסט בשני הקולות, כדי לשמוע אם אפשר לסמוך על Google.
 - בהאזנה האפליקציה משמיעה משפט, מזהה במכשיר עצמו מתי מדברים (Silero VAD) ומקליטה את התשובה.
 - שני מודלים שונים של Google כותבים מה נאמר, בלי לדעת מה התשובה הנכונה. האפליקציה משווה בין שני התמלולים, ואם הם סותרים בפרט שמכריע היא מבקשת לחזור על התשובה.
@@ -31,7 +32,7 @@
 
 ## להוסיף או לתקן תוכן
 
-ההקלטות של הדוברים רשומות ב-`content/voices_src.json`, עם מקור לכל אחת, ו-`content/build_voices.py` מכין אותן. אחריו עורכים את `content/build_week1.py` ומריצים `python3 content/build_week1.py`. הסקריפט בודק שלכל מילה יש פירוש ושכל צורה מודגשת מופיעה במשפט שלה. משפט שהטקסט שלו השתנה יוקלט מחדש מעצמו.
+ההקלטות של הדוברים רשומות ב-`content/voices_src.json`, עם מקור לכל אחת, ו-`content/build_voices.py` מכין אותן. הריאיון היומי נמצא ב-`content/build_talk1.py`: טקסט, פירוש וזמני חיתוך. הסדר הוא `build_talk1.py`, ‏`build_voices.py`, ואחריהם `build_week1.py`. הסקריפטים בודקים שלכל מילה יש פירוש ושכל צורה מודגשת מופיעה במשפט שלה. משפט שהטקסט שלו השתנה יוקלט מחדש מעצמו.
 
 ## הרצה ובדיקות
 
@@ -51,7 +52,7 @@ GitHub Pages מפרסם את התיקייה `docs` מהענף `main`. כל עד�
 
 הקבצים `docs/voices/w-*.mp3` הם הקלטות של דוברי Lingua Libre ‏(Khalil.rantissi, ‏Muhammad, ‏MahmoudM, ‏AseelF, ‏IbrahimZ, ‏AmmanM, ‏Basil), שהקליטו Khalil.rantissi ו-AdrianAbdulBaha, מתוך Wikimedia Commons, ברישיון CC BY-SA 4.0. הן נחתכו והותאמו בעוצמה, וגם הגרסה הזאת ניתנת באותו רישיון.
 
-הקבצים `docs/voices/s-*.mp3` הם משפטים מתוך ראיונות של [LangMedia](https://www.langmedia.fivecolleges.edu/), ‏Five College Center for World Languages, לפי החיתוך והתמלול של [SHAMS](https://arxiv.org/abs/2610.01427) ‏(Sapirstein, Mattar, Mor-Lan, Mohamed, Cerqueglini, Alper). הרישיון באתר של LangMedia הוא CC BY-NC-SA 4.0, ולכן מותר להשתמש בהם רק שימוש לא מסחרי, עם קרדיט ובאותו רישיון. גם הם הותאמו בעוצמה.
+הקבצים `docs/voices/s-*.mp3` ו-`docs/voices/t1-*.mp3` הם משפטים מתוך ראיונות של [LangMedia](https://www.langmedia.fivecolleges.edu/), ‏Five College Center for World Languages, לפי החיתוך והתמלול של [SHAMS](https://arxiv.org/abs/2610.01427) ‏(Sapirstein, Mattar, Mor-Lan, Mohamed, Cerqueglini, Alper). הרישיון באתר של LangMedia הוא CC BY-NC-SA 4.0, ולכן מותר להשתמש בהם רק שימוש לא מסחרי, עם קרדיט ובאותו רישיון. גם הם הותאמו בעוצמה.
 
 המקור של כל הקלטה רשום ב-`content/voices_src.json`.
 

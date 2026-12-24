@@ -15,10 +15,21 @@ SR = 24000
 bare = lambda s: re.sub(r'[\u064B-\u0652\u0670]', '', s)
 
 
-def load(path, a=None, b=None):
-    cut = ['-ss', f'{a:.3f}', '-t', f'{b - a:.3f}'] if b else []
-    raw = subprocess.run(['ffmpeg', '-v', 'error', *cut, '-i', str(path), '-af', 'highpass=f=70', '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+def load(path):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), '-af', 'highpass=f=70', '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
     return np.frombuffer(raw, '<i2').astype(np.float32) / 32768
+
+
+def squeeze(x, most=.6):
+    """מקצר שתיקות ארוכות מאוד בקטע רצוף."""
+    n = SR // 100
+    e = np.sqrt((x[:len(x) // n * n].reshape(-1, n) ** 2).mean(1))
+    quiet, out, run = e < max(np.percentile(e, 8) * 3, np.percentile(e, 95) * .06), [], 0
+    for i, q in enumerate(quiet):
+        run = run + 1 if q else 0
+        if run * n <= most * SR:
+            out.append(x[i * n:(i + 1) * n])
+    return np.concatenate(out)
 
 
 def polish(x, trim=True):
@@ -49,13 +60,17 @@ def main():
         name = c['id'] + '.mp3'
         keep.add(name)
         path = out / name
-        if RAW.name and (RAW / c['raw']).exists():
-            x = polish(load(RAW / c['raw'], c.get('from'), c.get('to')))
+        raw = [c['raw']] if isinstance(c['raw'], str) else c['raw']
+        if RAW.name and all((RAW / r).exists() for r in raw):
+            x = np.concatenate([load(RAW / r) for r in raw])
+            if 'to' in c:
+                x = x[int(c['from'] * SR):int(c['to'] * SR)]
+            x = polish(squeeze(x) if 'key' in c else x)
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '56k' if len(x) < 3 * SR else '64k', '-map_metadata', '-1', str(path)],
                            input=x.astype('<f4').tobytes(), check=True)
         assert path.exists(), f'missing {name}; set RAW'
         total += path.stat().st_size
-        key = 'ar:' + c.get('t', bare(c['ar']))
+        key = c.get('key') or 'ar:' + c.get('t', bare(c['ar']))
         assert key not in clips, key
         v = hashlib.sha1(path.read_bytes()).hexdigest()[:6]
         clips[key] = {'f': f'{name}?{v}', 'p': c['p']}

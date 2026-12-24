@@ -7,7 +7,7 @@ import { real } from './real.js';
 import { player } from './player.js';
 import { soundsWrong } from './reader.js';
 
-const WHAT = { drill: 'מילה וסיומת', review: 'חזרה', new: 'משפט חדש', retry: 'עוד סיבוב', story: 'סיפור' };
+const WHAT = { drill: 'מילה וסיומת', review: 'חזרה', new: 'משפט חדש', retry: 'עוד סיבוב', story: 'סיפור', talk: 'ריאיון אמיתי' };
 
 export let session = null;
 
@@ -77,7 +77,7 @@ const said = (v) => `${v.result?.say ? `<p class="say">${esc(v.result.say)}</p>`
 const who = (it) => { const r = it && it.kind !== 'p' && real.get(arKey(it)); return r ? `, ${r.he}` : ''; };
 function statusOf(v) {
   if (v.paused) return `<b>בהפסקה</b><span class="soft">הקש על כל כפתור כדי להמשיך</span>`;
-  const sub = v.trouble ? `<span class="red">${esc(trouble(v.trouble))}</span>` : v.type ? `<span class="soft">${WHAT[v.type]}${who(v.item)}</span>` : '';
+  const sub = v.trouble ? `<span class="red">${esc(trouble(v.trouble))}</span>` : v.type ? `<span class="soft">${WHAT[v.type]}${v.type === 'talk' ? '' : who(v.item)}</span>` : '';
   const main = {
     start: 'מתחילים', intro: '', play: v.rate < 1 ? 'לאט' : 'תקשיב', ask: 'השאלה', wait: 'מה הבנת?', think: 'בודק',
     listen: v.extra ? 'שאלה? דבר עכשיו' : v.item?.kind === 'p' ? 'דבר: מה התשובה?' : 'דבר: מה הבנת?',

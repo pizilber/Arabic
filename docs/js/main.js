@@ -1,12 +1,12 @@
 import { settings, progress, loadState, saveSettings, exportProgress, importProgress, readLog, note, clips } from './store.js';
-import { week, byId, loadWeek, dayClips, arKey, itemClips } from './content.js';
+import { week, talk, byId, loadWeek, loadTalk, dayClips, talkClips, arKey, itemClips } from './content.js';
 import { usage, MODELS } from './gemini.js';
 import { claude, claudeUse } from './claude.js';
 import { tryClaude } from './brain.js';
 import { studio } from './studio.js';
 import { loadReal, people } from './real.js';
 import { compare, compareLeft, loadCompare } from './compare.js';
-import { plan, currentDay, dayOpen, dayDone, stats, state } from './srs.js';
+import { plan, currentDay, dayOpen, dayDone, partDone, stats, state } from './srs.js';
 import { player } from './player.js';
 import { mic, micDevices } from './mic.js';
 import { ask, sayParts } from './session.js';
@@ -23,14 +23,18 @@ let leave = null, installer = null, booted = false;
 // Recordings are made in the order he will need them
 function prepare() {
   if (!settings.ready) return;
-  const d = currentDay() ?? week.days.at(-1);
-  for (const x of [d, ...week.days.filter((y) => y.n > d.n), ...week.days.filter((y) => y.n < d.n)]) studio.want(dayClips(x));
+  const d = currentDay() ?? week.days.at(-1), parts = talk?.p.filter((p) => !partDone(p)) ?? [];
+  studio.want(dayClips(d));
+  for (const p of parts.slice(0, 1)) studio.want(talkClips(p));
+  for (const x of [...week.days.filter((y) => y.n > d.n), ...week.days.filter((y) => y.n < d.n)]) studio.want(dayClips(x));
+  for (const p of parts.slice(1)) studio.want(talkClips(p));
 }
 
 // ---------- today ----------
 const stepText = {
   drill: (s) => `${s.items.length} מילים עם סיומות`, review: (s) => count(s.items.length, 'חזרה אחת', 'חזרות'),
   new: (s) => count(s.items.length, 'משפט חדש אחד', 'משפטים חדשים'), story: (s) => `קטע ${s.items[0].n} מהסיפור`,
+  talk: (s) => `חלק ${s.part.n} מריאיון אמיתי`,
 };
 const canPlay = (it) => (it.kind === 'p' ? it.s : [it]).every((x) => studio.have.has(arKey(x)));
 
@@ -40,7 +44,8 @@ function home() {
     const p = plan({ early }), d = p.day ?? currentDay(), ready = p.steps.flatMap((s) => s.items).filter(canPlay).length, st = stats();
     app.className = 'home';
     const done = !p.steps.length;
-    const face = !d ? ['مبروك', 'שבוע 1 הושלם', ''] : done ? ['خَلَص لليوم', 'להיום סיימת', `יום ${d.n} נפתח מחר`] : p.day ? [d.ar, d.he, `יום ${d.n} מתוך ${week.days.length}, שבוע ${week.week}`] : ['مُراجَعَة', 'חזרה', `יום ${d.n} נפתח מחר`];
+    const only = p.steps.length === 1 && p.steps[0].type === 'talk' ? p.steps[0].part : null;
+    const face = only ? ['مُقابَلِة', talk.about, `ריאיון אמיתי, חלק ${only.n} מתוך ${talk.p.length}`] : !d ? ['مبروك', 'שבוע 1 הושלם', ''] : done ? ['خَلَص لليوم', 'להיום סיימת', `יום ${d.n} נפתח מחר`] : p.day ? [d.ar, d.he, `יום ${d.n} מתוך ${week.days.length}, שבוע ${week.week}`] : ['مُراجَعَة', 'חזרה', `יום ${d.n} נפתח מחר`];
     app.innerHTML = `<div class="top"><h1>ערבית</h1><a class="btn small quiet" href="#/ask" style="width:auto">${icon('ask')} שאלה</a></div>
       <div class="sign"><div class="ar" lang="ar" dir="rtl">${esc(face[0])}</div><p class="he">${esc(face[1])}</p>${face[2] ? `<small>${esc(face[2])}</small>` : ''}</div>
       <div class="gap">
@@ -95,7 +100,7 @@ function studioLine(d) {
 }
 
 function play(p) {
-  p.steps = p.steps.map((s) => ({ ...s, items: s.items.filter((it) => canPlay(it) || s.type === 'new' || s.type === 'story') })).filter((s) => s.items.length);
+  p.steps = p.steps.map((s) => ({ ...s, items: s.items.filter((it) => canPlay(it) || ['new', 'story', 'talk'].includes(s.type)) })).filter((s) => s.items.length);
   history.pushState({ play: 1 }, '', '#/play');
   swap(() => {
     begin(p, () => { if (location.hash === '#/play') history.back(); else route(); prepare(); });
@@ -160,6 +165,7 @@ function path() {
     <section class="gap-s" style="margin-top:14px">${st.heard ? `<p>שמעת ${count(st.seen, 'משפט אחד', 'משפטים')} מתוך ${st.total}. ${st.firstTime} מהם הבנת כבר בשמיעה ראשונה, ואת ${st.now} אתה מבין היום.</p><p class="soft">${count(days.size, 'יום לימוד אחד', 'ימי לימוד')}, ${count(min, 'דקה', 'דקות')} בסך הכול.</p>` : '<p>אחרי ההאזנה הראשונה תראה כאן כמה משפטים אתה מבין, ומה עוד צריך חזרה.</p>'}</section>
     ${st.weak.length ? `<section><h2>צריך עוד חזרה</h2><div class="rows">${st.weak.slice(0, 12).map((x) => `<div class="row"><span>${ar(x.ar)}<small>${esc(x.he)}</small></span><button class="icon" data-play="${x.id}" aria-label="השמעה">${icon('play')}</button><button class="icon" data-fix="${x.id}" aria-label="ההקלטה נשמעת לא נכון">${icon('flag')}</button></div>`).join('')}</div></section>` : ''}
     <section><h2>שבוע 1: ${esc(week.he)}</h2><div class="rows">${week.days.map((d) => `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${d.id}"><span>יום ${d.n}: ${esc(d.he)}${dayDone(d) || dayOpen(d) || d === currentDay() ? '' : '<small>נפתח בהמשך</small>'}</span>${dayDot(d)}</a>`).join('')}</div></section>
+    ${talk ? `<section><h2>ריאיון אמיתי: ${esc(talk.he)}</h2><p class="soft">חלק אחד בכל יום, לצד השיעור.</p><div class="rows">${talk.p.map((p) => `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${p.id}"><span>חלק ${p.n}: ${count(p.s.length, 'משפט אחד', 'משפטים')}</span><i class="dot ${partDone(p) ? 'y' : ''}"></i></a>`).join('')}</div></section>` : ''}
     <section><h2>השבועות הבאים</h2><div class="rows">${WEEKS.slice(1).map(([h, a], i) => `<div class="row"><span>שבוע ${i + 2}: ${esc(h)}<small lang="ar" dir="rtl" style="font-size:20px;text-align:right">${esc(a)}</small></span></div>`).join('')}</div></section>`;
   app.onclick = (e) => {
     const p = e.target.closest('[data-play]'), f = e.target.closest('[data-fix]');
@@ -345,6 +351,7 @@ try {
   await loadReal();
   await loadCompare();
   await loadWeek(1);
+  await loadTalk(1).catch((e) => note('talk', e.message));
   await studio.init();
   booted = true;
   route();

@@ -20,5 +20,5 @@ with sync_playwright() as p:
     print('errors', page.errors); ctx.close()
     # no permission for the microphone
     ctx, page = open_app(p, g, user_dir='/tmp/prof-deny'); ctx.clear_permissions(); seed(page, mode='voice', knows=True)
-    until(page, "!!document.querySelector('[data-act=go]:not([disabled])')", 60000); page.evaluate("(()=>{navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('no','NotAllowedError'))})()")
+    until(page, "import('/Arabic/js/studio.js').then(m=>m.studio.have.has('ar:شغلي'))", 60000); until(page, "!!document.querySelector('[data-act=go]:not([disabled])')", 60000); page.evaluate("(()=>{navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('no','NotAllowedError'))})()")
     page.click('[data-act=go]'); page.evaluate(TRACE); until(page, "T.some(x=>x.includes('wait | w1.d1.w1'))", 15000); ok('no microphone: goes on in listening mode', 'אין הרשאה למיקרופון' in page.inner_text('body')); print('errors', page.errors); ctx.close()

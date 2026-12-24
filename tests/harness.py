@@ -136,9 +136,11 @@ def until(page, js, timeout=20000, every=150):
     raise TimeoutError(js + '\n' + page.inner_text('body')[:600])
 says = lambda page, t, timeout=20000: until(page, f"document.body.innerText.includes({json.dumps(t)})", timeout)
 
-def seed(page, **over):
+def seed(page, talk=False, **over):
+    """talk: leave the parts of the real interview still to be heard. Other tests count without them."""
     s = {'key': 'test-key-123', 'voice': {'id': 'en-us-kira-3', 'name': 'Kira'}, 'style': 'A native Palestinian woman.', 'ready': True, 'mode': 'voice', **over}
-    page.evaluate('''async (s)=>{const m=await import('/Arabic/js/store.js');await m.saveSettings(s)}''', s)
+    page.evaluate('''async ([s,talk])=>{const m=await import('/Arabic/js/store.js');await m.saveSettings(s);
+      if(!talk){for(const i of [1,2,3,4,5])m.progress.parts['t1.p'+i]={at:Date.now()-9*864e5,score:2};await m.saveProgress()}}''', [s, talk])
     page.goto(URL); page.reload()
 
 TRACE = '''async ()=>{const m=await import('/Arabic/js/play.js');const s=m.session;window.T=[];const t0=performance.now();let last='';

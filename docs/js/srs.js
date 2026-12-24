@@ -1,6 +1,6 @@
 // When each item comes back. Boxes grow the gap after a first-hearing success and shrink it after a miss.
 import { progress, saveProgress } from './store.js';
-import { week, byId } from './content.js';
+import { week, talk, byId } from './content.js';
 
 export const GAPS = [1, 1, 3, 7, 14, 30, 60];
 const DAY = 86400000;
@@ -51,6 +51,12 @@ export function dayOpen(d, t = today()) {
   return !!before && before.start < t;
 }
 
+// The interview goes on by one part a day, whatever day of the course it is
+export function talkPart(t = today()) {
+  const p = talk?.p.find((x) => !partDone(x));
+  return p && !talk.p.some((x) => partDone(x) && today(progress.parts[x.id].at) === t) ? p : null;
+}
+
 export function plan({ early = false } = {}) {
   const t = today(), d = currentDay(), take = d && (early || dayOpen(d, t)) ? d : null;
   const steps = [];
@@ -60,7 +66,9 @@ export function plan({ early = false } = {}) {
   if (drill.length) steps.push({ type: 'drill', day: take, items: drill });
   if (take && fresh(take).length) steps.push({ type: 'new', day: take, items: fresh(take) });
   if (take && !partDone(take.part)) steps.push({ type: 'story', day: take, items: [take.part] });
-  const sec = { drill: 11, review: 20, new: 46, story: 150 };
+  const part = talkPart(t);
+  if (part) steps.push({ type: 'talk', part, items: [...part.s.filter((x) => !state(x.id)), part] });
+  const sec = { drill: 11, review: 20, new: 46, story: 150, talk: 46 };
   return { day: take, waiting: d && !take ? d : null, steps, minutes: Math.max(1, Math.round(steps.reduce((s, x) => s + x.items.length * sec[x.type], 0) / 60)) };
 }
 
@@ -73,7 +81,7 @@ export function stats() {
   const all = Object.entries(progress.items).filter(([id]) => byId.get(id)?.kind === 's');
   const heard = all.filter(([, i]) => i.n);
   return {
-    seen: all.length, total: week.days.length * 8,
+    seen: all.length, total: [...byId.values()].filter((x) => x.kind === 's').length,
     firstTime: heard.filter(([, i]) => i.h[0] === 2).length, now: heard.filter(([, i]) => i.h.at(-1) >= 1.5).length, heard: heard.length,
     weak: heard.filter(([, i]) => i.b <= 1 && i.h.at(-1) < 2).sort(([, a], [, b]) => a.b - b.b || a.h.at(-1) - b.h.at(-1)).map(([id]) => byId.get(id)),
   };

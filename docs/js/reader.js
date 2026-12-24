@@ -1,6 +1,6 @@
 // Reading: tap a word for its meaning and sound. Also the "this recording sounds wrong" sheet.
 import { settings, saveSettings, progress, saveProgress, clips } from './store.js';
-import { week, byId, arKey, wordClip, meaning, itemClips, WORD } from './content.js';
+import { week, talk, byId, arKey, wordClip, meaning, itemClips, WORD } from './content.js';
 import { $, esc, ar, icon, mixed, tappable, sheet, closeSheet, toast, trouble, when } from './ui.js';
 import { player } from './player.js';
 import { studio, dropReal } from './studio.js';
@@ -9,14 +9,17 @@ import { real } from './real.js';
 const mark = (id) => progress.reads[id];
 const dot = (v) => `<i class="dot ${v === 1 ? 'y' : v === 0 ? 'n' : ''}"></i>`;
 
+const name = (p) => `${p.whole ? 'חלק' : 'קטע'} ${p.n}`;
+
 export function readIndex(app) {
-  const part = (p) => `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${p.id}"><span>קטע ${p.n}<small>${esc(p.q)}</small></span>${dot(mark(p.id))}</a>`;
+  const part = (p) => `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${p.id}"><span>${name(p)}<small>${esc(p.q)}</small></span>${dot(mark(p.id))}</a>`;
   const day = (d) => {
     const m = d.s.map((x) => mark(x.id)), y = m.filter((v) => v === 1).length;
     return `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${d.id}"><span>יום ${d.n}: ${esc(d.he)}<small>${y ? `${y} מתוך 8 מובנים בקריאה` : '8 משפטים'}</small></span>${dot(y === 8 ? 1 : m.includes(0) ? 0 : undefined)}</a>`;
   };
   app.innerHTML = `<h1>קריאה</h1><p class="soft">הקש על מילה כדי לראות פירוש ולשמוע אותה.</p>
     <section><h2>הסיפור: ${esc(week.story.he)}</h2><div class="rows">${week.story.p.map(part).join('')}</div></section>
+    ${talk ? `<section><h2>ריאיון אמיתי: ${esc(talk.he)}</h2><p class="soft">${esc(talk.about)}</p><div class="rows">${talk.p.map(part).join('')}</div></section>` : ''}
     <section><h2>המשפטים של השבוע</h2><div class="rows">${week.days.map(day).join('')}</div></section>`;
 }
 
@@ -44,20 +47,20 @@ export function readPage(app, id) {
   if (!p && !d) { location.hash = '#/read'; return; }
   const lines = p ? p.s : d.s;
   let open = new Set(), all = false;
-  const list = p ? week.story.p : week.days, at = list.indexOf(p ?? d), nxt = list[at + 1];
+  const list = p ? (p.whole ? talk.p : week.story.p) : week.days, at = list.indexOf(p ?? d), nxt = list[at + 1];
 
   const draw = () => {
     app.innerHTML = `<div class="top"><a class="icon" href="#/read" aria-label="חזרה לקריאה" style="color:inherit">${icon('back')}</a>
-      <h1 style="flex:1">${p ? `קטע ${p.n}` : esc(d.he)}</h1></div>
+      <h1 style="flex:1">${p ? `${p.whole ? 'ריאיון, ' : ''}${name(p)}` : esc(d.he)}</h1></div>
       <div class="bar" style="margin-bottom:12px"><button class="btn small" data-act="play">${icon('play')} השמעה</button>
         <button class="btn small" data-act="vowels" aria-pressed="${settings.vowels}">${settings.vowels ? 'בלי ניקוד' : 'עם ניקוד'}</button>
         ${p ? `<button class="btn small" data-act="all" aria-pressed="${all}">${all ? 'בלי פירוש' : 'עם פירוש'}</button>` : ''}</div>
       ${p ? story() : d.s.map(line).join('')}
       ${p ? question() : ''}
-      ${nxt ? `<p style="margin-top:22px"><a class="btn" href="#/read/${nxt.id}">${p ? `לקטע ${nxt.n}` : `ליום ${nxt.n}`}</a></p>` : ''}`;
+      ${nxt ? `<p style="margin-top:22px"><a class="btn" href="#/read/${nxt.id}">${p ? `ל${name(nxt)}` : `ליום ${nxt.n}`}</a></p>` : ''}`;
   };
   const story = () => (all
-    ? p.s.map((x) => `<div class="line"><div class="text" lang="ar" dir="rtl" data-line="${x.id}">${tappable(x.ar, settings.vowels)}</div><p class="he">${esc(x.he)}</p></div>`).join('')
+    ? p.s.map((x) => `<div class="line"><div class="text" lang="ar" dir="rtl" data-line="${x.id}">${tappable(x.ar, settings.vowels)}</div><p class="he">${esc(x.he)}</p>${x.n ? `<p class="soft">${mixed(x.n)}</p>` : ''}</div>`).join('')
     : `<div class="text" lang="ar" dir="rtl">${p.s.map((x) => `<span data-line="${x.id}">${tappable(x.ar, settings.vowels)}</span>`).join(' ')}</div>`);
   const line = (x) => `<div class="line"><div class="text" lang="ar" dir="rtl" data-line="${x.id}">${tappable(x.ar, settings.vowels)}</div>
     ${open.has(x.id) ? `<p class="he">${esc(x.he)}</p><p class="soft">${mixed(x.n)}</p>` : ''}
@@ -110,7 +113,7 @@ export function readPage(app, id) {
 function neighbours(token, item) {
   const first = wordClip(token);
   if (real.has(first.key)) return [first]; // comes with the app
-  const lines = item.kind === 'l' ? item.part.s : item.day.s, seen = new Set([first.text]), out = [];
+  const lines = (item.part ?? item.day).s, seen = new Set([first.text]), out = [];
   for (const t of [...item.ar.matchAll(WORD), ...lines.flatMap((x) => [...x.ar.matchAll(WORD)])].map((m) => m[0])) {
     const c = wordClip(t);
     if (!seen.has(c.text) && c.text.length > 1) { seen.add(c.text); out.push(c); }

@@ -6,6 +6,7 @@ export const WORD = /[\u0621-\u064A\u064B-\u0652\u0670]+/g;
 export const letters = (s) => (s.match(/[\u0621-\u064A\u05D0-\u05EA]/g) ?? []).length;
 
 export let week = null;
+export let talk = null; // a real interview, sentence by sentence
 export const byId = new Map();
 
 export async function loadWeek(n = 1) {
@@ -30,8 +31,23 @@ export async function loadWeek(n = 1) {
   return week;
 }
 
-// A recording is identified by what it says, so repeated forms share one and edited text gets a new one
-export const arKey = (c) => 'ar:' + (c.t ?? bare(c.ar));
+// Its sentences are studied and reviewed like all others, only the voice is that of the speaker herself
+export async function loadTalk(n = 1) {
+  talk = await (await fetch(`data/talk${n}.json`)).json();
+  week.gloss = { ...week.gloss, ...talk.gloss };
+  talk.p.forEach((p, i) => {
+    byId.set(p.id, Object.assign(p, { n: i + 1, kind: 'p', whole: `talk:${p.id}` }));
+    p.s.forEach((x, k) => {
+      byId.set(x.id, Object.assign(x, { kind: 's', part: p, n1: k + 1 }));
+      for (const f of x.f) byId.set(f.id, Object.assign(f, { kind: 'f', of: x }));
+    });
+  });
+  return talk;
+}
+
+// A recording is identified by what it says, so repeated forms share one and edited text gets a new one.
+// k: a word cut out of the interview itself, which is only right next to its own sentence.
+export const arKey = (c) => c.k ?? 'ar:' + (c.t ?? bare(c.ar));
 export const heKey = (t) => 'he:' + t;
 const ar = (c, size) => ({ key: arKey(c), lang: 'ar', text: c.t ?? bare(c.ar), size });
 const he = (t, size) => ({ key: heKey(t), lang: 'he', text: t, size });
@@ -49,6 +65,13 @@ export function dayClips(d) {
     ...PHRASES(), he(d.intro, 'long'),
     ...d.drill.map((x) => he(x.he, 'word')), ...d.s.flatMap((x) => x.f).map((f) => he(f.he, 'word')),
     ...d.part.s.map((x) => ar(x, 'long')), he(d.part.q, 'long'), he(d.part.a, 'long'), ...d.part.s.map((x) => he(x.he, 'long')),
+  ];
+}
+export function talkClips(p) {
+  const f = p.s.flatMap((x) => x.f), whole = { key: p.whole, lang: 'ar', text: p.id, size: 'long' };
+  return [
+    ...(real.has(p.whole) ? [whole] : []), ...p.s.map((x) => ar(x, 'long')), ...p.s.map((x) => he(x.he, 'long')),
+    ...f.map((x) => ar(x, 'word')), ...f.map((x) => he(x.he, 'word')), he(p.intro, 'long'), he(p.q, 'long'), he(p.a, 'long'),
   ];
 }
 export const itemClips = (x) => [ar(x, x.kind === 'w' || x.kind === 'f' ? 'word' : 'long'), he(x.he, 'word')];

@@ -21,7 +21,8 @@ export function compare(app) {
   const all = list();
   let i = all.findIndex((x) => progress.voices[x.t] === undefined), now = '', slow = false, ctl = null;
   studio.want(all.flatMap((x) => [{ key: mine(x), lang: 'ar', text: x.t, size: x.size }]));
-  studio.want(all.map((x) => ({ key: google(x), lang: 'ar', text: x.t, size: x.size })), { front: true });
+  // a full stop inside a sentence would be read as the end of it, and the recording would be cut there
+  studio.want(all.map((x) => ({ key: google(x), lang: 'ar', text: x.t, say: x.t.replace(/\.+ /g, '، '), size: x.size })), { front: true });
 
   const halt = () => { ctl?.abort(); ctl = null; now = ''; };
   const say = (t) => { const s = $('#cs', app); if (s) s.textContent = t; };

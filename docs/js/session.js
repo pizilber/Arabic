@@ -101,7 +101,8 @@ export class Session extends EventTarget {
       }
     }
     try {
-      const main = this.plan.steps.filter((s) => s.type !== 'story'), story = this.plan.steps.find((s) => s.type === 'story');
+      const one = (type) => this.plan.steps.find((s) => s.type === type), story = one('story'), talk = one('talk');
+      const main = this.plan.steps.filter((s) => s !== story && s !== talk);
       let said = false;
       if (this.view.voice && !settings.knows && main.length) { await this.announce(week.phrases.how); if (this.alive) saveSettings({ knows: true }); }
       for (const s of main) {
@@ -111,21 +112,34 @@ export class Session extends EventTarget {
         if (s.type === 'drill') await this.bare(s.items);
         await this.run(s.items, s.type);
       }
-      const again = [...this.scores].filter(([it, v]) => it.kind !== 'p' && v !== null && v < 1.5).map(([it]) => it).slice(0, 8);
-      if (this.alive && again.length) {
-        this.set({ total: this.view.total + again.length });
-        await this.announce(week.phrases.retry);
-        await this.run(again, 'retry');
-      }
+      await this.again([...this.scores.keys()], 8);
       if (this.alive && story) {
         await openDay(story.day);
         await this.announce(week.phrases.story);
         await this.run(story.items.slice(0, 1), 'story');
       }
+      if (this.alive && talk) {
+        // each sentence of the interview on its own, then the whole part as it was spoken
+        const lines = talk.items.filter((x) => x !== talk.part);
+        await this.announce(talk.part.intro);
+        await this.run(lines, 'talk');
+        await this.again(lines, 3);
+        if (lines.length) await this.announce(week.phrases.whole);
+        if (this.alive) await this.run([talk.part], 'talk');
+      }
       if (this.alive) { this.finished = true; await this.announce(week.phrases.done); }
     } finally {
       await this.end();
     }
+  }
+
+  // Another round for what was not clear
+  async again(items, most) {
+    const l = items.filter((it) => it.kind !== 'p' && (this.scores.get(it) ?? 2) < 1.5).slice(0, most);
+    if (!this.alive || !l.length) return;
+    this.set({ total: this.view.total + l.length });
+    await this.announce(week.phrases.retry);
+    await this.run(l, 'retry');
   }
 
   async run(items, type) {
@@ -212,6 +226,7 @@ export class Session extends EventTarget {
 
   async hear(item, rate, signal) {
     if (item.kind !== 'p') return player.clip(arKey(item), { rate: rate * settings.rate, signal });
+    if (item.whole && studio.have.has(item.whole)) return player.clip(item.whole, { rate: rate * settings.rate, signal });
     for (const [i, x] of item.s.entries()) {
       this.set({ line: i });
       await player.clip(arKey(x), { rate: rate * settings.rate, signal });
@@ -222,7 +237,7 @@ export class Session extends EventTarget {
   }
 
   async tell(item, type, res, sig) {
-    const good = res.score >= 1.5, scored = res.score !== null, fresh = type === 'new', slow = settings.slow;
+    const good = res.score >= 1.5, scored = res.score !== null, fresh = type === 'new' || type === 'talk', slow = settings.slow;
     this.set({ phase: 'tell', shown: true, result: res });
     if (scored) await player.cue(good ? 'good' : res.score === 1 ? 'part' : 'miss', sig);
     if (item.kind === 'p') {
