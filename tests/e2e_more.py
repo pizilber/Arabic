@@ -29,6 +29,15 @@ with sync_playwright() as p:
     page.click('#sheet [data-act=he]'); page.wait_for_timeout(100); page.mouse.click(196, 40); page.wait_for_timeout(200)
     page.click('[data-act=all]'); page.click('[data-act=answer]'); page.click('[data-act=y]'); page.wait_for_timeout(200); page.screenshot(path='/tmp/w_all.png', full_page=True); ok('reading mark saved', kv(page)['progress']['reads'] == {'w1.p1': 1})
     page.goto(URL + '#/read/w1.d2'); page.wait_for_selector('[data-act=open]'); page.locator('[data-act=open]').nth(1).click(); page.wait_for_timeout(100); page.screenshot(path='/tmp/w_d2.png')
+    # understood from the text alone, or with the help of the sound: the app notices by itself, and he can correct it
+    reads = lambda: {k: v for k, v in kv(page)['progress']['reads'].items() if k.startswith('w1.d2')}
+    page.click('[data-act=y][data-id="w1.d2.s2"]'); page.wait_for_timeout(200); a = reads(); page.locator('[data-act=open]').nth(0).click(); page.click('[data-act=one][data-id="w1.d2.s1"]'); page.wait_for_timeout(400); page.click('[data-act=y][data-id="w1.d2.s1"]'); page.wait_for_timeout(200); b = reads()
+    ok('from the text alone is told apart from after listening', a == {'w1.d2.s2': 1} and b == {'w1.d2.s2': 1, 'w1.d2.s1': 0.5} and 'מהכתוב' in page.inner_text('#app') and 'בעזרת השמיעה' in page.inner_text('#app')); page.screenshot(path='/tmp/w_marks.png')
+    page.click('[data-act=by][data-id="w1.d2.s1"]'); page.wait_for_timeout(200); c = reads(); page.click('[data-act=by][data-id="w1.d2.s1"]'); page.wait_for_timeout(200); page.goto(URL + '#/read'); page.wait_for_timeout(300); t = page.inner_text('#app'); ok('he can correct it, and the list counts both', c['w1.d2.s1'] == 1 and '2 מתוך 8 מובנים בקריאה, 1 מהם בעזרת השמיעה' in t)
+    page.goto(URL + '#/path'); page.wait_for_timeout(300); ok('the road counts reading apart from listening', 'בקריאה: הבנת משפט אחד מהכתוב, ועוד 1 בעזרת השמיעה' in page.inner_text('#app'))
+    # the source above every piece
+    page.goto(URL + '#/read/w2.d1'); page.wait_for_selector('.src'); s = page.locator('.src').all_inner_texts(); page.goto(URL + '#/read/t2.p1'); page.wait_for_timeout(300); s2 = page.locator('.src').all_inner_texts(); page.screenshot(path='/tmp/w_src.png'); page.goto(URL + '#/read/w1.p1'); page.wait_for_timeout(300); s3 = page.locator('.src').all_inner_texts()
+    ok('above every piece: where the text comes from and who speaks', len(s) == 8 and s[0] == 'משפט שנכתב לאפליקציה. הקול: Google, Kira' and s[1].startswith('משפט מהמילון הפלסטיני Maknuune') and s2 == ['שיחה אמיתית: אישה פלסטינית שעובדת בחינוך, השם שלה לא פורסם. מתוך ריאיון של LangMedia'] and s3 == ['סיפור שנכתב לאפליקציה. הקול: Google, Kira']); print('  ', s[:2], s2, s3)
     # question page
     page.goto(URL + '#/ask'); page.fill('#q', 'מה ההבדל?'); page.click('#qf button'); says(page, 'ואחר כך עומד לבד'); page.screenshot(path='/tmp/w_ask.png'); page.wait_for_timeout(9000)
     page.click('[data-act=mic]'); says(page, 'מקשיב'); says(page, 'עונה', 15000); ok('spoken question answered', len(kv(page)['progress']['asks']) == 2); page.wait_for_timeout(500)

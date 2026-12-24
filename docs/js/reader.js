@@ -6,17 +6,19 @@ import { $, esc, ar, icon, fold, mixed, tappable, sheet, closeSheet, toast, trou
 import { player } from './player.js';
 import { studio, dropReal } from './studio.js';
 import { real } from './real.js';
+import { origin, voiceOf } from './origin.js';
 
+// 1: understood from the text alone. 0.5: he had also played the sound. 0: not yet
 const mark = (id) => progress.reads[id];
-const dot = (v) => `<i class="dot ${v === 1 ? 'y' : v === 0 ? 'n' : ''}"></i>`;
+const dot = (v) => `<i class="dot ${{ 1: 'y', 0.5: 'h', 0: 'n' }[v] ?? ''}"></i>`;
 
 const name = (p) => `${p.whole ? 'חלק' : 'קטע'} ${p.n}`;
 
 export function readIndex(app) {
   const part = (p) => `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${p.id}"><span>${name(p)}<small>${esc(p.q)}</small></span>${dot(mark(p.id))}</a>`;
   const day = (d) => {
-    const m = d.s.map((x) => mark(x.id)), y = m.filter((v) => v === 1).length;
-    return `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${d.id}"><span>יום ${d.n}: ${esc(d.he)}<small>${y ? `${y} מתוך ${m.length} מובנים בקריאה` : `${m.length} משפטים`}</small></span>${dot(y === m.length ? 1 : m.includes(0) ? 0 : undefined)}</a>`;
+    const m = d.s.map((x) => mark(x.id)), y = m.filter((v) => v > 0).length, h = m.filter((v) => v === 0.5).length;
+    return `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${d.id}"><span>יום ${d.n}: ${esc(d.he)}<small>${y ? `${y} מתוך ${m.length} מובנים בקריאה${h ? `, ${h} מהם בעזרת השמיעה` : ''}` : `${m.length} משפטים`}</small></span>${dot(y === m.length ? (h ? 0.5 : 1) : m.includes(0) ? 0 : undefined)}</a>`;
   };
   // this week and the interview he is in are open, the others are one line each
   const now = currentWeek(), talk = talks.find((t) => t.p.some((p) => !partDone(p))) ?? talks.at(-1), rows = (l, f) => `<div class="rows">${l.map(f).join('')}</div>`;
@@ -55,6 +57,7 @@ export function readPage(app, id) {
   if (!p && !d) { location.hash = '#/read'; return; }
   const lines = p ? p.s : d.s;
   let open = new Set(), all = false;
+  const played = new Set(); // sentences he heard on this visit, before saying whether he understood
   const list = p ? p.of.p : days, at = list.indexOf(p ?? d), nxt = list[at + 1];
 
   const draw = () => {
@@ -63,28 +66,31 @@ export function readPage(app, id) {
       <div class="bar" style="margin-bottom:12px"><button class="btn small" data-act="play">${icon('play')} השמעה</button>
         <button class="btn small" data-act="vowels" aria-pressed="${settings.vowels}">${settings.vowels ? 'בלי ניקוד' : 'עם ניקוד'}</button>
         ${p ? `<button class="btn small" data-act="all" aria-pressed="${all}">${all ? 'בלי פירוש' : 'עם פירוש'}</button>` : ''}</div>
-      ${p ? story() : d.s.map(line).join('')}
+      ${p ? `<p class="src" style="margin-bottom:6px">${esc(origin(p))}</p>${story()}` : d.s.map(line).join('')}
       ${p ? question() : ''}
       ${nxt ? `<p style="margin-top:22px"><a class="btn" href="#/read/${nxt.id}">${p ? `ל${name(nxt)}` : `ל${nxt.week === d.week ? '' : `שבוע ${nxt.week.week}, `}יום ${nxt.n}`}</a></p>` : ''}`;
   };
   const story = () => (all
     ? p.s.map((x) => `<div class="line"><div class="text" lang="ar" dir="rtl" data-line="${x.id}">${tappable(x.ar, settings.vowels)}</div><p class="he">${esc(x.he)}</p>${x.n ? `<p class="soft">${mixed(x.n)}</p>` : ''}</div>`).join('')
     : `<div class="text" lang="ar" dir="rtl">${p.s.map((x) => `<span data-line="${x.id}">${tappable(x.ar, settings.vowels)}</span>`).join(' ')}</div>`);
-  const line = (x) => `<div class="line"><div class="text" lang="ar" dir="rtl" data-line="${x.id}">${tappable(x.ar, settings.vowels)}</div>
+  const line = (x) => `<div class="line"><p class="src">${esc(origin(x))}</p><div class="text" lang="ar" dir="rtl" data-line="${x.id}">${tappable(x.ar, settings.vowels)}</div>
     ${open.has(x.id) ? `<p class="he">${esc(x.he)}</p><p class="soft">${mixed(x.n)}</p>` : ''}
     <div class="bar" style="margin-top:6px"><button class="btn small" data-act="one" data-id="${x.id}" aria-label="השמעה">${icon('play')}</button>
     ${open.has(x.id) ? marks(x.id) : `<button class="btn small" data-act="open" data-id="${x.id}">פירוש</button>`}</div></div>`;
-  const marks = (i) => `<button class="btn small" data-act="y" data-id="${i}" aria-pressed="${mark(i) === 1}" ${mark(i) === 1 ? 'style="background:var(--turq);border-color:var(--turq);color:var(--wall)"' : ''}>הבנתי</button>
-    <button class="btn small" data-act="n" data-id="${i}" aria-pressed="${mark(i) === 0}" ${mark(i) === 0 ? 'style="background:var(--red);border-color:var(--red);color:var(--wall)"' : ''}>עוד לא</button>`;
+  const marks = (i) => `<button class="btn small" data-act="y" data-id="${i}" aria-pressed="${mark(i) > 0}" ${mark(i) > 0 ? 'style="background:var(--turq);border-color:var(--turq);color:var(--wall)"' : ''}>הבנתי</button>
+    <button class="btn small" data-act="n" data-id="${i}" aria-pressed="${mark(i) === 0}" ${mark(i) === 0 ? 'style="background:var(--red);border-color:var(--red);color:var(--wall)"' : ''}>עוד לא</button>
+    ${mark(i) > 0 ? `<button class="by" data-act="by" data-id="${i}" aria-label="לשנות">${dot(mark(i))} ${mark(i) === 1 ? 'מהכתוב' : 'בעזרת השמיעה'}</button>` : ''}`;
   const question = () => `<section class="gap-s" style="margin-top:20px"><h2>${esc(p.q)}</h2>${open.has('a') ? `<p>${esc(p.a)}</p><div class="bar">${marks(p.id)}</div>` : `<button class="btn" data-act="answer">להראות תשובה</button>`}</section>`;
 
   const playAll = async () => {
     if (running) return halt();
+    if (p) played.add(p.id);
     const c = (running = new AbortController());
     try {
       for (const x of lines) {
         const el = $(`[data-line="${x.id}"]`, app);
         el?.classList.add('on');
+        played.add(x.id);
         const ok = await playItem(itemClips(x)[0], { signal: c.signal });
         el?.classList.remove('on');
         if (!ok) break;
@@ -94,21 +100,21 @@ export function readPage(app, id) {
 
   app.onclick = async (e) => {
     const w = e.target.closest('[data-w]');
-    if (w) { halt(); return word(w, byId.get(w.closest('[data-line]').dataset.line)); }
+    if (w) { halt(); return word(w, byId.get(w.closest('[data-line]').dataset.line), (x) => { played.add(x.id); if (p) played.add(p.id); }); }
     const b = e.target.closest('[data-act]');
     if (!b) return;
     const { act, id: i } = b.dataset;
     if (act === 'play') return playAll();
-    if (act === 'one') { halt(); return playItem(itemClips(byId.get(i))[0]); }
+    if (act === 'one') { halt(); played.add(i); return playItem(itemClips(byId.get(i))[0]); }
     if (act === 'vowels') await saveSettings({ vowels: !settings.vowels });
     if (act === 'all') all = !all;
     if (act === 'open') open.add(i);
     if (act === 'answer') open.add('a');
     if (act === 'y' || act === 'n') {
-      const v = act === 'y' ? 1 : 0;
-      if (progress.reads[i] === v) delete progress.reads[i]; else progress.reads[i] = v;
+      if (act === 'y' ? mark(i) > 0 : mark(i) === 0) delete progress.reads[i]; else progress.reads[i] = act === 'n' ? 0 : played.has(i) ? 0.5 : 1;
       await saveProgress();
     }
+    if (act === 'by') { progress.reads[i] = mark(i) === 1 ? 0.5 : 1; await saveProgress(); }
     const y = scrollY;
     draw();
     scrollTo(0, y);
@@ -129,11 +135,10 @@ function neighbours(token, item) {
   return [first, ...studio.missing(out).filter((c) => !real.has(c.key)).slice(0, 9)];
 }
 
-function word(el, item) {
+function word(el, item, heard) {
   const t = el.dataset.w;
   el.classList.add('on');
-  const by = real.get(wordClip(t).key)?.he;
-  sheet(`<div class="word" lang="ar" dir="rtl">${esc(t)}</div>${by ? `<p class="turq">${esc(by)}</p>` : ''}<p style="font-size:20px">${mixed(meaning(t) || 'אין פירוש שמור למילה הזאת.')}</p>
+  sheet(`<p class="src">הקול: ${esc(voiceOf({ ar: t }))}</p><div class="word" lang="ar" dir="rtl">${esc(t)}</div><p style="font-size:20px">${mixed(meaning(t) || 'אין פירוש שמור למילה הזאת.')}</p>
     <div class="two"><button class="btn" data-act="w">${icon('play')} המילה</button><button class="btn" data-act="s">${icon('play')} המשפט</button></div>
     <div id="more"><button class="btn quiet" data-act="he">פירוש המשפט</button></div>`,
   async (a) => {
@@ -142,7 +147,7 @@ function word(el, item) {
       if (!studio.have.has(key) && (real.has(key) || !studio.heldUntil('ar'))) studio.want(list, { front: true });
       playItem(list[0]);
     }
-    if (a === 's') playItem(itemClips(item)[0]);
+    if (a === 's') { heard(item); playItem(itemClips(item)[0]); }
     if (a === 'he') $('#more').innerHTML = `<p>${esc(item.he)}</p>`;
   }, () => el.classList.remove('on'));
 }

@@ -4,7 +4,7 @@
 המבנה של כל שורה מוסבר ב-talks.py. המילים שנחתכות מהדיבור שלה הן אלה עם ق, שהיא הוגה אחרת מהקול של Google."""
 from talks import build
 
-TALK = dict(id='t1', he='איך גדלנו', about='אישה פלסטינית מספרת על המשפחה שלה ועל החיים פעם', who='tf',
+TALK = dict(id='t1', he='איך גדלנו', about='אישה פלסטינית מספרת על המשפחה שלה ועל החיים פעם', who='tf', speaker='אישה פלסטינית, השם שלה לא פורסם',
             src='https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_familylifeinthepast_as2e.mp4', title='Past Economic Hardships')
 P = []
 P.append(dict(

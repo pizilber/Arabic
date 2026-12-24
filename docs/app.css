@@ -27,7 +27,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 #app{max-width:620px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(var(--nav) + 34px + env(safe-area-inset-bottom));min-height:100dvh}
 body.full #app{padding-bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;height:100dvh}
-.soft{color:var(--soft)}.red{color:var(--red)}.turq{color:var(--turq)}
+.soft{color:var(--soft)}.src{color:var(--soft);font-size:14px;line-height:1.4}.red{color:var(--red)}.turq{color:var(--turq)}
 .gap{display:grid;gap:14px}.gap-s{display:grid;gap:8px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .icon{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;flex:none}
@@ -83,7 +83,7 @@ bdi[lang=ar]{font-size:1.18em}
 .stage .focus{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;margin-top:12px;color:var(--soft)}
 .stage .focus [lang=ar]{font-size:22px;color:var(--ink)}
 .status{text-align:center;min-height:60px}.status b{display:block;font-size:24px;line-height:1.3}
-.star{width:132px;height:132px;margin:auto;color:var(--kiln);display:block;overflow:visible}
+.star{width:132px;height:132px;margin:24px auto;color:var(--kiln);display:block;overflow:visible}
 .star g{transform-origin:50% 50%;transform-box:view-box}
 .star .a,.star .b{fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round}
 .star circle{fill:currentColor}
@@ -108,6 +108,7 @@ bdi[lang=ar]{font-size:1.18em}
 .line{padding:10px 0 12px;border-bottom:1px solid var(--line)}
 .line .he{color:var(--soft)}
 .bar{display:flex;gap:8px;flex-wrap:wrap}
+.by{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--soft);font-size:15px}
 
 nav{position:fixed;inset:auto 0 0;background:var(--wall);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:4}
 nav div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:var(--nav)}

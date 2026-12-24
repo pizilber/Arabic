@@ -300,8 +300,8 @@ def main():
     for i, d in enumerate(D, 1):
         day = {'id': f'w2.d{i}', 'he': d['he'], 'ar': d['ar'], 'intro': d['intro'], 'what': d['what'], 'judge': JUDGE[i - 1],
                'drill': [{'id': f'w2.d{i}.w{j}', **form(*x)} for j, x in enumerate(d['drill'], 1)], 's': []}
-        for j, (a, h, f, n, *_) in enumerate(d['s'], 1):
-            day['s'].append({'id': f'w2.d{i}.s{j}', **clip(a, h), 'f': [{'id': f'w2.d{i}.s{j}.f{k}', **form(*y)} for k, y in enumerate(f, 1)], 'n': n})
+        for j, (a, h, f, n, *src) in enumerate(d['s'], 1):
+            day['s'].append({'id': f'w2.d{i}.s{j}', **clip(a, h), **({'src': LEX} if src else {}), 'f': [{'id': f'w2.d{i}.s{j}.f{k}', **form(*y)} for k, y in enumerate(f, 1)], 'n': n})
         week['days'].append(day)
     week['story'] = {'ar': STORY['ar'], 'he': STORY['he'], 'p': []}
     for i, p in enumerate(STORY['p'], 1):

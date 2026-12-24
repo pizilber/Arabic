@@ -3,7 +3,7 @@ import { settings } from './store.js';
 import { Session } from './session.js';
 import { $, esc, ar, icon, star, sheet, closeSheet, toast, trouble, count } from './ui.js';
 import { arKey } from './content.js';
-import { real } from './real.js';
+import { origin } from './origin.js';
 import { player } from './player.js';
 import { soundsWrong } from './reader.js';
 
@@ -60,7 +60,9 @@ function confirmStop(s) {
     (a) => { closeSheet(); s.do(a === 'end' ? 'stop' : 'resume'); });
 }
 
-function faceOf(v) {
+// The source stands above the piece, also while he is still listening
+const faceOf = (v) => (v.item && !v.reply ? `<p class="src">${esc(origin(v.item))}</p>` : '') + inside(v);
+function inside(v) {
   if (v.reply) return `<p class="soft">${esc(v.reply.q)}</p>${v.reply.parts.map((p) => (p.lang === 'ar' ? ar(p.text) : `<p class="he">${esc(p.text)}</p>`)).join('')}`;
   const it = v.item;
   if (!it) return v.phase === 'intro' ? `<h2>${esc(v.intro)}</h2>` : star;
@@ -74,10 +76,9 @@ function faceOf(v) {
 }
 const said = (v) => `${v.result?.say ? `<p class="say">${esc(v.result.say)}</p>` : ''}${v.result?.heard ? `<p class="said">אמרת: ${esc(v.result.heard)}</p>` : ''}`;
 
-const who = (it) => { const r = it && it.kind !== 'p' && real.get(arKey(it)); return r ? `, ${r.he}` : ''; };
 function statusOf(v) {
   if (v.paused) return `<b>בהפסקה</b><span class="soft">הקש על כל כפתור כדי להמשיך</span>`;
-  const sub = v.trouble ? `<span class="red">${esc(trouble(v.trouble))}</span>` : v.type ? `<span class="soft">${WHAT[v.type]}${v.type === 'talk' ? '' : who(v.item)}</span>` : '';
+  const sub = v.trouble ? `<span class="red">${esc(trouble(v.trouble))}</span>` : v.type ? `<span class="soft">${WHAT[v.type]}</span>` : '';
   const main = {
     start: 'מתחילים', intro: '', play: v.rate < 1 ? 'לאט' : 'תקשיב', ask: 'השאלה', wait: 'מה הבנת?', think: 'בודק',
     listen: v.extra ? 'שאלה? דבר עכשיו' : v.item?.kind === 'p' ? 'דבר: מה התשובה?' : 'דבר: מה הבנת?',

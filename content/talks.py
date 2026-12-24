@@ -18,7 +18,7 @@ def clip(ar, he, say=None):
 
 def build(TALK, P, G, file, before, say={}):
     """before = הקבצים שכבר יש בהם פירוש למילים. say = מה לשלוח להקלטה במקום צורה בלי ניקוד."""
-    t = {k: TALK[k] for k in ('id', 'he', 'about', 'who')} | {'p': []}
+    t = {k: TALK[k] for k in ('id', 'he', 'about', 'who', 'speaker')} | {'p': []}
     known = {}
     for f in before:
         known |= json.loads((DATA / f'{f}.json').read_text('utf-8'))['gloss']

@@ -5,7 +5,7 @@
 רוב הצורות נחתכות מהדיבור שלה. ל-Google נשארו צורות שבלועות מדי במשפט, או קצרות מדי מכדי להישמע לבד."""
 from talks import build
 
-TALK = dict(id='t2', he='בית ספר לכולם', about='אישה שעובדת בחינוך מספרת איך משלבים בבית הספר תלמידים עם צרכים מיוחדים', who='tf',
+TALK = dict(id='t2', he='בית ספר לכולם', about='אישה שעובדת בחינוך מספרת איך משלבים בבית הספר תלמידים עם צרכים מיוחדים', who='tf', speaker='אישה פלסטינית שעובדת בחינוך, השם שלה לא פורסם',
             src='https://www.langmedia.fivecolleges.edu/resources/arab-levant/education/challenges-meeting-special-needs', title='Training and Awareness', fade=.03)
 P = []
 P.append(dict(

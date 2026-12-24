@@ -162,6 +162,11 @@ const AHEAD = [
   [3, 'עבר', 'شُفِت، شُفْنا، شافوا'], [4, 'עוד על שלילה', 'ما كانِش، مِش، فِشّ'], [5, 'מילים שנבלעות', 'عَالبَيْت، بِالشُّغُل، هَالبِنْت'],
   [6, 'פועל עם סיומת', 'شُفْتْها، سِمْعوني، جيب لي'], [7, 'עתיד ורצון', 'رَح، بِدّي، كان بِدّي'], [8, 'חזרה גדולה', 'كُلّ إِشي مَع بَعْض'],
 ];
+// Reading is counted apart from listening, and what he understood from the text alone apart from what he had also heard
+function readSoFar() {
+  const m = [...byId.values()].filter((x) => x.kind === 's').map((x) => progress.reads[x.id]).filter((v) => v > 0), full = m.filter((v) => v === 1).length;
+  return m.length ? `<p class="soft">בקריאה: הבנת ${count(full, 'משפט אחד', 'משפטים')} מהכתוב${m.length > full ? `, ועוד ${m.length - full} בעזרת השמיעה` : ''}.</p>` : '';
+}
 function path() {
   const st = stats(), on = new Set(progress.log.map((l) => l.d)), min = progress.log.reduce((n, l) => n + l.min, 0), now = currentWeek();
   const link = 'class="row" style="color:inherit;font-weight:400;text-decoration:none"';
@@ -171,7 +176,7 @@ function path() {
   const box = (title, list, row, open, done, hint = '') => (open ? `<section><h2>${esc(title)}</h2>${hint}<div class="rows">${list.map(row).join('')}</div></section>` : fold(title, `<div class="rows">${list.map(row).join('')}</div>`, done));
   const talk = talks.find((t) => t.p.some((p) => !partDone(p))) ?? talks.at(-1);
   app.innerHTML = `<h1>המסלול</h1>
-    <section class="gap-s" style="margin-top:14px">${st.heard ? `<p>שמעת ${count(st.seen, 'משפט אחד', 'משפטים')} מתוך ${st.total}. ${st.firstTime} מהם הבנת כבר בשמיעה ראשונה, ואת ${st.now} אתה מבין היום.</p><p class="soft">${count(on.size, 'יום לימוד אחד', 'ימי לימוד')}, ${count(min, 'דקה', 'דקות')} בסך הכול.</p>` : '<p>אחרי ההאזנה הראשונה תראה כאן כמה משפטים אתה מבין, ומה עוד צריך חזרה.</p>'}</section>
+    <section class="gap-s" style="margin-top:14px">${st.heard ? `<p>בשמיעה: שמעת ${count(st.seen, 'משפט אחד', 'משפטים')} מתוך ${st.total}. ${st.firstTime} מהם הבנת כבר בשמיעה ראשונה, ואת ${st.now} אתה מבין היום.</p><p class="soft">${count(on.size, 'יום לימוד אחד', 'ימי לימוד')}, ${count(min, 'דקה', 'דקות')} בסך הכול.</p>` : '<p>אחרי ההאזנה הראשונה תראה כאן כמה משפטים אתה מבין, ומה עוד צריך חזרה.</p>'}${readSoFar()}</section>
     ${st.weak.length ? `<section><h2>צריך עוד חזרה</h2><div class="rows">${st.weak.slice(0, 12).map((x) => `<div class="row"><span>${ar(x.ar)}<small>${esc(x.he)}</small></span><button class="icon" data-play="${x.id}" aria-label="השמעה">${icon('play')}</button><button class="icon" data-fix="${x.id}" aria-label="ההקלטה נשמעת לא נכון">${icon('flag')}</button></div>`).join('')}</div></section>` : ''}
     <section>${weeks.map((w) => box(`שבוע ${w.week}: ${w.he}`, w.days, day, w === now, w.days.every(dayDone))).join('')}</section>
     <section>${talks.map((t) => box(`ריאיון אמיתי: ${t.he}`, t.p, part, t === talk, t.p.every(partDone), '<p class="soft">חלק אחד בכל יום, לצד השיעור.</p>')).join('')}</section>
