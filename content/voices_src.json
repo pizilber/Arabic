@@ -2093,7 +2093,10 @@
 "p": "tm",
 "raw": "talk/PAL_174.wav",
 "src": "https://langmedia.s3.us-east-2.amazonaws.com/s3fs-public/videos/pl_traditions_s9e.mp4",
-"title": "Longing to Preserve Tradition"
+"title": "Longing to Preserve Tradition",
+"from": 0,
+"to": 1.52,
+"fade": 0.07
 },
 {
 "id": "s-114",

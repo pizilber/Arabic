@@ -32,7 +32,7 @@ def squeeze(x, most=.6):
     return np.concatenate(out)
 
 
-def polish(x, trim=True):
+def polish(x, trim=True, fade=.012):
     """כמו polish באפליקציה, כדי שהקול האמיתי והקול של Google יישמעו באותה עוצמה."""
     n = SR // 100
     e = np.sqrt((x[:len(x) // n * n].reshape(-1, n) ** 2).mean(1))
@@ -47,7 +47,9 @@ def polish(x, trim=True):
     x = x * min(max(0.11 / rms, .3), 9, .97 / max(np.abs(x).max(), 1e-6))
     f = min(int(.012 * SR), len(x) // 2)
     r = np.linspace(0, 1, f)
-    x[:f] *= r; x[-f:] *= r[::-1]
+    x[:f] *= r
+    f = min(int(fade * SR), len(x) // 2)  # ארוך יותר כשהדובר כבר ממשיך למילה הבאה
+    x[-f:] *= np.linspace(1, 0, f)
     return x
 
 
@@ -65,7 +67,7 @@ def main():
             x = np.concatenate([load(RAW / r) for r in raw])
             if 'to' in c:
                 x = x[int(c['from'] * SR):int(c['to'] * SR)]
-            x = polish(squeeze(x) if 'key' in c else x)
+            x = polish(squeeze(x) if 'key' in c else x, fade=c.get('fade', .012))
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '56k' if len(x) < 3 * SR else '64k', '-map_metadata', '-1', str(path)],
                            input=x.astype('<f4').tobytes(), check=True)
         assert path.exists(), f'missing {name}; set RAW'

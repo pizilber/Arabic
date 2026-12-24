@@ -90,6 +90,7 @@ bdi[lang=ar]{font-size:1.18em}
 .keys.five{grid-template-columns:repeat(5,1fr)}.keys.three{grid-template-columns:repeat(3,1fr)}
 .keys button{min-height:74px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;align-content:center;gap:3px;font-size:15px}
 .keys button:active{background:var(--press)}
+.keys button[aria-pressed=true]{border-color:var(--cobalt);background:var(--press);font-weight:700}
 .keys .y{border-color:var(--turq);color:var(--turq);font-weight:700}.keys .n{border-color:var(--red);color:var(--red);font-weight:700}
 .prog{flex:1;display:flex;align-items:center;gap:10px}.prog .meter{flex:1}
 

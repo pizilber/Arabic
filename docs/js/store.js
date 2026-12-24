@@ -32,7 +32,7 @@ const DEFAULTS = {
   key: '', voice: null, style: '', heVoice: 'Charon', heSpeech: 'auto', mode: 'voice',
   rate: 1, slow: 0.75, think: 'normal', mic: '', clean: false, awake: true, vowels: false, ready: false, knows: false, claudeKey: '', claudeFast: false, skipReal: [],
 };
-const EMPTY = { items: {}, reads: {}, days: {}, parts: {}, log: [], asks: [], voices: {} };
+const EMPTY = { items: {}, reads: {}, days: {}, parts: {}, log: [], asks: [], voices: {}, voiceNotes: {} };
 
 export const settings = { ...DEFAULTS };
 export const progress = structuredClone(EMPTY);
