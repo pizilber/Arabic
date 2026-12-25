@@ -7,6 +7,9 @@ import { studio } from './studio.js';
 import { loadReal, people } from './real.js';
 import { compare, compareLeft, loadCompare } from './compare.js';
 import { plan, currentDay, currentWeek, dayOpen, dayDone, partDone, stats, state } from './srs.js';
+import { loadBank, setOwn, ownWords, bankClips, dueWords, levels, started } from './bank.js';
+import { wordsHome, cards, wordList } from './words.js';
+import { GAMES, game } from './games.js';
 import { player } from './player.js';
 import { mic, micDevices } from './mic.js';
 import { ask, sayParts } from './session.js';
@@ -24,9 +27,10 @@ let leave = null, installer = null, booted = false;
 function prepare() {
   if (!settings.ready) return;
   const at = days.indexOf(currentDay() ?? days.at(-1)), next = days.slice(at), parts = talks.flatMap((t) => t.p).filter((p) => !partDone(p));
-  while (next.length || parts.length) {
+  for (let first = true; next.length || parts.length; first = false) {
     for (const d of next.splice(0, 1)) studio.want(dayClips(d));
     for (const p of parts.splice(0, 1)) studio.want(talkClips(p));
+    if (first && started()) studio.want(bankClips());
   }
   for (const d of days.slice(0, at)) studio.want(dayClips(d));
 }
@@ -37,14 +41,14 @@ const dayName = (d) => (d.n === 1 && d !== days[0] ? `שבוע ${d.week.week}` :
 const stepText = {
   drill: (s) => `${s.items.length} ${s.day.what ?? 'מילים עם סיומות'}`, review: (s) => count(s.items.length, 'חזרה אחת', 'חזרות'),
   new: (s) => count(s.items.length, 'משפט חדש אחד', 'משפטים חדשים'), story: (s) => `קטע ${s.items[0].n} מהסיפור`,
-  talk: (s) => `חלק ${s.part.n} מריאיון אמיתי`,
+  talk: (s) => `חלק ${s.part.n} מריאיון אמיתי`, words: (s) => count(s.items.length, 'מילה אחת', 'מילים'),
 };
 const canPlay = (it) => (it.kind === 'p' ? it.s : [it]).every((x) => studio.have.has(arKey(x)));
 
 function home() {
   let early = false;
   const draw = () => {
-    const p = plan({ early }), d = p.day ?? currentDay(), ready = p.steps.flatMap((s) => s.items).filter(canPlay).length, st = stats();
+    const p = plan({ early }), d = p.day ?? currentDay(), waiting = dueWords().length, ready = p.steps.flatMap((s) => s.items).filter(canPlay).length, st = stats();
     app.className = 'home';
     const done = !p.steps.length;
     const only = p.steps.length === 1 && p.steps[0].type === 'talk' ? p.steps[0].part : null;
@@ -58,6 +62,7 @@ function home() {
       ${studioLine(p.day ?? d)}
       ${p.waiting ? `<button class="btn" data-act="early">להתחיל את ${dayName(p.waiting)} כבר עכשיו</button>` : ''}
       ${st.seen && done ? `<button class="btn" data-act="more">${st.weak.length ? 'לחזור על מה שלא היה ברור' : 'עוד סיבוב על מה שלמדתי'}</button>` : ''}
+      ${done && waiting ? `<a class="btn" href="#/words/cards">${icon('cards')} ${count(waiting, 'מילה אחת מחכה', 'מילים מחכות')} לחזרה</a>` : ''}
       ${compareLeft() ? `<a class="btn" href="#/compare">${icon('ear')} דובר אמיתי מול Google</a>` : ''}
       <a class="btn" href="#/read${d?.part ? `/${d.part.id}` : ''}">${icon('book')} ${d ? `לקרוא את קטע ${d.part.n}` : 'קריאה'}</a>
       <button class="btn quiet" data-act="how">איך זה עובד</button>
@@ -88,6 +93,7 @@ function howTo() {
     <p><b>עונה בקול:</b> שומעים משפט, ואחרי הצליל אומרים בעברית מה הבנת. אם פספסת משהו תשמע מה, ואז פירוש, לאט ורגיל. מה שלא היה ברור חוזר בסוף ובימים הבאים.</p>
     <p>במקום תשובה אפשר להגיד: "שוב פעם", "לאט", "מה הפירוש", "הלאה" או "עצור", ולשאול כל שאלה על מה ששמעת.</p>
     <p>אם הסימון לא נכון, תגיד "צדקתי" או "טעיתי" אחרי הצליל הבא. אחרי "טעיתי" תשמע את הפירוש, והמשפט יחזור בסוף.</p>
+    <p><b>מילים:</b> לפני המשפטים באות כמה מילים מהמאגר. מילה שהתפספסה בתוך משפט תחכה לך בכרטיסים של היום.</p>
     <p><b>רק מקשיב:</b> משפט, רגע לחשוב, פירוש ושוב המשפט. בלי מיקרופון. אפשר לסמן "הבנתי" או "עוד לא".</p>
     <p><b>כפתורי האוזנייה:</b> עצירה והמשך עובדים כרגיל, "הבא" מדלג ו"הקודם" משמיע שוב.</p><button class="btn" data-act="close">הבנתי</button>`);
 }
@@ -174,9 +180,9 @@ function path() {
   const part = (p) => `<a ${link} href="#/read/${p.id}"><span>חלק ${p.n}: ${count(p.s.length, 'משפט אחד', 'משפטים')}</span><i class="dot ${partDone(p) ? 'y' : ''}"></i></a>`;
   // what he is doing now is open, the rest is one line each
   const box = (title, list, row, open, done, hint = '') => (open ? `<section><h2>${esc(title)}</h2>${hint}<div class="rows">${list.map(row).join('')}</div></section>` : fold(title, `<div class="rows">${list.map(row).join('')}</div>`, done));
-  const talk = talks.find((t) => t.p.some((p) => !partDone(p))) ?? talks.at(-1);
+  const talk = talks.find((t) => t.p.some((p) => !partDone(p))) ?? talks.at(-1), n = levels();
   app.innerHTML = `<h1>המסלול</h1>
-    <section class="gap-s" style="margin-top:14px">${st.heard ? `<p>בשמיעה: שמעת ${count(st.seen, 'משפט אחד', 'משפטים')} מתוך ${st.total}. ${st.firstTime} מהם הבנת כבר בשמיעה ראשונה, ואת ${st.now} אתה מבין היום.</p><p class="soft">${count(on.size, 'יום לימוד אחד', 'ימי לימוד')}, ${count(min, 'דקה', 'דקות')} בסך הכול.</p>` : '<p>אחרי ההאזנה הראשונה תראה כאן כמה משפטים אתה מבין, ומה עוד צריך חזרה.</p>'}${readSoFar()}</section>
+    <section class="gap-s" style="margin-top:14px">${st.heard ? `<p>בשמיעה: שמעת ${count(st.seen, 'משפט אחד', 'משפטים')} מתוך ${st.total}. ${st.firstTime} מהם הבנת כבר בשמיעה ראשונה, ואת ${st.now} אתה מבין היום.</p><p class="soft">${count(on.size, 'יום לימוד אחד', 'ימי לימוד')}, ${count(min, 'דקה', 'דקות')} בסך הכול.</p>` : '<p>אחרי ההאזנה הראשונה תראה כאן כמה משפטים אתה מבין, ומה עוד צריך חזרה.</p>'}${readSoFar()}${n[1] + n[2] + n[3] ? `<p class="soft">מילים: ${n[3]} ידועות, ${n[2]} מוכרות, ${n[1]} בלמידה.</p>` : ''}</section>
     ${st.weak.length ? `<section><h2>צריך עוד חזרה</h2><div class="rows">${st.weak.slice(0, 12).map((x) => `<div class="row"><span>${ar(x.ar)}<small>${esc(x.he)}</small></span><button class="icon" data-play="${x.id}" aria-label="השמעה">${icon('play')}</button><button class="icon" data-fix="${x.id}" aria-label="ההקלטה נשמעת לא נכון">${icon('flag')}</button></div>`).join('')}</div></section>` : ''}
     <section>${weeks.map((w) => box(`שבוע ${w.week}: ${w.he}`, w.days, day, w === now, w.days.every(dayDone))).join('')}</section>
     <section>${talks.map((t) => box(`ריאיון אמיתי: ${t.he}`, t.p, part, t === talk, t.p.every(partDone), '<p class="soft">חלק אחד בכל יום, לצד השיעור.</p>')).join('')}</section>
@@ -219,6 +225,10 @@ function settingsPage() {
       <div class="two"><button class="btn small" data-act="claude" style="width:100%">להחליף מפתח</button><button class="btn small" data-act="noclaude" style="width:100%">לחזור ל-Gemini</button></div>` : `
       <p>Gemini מחליט אם הבנת, ועונה על השאלות שלך. אפשר להעביר את זה ל-Claude.</p>
       <button class="btn small" data-act="claude" style="width:100%">לעבור ל-Claude</button>`}</div></section>
+    <section><h2>מילים</h2><div class="gap">
+      <label class="field"><span>מילים חדשות ביום: <output>${settings.newWords}</output></span><input type="range" data-num="newWords" min="0" max="20" step="1" value="${settings.newWords}"></label>
+      <label class="field"><span>מילים בכל שיעור באוזנייה: <output>${settings.earWords}</output></span><input type="range" data-num="earWords" min="0" max="20" step="1" value="${settings.earWords}"></label>
+      <p class="soft">החזרות מתוזמנות לפי <a href="https://github.com/open-spaced-repetition/free-spaced-repetition-scheduler" target="_blank" rel="noopener">FSRS</a>, שיטה פתוחה שקיימת גם ב-Anki.</p></div></section>
     <section><h2>הקלטות</h2><div class="gap">
       <p>${left ? `מוכנות ${total - left} מתוך ${total} הקלטות של שבוע ${now.week}.` : `כל ההקלטות של שבוע ${now.week} מוכנות.`}${held ? ` המכסה נגמרה, ממשיך ${when(held)}.` : ''}${store ? ` הן תופסות ${store} מגה.` : ''}</p>
       ${studio.trouble ? `<p class="note">${esc(trouble(studio.trouble.kind))}</p>` : ''}
@@ -229,7 +239,7 @@ function settingsPage() {
     <section><h2>הדוברים האמיתיים</h2><p class="soft">המילים והביטויים: ${Object.values(people).filter((p) => p.by !== 'LangMedia').map((p) => `<bdi dir="ltr">${esc(p.by)}</bdi> (${esc(p.he)})`).join(', ')}. את רובם הקליט <bdi dir="ltr">AdrianAbdulBaha</bdi>. מקורן ב-<a href="https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-ajp" target="_blank" rel="noopener">Wikimedia Commons</a>, ברישיון <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
       <p class="soft" style="margin-top:10px">המשפטים: מתוך ראיונות של <a href="https://www.langmedia.fivecolleges.edu/" target="_blank" rel="noopener">LangMedia</a>, Five College Center for World Languages, לפי התמלול של <a href="https://huggingface.co/datasets/shams-nlp/shams" target="_blank" rel="noopener">SHAMS</a>, ברישיון <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
       <p class="soft" style="margin-top:10px">כל ההקלטות נחתכו והותאמו בעוצמה.</p></section>
-    <section><h2>המשפטים בשיעורים</h2><p class="soft">רבים מהמשפטים של שבוע 2 לקוחים מהמילון הפלסטיני <bdi dir="ltr">Maknuune</bdi>, דרך <a href="https://github.com/Anna023000/OpenLevantine" target="_blank" rel="noopener">OpenLevantine</a>, ברישיון <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-SA 4.0</a>. חלקם שונו מעט.</p>
+    <section><h2>המשפטים בשיעורים</h2><p class="soft">רבים מהמשפטים של שבוע 2, וגם חלק מהמשפטים שליד המילים, לקוחים מהמילון הפלסטיני <bdi dir="ltr">Maknuune</bdi>, דרך <a href="https://github.com/Anna023000/OpenLevantine" target="_blank" rel="noopener">OpenLevantine</a>, ברישיון <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-SA 4.0</a>. חלקם שונו מעט.</p>
       <p class="soft" style="text-align:center;margin-top:18px">גרסה ${VERSION}</p></section>`;
   };
   app.onclick = async (e) => {
@@ -248,10 +258,10 @@ function settingsPage() {
       const t = await readLog();
       try { await navigator.clipboard.writeText(t); toast('היומן הועתק.'); } catch { save('arabic-log.txt', t); }
     }
-    if (a === 'export') { save(`arabic-${new Date().toISOString().slice(0, 10)}.json`, exportProgress()); }
+    if (a === 'export') { save(`arabic-${new Date().toISOString().slice(0, 10)}.json`, exportProgress(ownWords())); }
     if (a === 'import') {
       const f = Object.assign(document.createElement('input'), { type: 'file', accept: '.json,application/json' });
-      f.onchange = async () => { try { await importProgress(await f.files[0].text()); toast('ההתקדמות נטענה.'); } catch { toast('זה לא קובץ גיבוי של האפליקציה.'); } };
+      f.onchange = async () => { try { setOwn(await importProgress(await f.files[0].text())); toast('ההתקדמות נטענה.'); } catch { toast('זה לא קובץ גיבוי של האפליקציה.'); } };
       f.click();
     }
   };
@@ -315,7 +325,7 @@ async function doubts() {
 }
 
 // ---------- routes ----------
-const TABS = [['#/', 'ear', 'היום'], ['#/read', 'book', 'קריאה'], ['#/path', 'path', 'מסלול'], ['#/settings', 'gear', 'הגדרות']];
+const TABS = [['#/', 'ear', 'היום'], ['#/words', 'cards', 'מילים'], ['#/read', 'book', 'קריאה'], ['#/path', 'path', 'מסלול'], ['#/settings', 'gear', 'הגדרות']];
 function swap(fn) {
   leave?.();
   closeSheet();
@@ -330,11 +340,12 @@ function route() {
   if (inSession()) { if (h !== '#/play') { history.pushState({ play: 1 }, '', '#/play'); askStop(); } return; }
   if ((!settings.ready || !settings.key || !settings.voice) && h !== '#/setup') { location.replace('#/setup'); return; }
   if (h === '#/play') { location.replace('#/'); return; }
-  const page = h.split('/')[1];
-  nav.hidden = page === 'setup';
+  const [, page, sub] = h.split('/');
+  nav.hidden = page === 'setup' || (page === 'words' && !!sub && sub !== 'all');
   nav.innerHTML = `<div>${TABS.map(([u, i, t]) => `<a href="${u}" ${u === (page === 'ask' || page === 'compare' ? '#/' : `#/${page}`) ? 'aria-current="page"' : ''}>${icon(i)}${t}</a>`).join('')}</div>`;
   swap(() => ({
     setup: () => setup(app, () => { prepare(); location.hash = '#/'; }), read: () => (h.split('/')[2] ? readPage(app, h.split('/')[2]) : readIndex(app)),
+    words: () => (sub === 'cards' ? cards(app, route) : sub === 'all' ? wordList(app) : GAMES.some((g) => g.id === sub) ? game(app, sub, route) : wordsHome(app, (items) => play({ day: null, steps: [{ type: 'words', items }], minutes: 3 }))),
     path, settings: settingsPage, ask: askPage, compare: () => compare(app),
   })[page]?.() ?? (page ? undefined : home()));
 }
@@ -368,7 +379,7 @@ try {
   await loadWeek(1);
   await loadTalk(1).catch((e) => note('talk', e.message));
   // the first week is enough to go on with when the rest is not on the phone yet
-  try { await loadWeek(2); await loadTalk(2); } catch (e) { note('course', e.message); }
+  try { await loadWeek(2); await loadTalk(2); await loadBank(); } catch (e) { note('course', e.message); }
   await studio.init();
   booted = true;
   route();

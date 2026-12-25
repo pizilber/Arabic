@@ -4,7 +4,8 @@
 קובצי המקור לא נשמרים במאגר. RAW היא התיקייה שבה הם נמצאים:
   words/  ההקלטות מתוך sounds-1.zip עד sounds-3.zip של https://github.com/Anna023000/OpenLevantine (מקורן ב-Wikimedia Commons)
   talk/   קטעי השיחה של SHAMS, https://huggingface.co/datasets/shams-nlp/shams, קובץ wav לכל seg_id
-הרצה: RAW=/path python3 content/build_voices.py"""
+הרצה: RAW=/path python3 content/build_voices.py
+עם NEW=1 מוכנות רק ההקלטות שעוד לא קיימות ב-docs/voices."""
 import hashlib, json, os, pathlib, re, subprocess, sys
 import numpy as np
 
@@ -75,7 +76,7 @@ def main():
         keep.add(name)
         path = out / name
         raw = [r if isinstance(r, list) else [r] for r in ([c['raw']] if isinstance(c['raw'], str) else c['raw'])]
-        if RAW.name and all((RAW / r[0]).exists() for r in raw):
+        if not (os.environ.get('NEW') and path.exists()) and RAW.name and all((RAW / r[0]).exists() for r in raw):
             x = np.concatenate([piece(*r) for r in raw])
             if 'to' in c:
                 x = x[int(c['from'] * SR):int(c['to'] * SR)]

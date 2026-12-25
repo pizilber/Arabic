@@ -1,7 +1,7 @@
 from harness import *
 serve(); mic_file('/tmp/mic.wav'); g = Google(); g.speed = 1.6
 ok = lambda name, v: print(('PASS ' if v else 'FAIL ') + name)
-pages = ('#/', '#/read', '#/read/w1.p4', '#/read/w1.d3', '#/ask', '#/path', '#/settings', '#/setup')
+pages = ('#/words', '#/words/all', '#/words/cards', '#/words/minute', '#/words/pairs', '#/words/catch', '#/', '#/read', '#/read/w1.p4', '#/read/w1.d3', '#/ask', '#/path', '#/settings', '#/setup')
 with sync_playwright() as p:
     for tag, size, dark in (('dark', (393, 800), True), ('small', (320, 568), False)):
         ctx, page = open_app(p, g, dark=dark, size=size, user_dir=f'/tmp/prof-{tag}'); seed(page, mode='voice', knows=True)

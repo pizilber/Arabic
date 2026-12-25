@@ -78,7 +78,7 @@ export function talkClips(p) {
     ...f.map((x) => ar(x, 'word')), ...f.map((x) => he(x.he, 'word')), he(p.intro, 'long'), he(p.q, 'long'), he(p.a, 'long'),
   ];
 }
-export const itemClips = (x) => [ar(x, x.kind === 'w' || x.kind === 'f' ? 'word' : 'long'), he(x.he, 'word')];
+export const itemClips = (x) => { const size = 'wfv'.includes(x.kind) ? 'word' : 'long'; return [ar(x, size), he(x.he, size)]; };
 
 // Words of a passage as single recordings, for tapping while reading
 export function wordClip(token) {

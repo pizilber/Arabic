@@ -18,6 +18,10 @@ const I = {
   path: '<path d="M5 20c6 0 3-8 8-8s2-8 6-8"/><circle cx="5" cy="20" r="1.6"/><circle cx="19" cy="4" r="1.6"/>',
   gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>',
   ask: '<path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 .9-1 1.7M12 17.5v.01"/><circle cx="12" cy="12" r="9.5"/>',
+  cards: '<rect x="3.5" y="7.5" width="12" height="13" rx="2.5"/><path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V17"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  pic: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 3.5 3 3-2.5 4.5 4"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  pairs: '<rect x="3.5" y="4" width="7" height="7" rx="2"/><rect x="13.5" y="13" width="7" height="7" rx="2"/><path d="M10.5 7.5h4a2.5 2.5 0 0 1 2.5 2.5v3"/>',
+  bricks: '<rect x="3.5" y="13" width="8" height="6" rx="1.5"/><rect x="13.5" y="13" width="7" height="6" rx="1.5"/><rect x="8" y="5" width="9" height="6" rx="1.5"/>', gap: '<path d="M4 8h16M4 16h3M17 16h3"/><path d="M9 18h6" stroke-width="3"/>',
   yes: '<path d="M5 13l4.5 4.5L19 7"/>', no: '<path d="M6 12h12"/>', back: '<path d="M9 5l7 7-7 7"/>', flag: '<path d="M6 21V4h11l-2 4 2 4H6"/>',
 };
 // Something finished, or not reached yet: one line that opens

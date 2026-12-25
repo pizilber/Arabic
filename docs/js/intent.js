@@ -29,11 +29,13 @@ export function command(text) {
 }
 
 // For single word forms: he said exactly the meaning, give or take the article and filler words
-export function sameMeaning(text, meaning) {
-  const skip = new Set(['אה', 'אמ', 'אמם', 'אז', 'זה', 'כאילו', 'כלומר', 'אולי']);
+// card: a word of the bank. Its meanings may be separated by a full stop too, and a verb may come with "he"
+export function sameMeaning(text, meaning, card = false) {
+  const skip = new Set(['אה', 'אמ', 'אמם', 'אז', 'זה', 'כאילו', 'כלומר', 'אולי', ...(card ? ['הוא'] : [])]);
+  if (card) { skip.delete(meaning); meaning = meaning.replace(/גם:/g, ''); }
   const bones = (s) => plainHe(s).split(' ').filter((x) => x && !skip.has(x)).map((x) => (x.length > 3 ? x.replace(/^ה/, '') : x)).join(' ');
   const said = bones(text);
-  return !!said && [meaning, ...meaning.split(',')].some((m) => bones(m) === said);
+  return !!said && [meaning, ...meaning.split(card ? /[,.()]/ : ',')].some((m) => bones(m) === said);
 }
 
 // Who is it about, in the order of speaking? Two transcripts that disagree on this cannot both be right

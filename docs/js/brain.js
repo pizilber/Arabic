@@ -29,8 +29,9 @@ const JUDGE_SCHEMA = {
     score: { type: 'integer', enum: [0, 1, 2] },
     say: { type: 'string', description: 'Hebrew feedback to read aloud, or an empty string' },
     best: { type: 'integer', enum: [1, 2] },
+    missed: { type: 'array', items: { type: 'string' }, description: 'Arabic words he missed, copied from the item' },
   },
-  required: ['kind', 'score', 'say', 'best'],
+  required: ['kind', 'score', 'say', 'best', 'missed'],
 };
 
 const JUDGE = `You are the examiner in a listening app. ${LEARNER}
@@ -61,6 +62,8 @@ Judge the transcripts as they stand. Never credit him with something that is wri
 "best": the number of the transcript that makes more sense as something he would say, 1 when there is only one.
 
 "say": with score 2 an empty string. With score 1 or 0, at most 14 Hebrew words that name exactly what he missed or mixed up. The app plays the full translation right after, so do not repeat it and do not praise. For any other kind, an empty string.
+
+"missed": for an answer or dont_know on a whole sentence, the Arabic words whose meaning did not come through in what he said, each copied exactly as it is written in the item, at most four, the most important first. With score 2, and for anything else, an empty list.
 ${SPOKEN}`;
 
 const list = (f) => (f ?? []).map((x) => `${x.ar} = ${x.he}`).join('; ');
@@ -92,7 +95,7 @@ export function hear(wav, signal, enough = () => false) {
 // onHeard gets the transcript as soon as it exists.
 // earlier: what was heard the first time, when he was asked to repeat because the listeners disagreed.
 export async function judge(item, wav, { signal, tries = 0, onHeard, earlier = null } = {}) {
-  const exact = (t) => item.kind === 'w' && sameMeaning(t, item.he);
+  const exact = (t) => (item.kind === 'w' || item.kind === 'v') && sameMeaning(t, item.he, item.kind === 'v');
   const order = (t) => (exact(t) ? null : command(t));
   const all = (await hear(wav, signal, (t) => !!order(t))).filter((t) => plainHe(t));
   onHeard?.(all);
@@ -107,7 +110,7 @@ export async function judge(item, wav, { signal, tries = 0, onHeard, earlier = n
       const p = exact(t) ? [] : persons(t); // "you drink" and "she drinks" can both be right
       return p.length > 0 && me.length > 0 && (p.at(-1) !== me.at(-1) || (me.length > 1 && p.length > 1 && p[0] !== me[0]));
     });
-    if (!clash) return done(right, 'answer', 2);
+    if (!clash || item.kind === 'v') return done(right, 'answer', 2);
     return earlier ? done(right, 'answer', 1.5) : done(right, 'unclear');
   }
 
@@ -116,6 +119,8 @@ export async function judge(item, wav, { signal, tries = 0, onHeard, earlier = n
     about = `He heard this passage: ${item.s.map((x) => x.ar).join(' ')}\nMeaning: ${item.s.map((x) => x.he).join(' ')}\nHe was then asked in Hebrew: ${item.q}\nA good answer: ${item.a}\nJudge only whether he answered the question. Partial lists count as 1.`;
   } else if (item.kind === 'w') {
     about = `He heard one word form: ${item.ar}\nMeaning: ${item.he}\n${item.day.judge ?? 'The point of the drill is the attached ending, so the right word with the wrong person or a missing ending is 1.'}`;
+  } else if (item.kind === 'v') {
+    about = `He heard one word: ${item.ar}\nMeaning: ${item.he}\n${item.v ? 'It is a verb in its dictionary form, literally "he did". The right verb in any tense or person, or as an infinitive, is 2.\n' : ''}One right meaning out of several is 2, and so is a close synonym. A word that is only from the same field is 0.`;
   } else {
     about = `He heard: ${item.ar}\nMeaning: ${item.he}\nForms worth noticing: ${list(item.f)}`;
   }
@@ -157,7 +162,7 @@ ${SPOKEN}`;
 export function explain({ text, item, signal }) {
   const now = item?.day?.week ?? currentWeek();
   const known = weeks.filter((w) => w.week <= now.week).flatMap((w) => Object.entries(w.gloss)).map(([a, h]) => `${a}=${h.split('.')[0]}`).join(', ');
-  const about = item ? `He is asking while working on this ${item.kind === 'w' ? 'form' : 'sentence'}: ${item.ar ?? item.s.map((x) => x.ar).join(' ')}\nMeaning: ${item.he ?? item.s.map((x) => x.he).join(' ')}\nCourse notes: ${item.n ?? ''} ${list(item.f)}\n` : '';
+  const about = item ? `He is asking while working on this ${{ w: 'form', v: 'word' }[item.kind] ?? 'sentence'}: ${item.ar ?? item.s.map((x) => x.ar).join(' ')}\nMeaning: ${item.he ?? item.s.map((x) => x.he).join(' ')}\nCourse notes: ${item.n ?? ''} ${list(item.f)}\n` : '';
   return reason('explain', {
     system: EXPLAIN, schema: PARTS, signal, timeout: 40000, level: 'low',
     prompt: `This week he is learning ${now.focus ?? 'attached endings'}.\nWords he knows: ${known}\n${about}His question: ${text}`,

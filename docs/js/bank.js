@@ -1,0 +1,188 @@
+// The word bank: the words of the lessons, common new words and his own lists. How well he knows each word, and what to study now.
+import { kv, progress, saveProgress, settings } from './store.js';
+import { bare, WORD, byId, days, talks, arKey, itemClips } from './content.js';
+import { today, state, currentDay, partDone } from './srs.js';
+import { next, gaps } from './memory.js';
+import { studio } from './studio.js';
+
+export const bank = new Map();
+export const LEVELS = ['חדשה', 'בלמידה', 'מוכרת', 'ידועה'];
+export const started = () => Object.keys(progress.words).length > 0;
+const mine = new Map(); // the plain spelling of his own words
+let forms = {}; // every form in the texts of the course, and the word it belongs to
+let own = [], uses = null;
+
+const plain = (s) => bare(s).replace(/[؟!.,،\s]+/g, ' ').trim();
+
+export async function loadBank() {
+  const j = await (await fetch('data/words.json')).json();
+  forms = j.tok;
+  for (const w of j.w) bank.set(w.id, Object.assign(w, { kind: 'v' }));
+  setOwn(await kv.get('bank'));
+}
+export const ownWords = () => own;
+export function setOwn(list) {
+  for (const w of own) if (bank.get(w.id)?.own) bank.delete(w.id); else delete bank.get(w.id)?.mine;
+  mine.clear();
+  own = Array.isArray(list) ? list : [];
+  own.forEach(join);
+}
+function join(w) {
+  const known = bank.get(w.id);
+  if (known) known.mine = true; else bank.set(w.id, { ...w, kind: 'v', own: true });
+  const p = plain(w.ar);
+  if (!mine.has(p)) mine.set(p, w.id);
+  uses = null;
+}
+
+// The word behind a form in a text, if it has a card
+export const idOf = (token) => forms[bare(token)] ?? mine.get(bare(token)) ?? null;
+export const wordsIn = (x) => [...new Set([...x.ar.matchAll(WORD)].map((m) => idOf(m[0])).filter((id) => bank.has(id)))];
+
+// Sentences of the course in which a word appears, the short ones first
+export function usesOf(id) {
+  if (!uses) {
+    uses = new Map();
+    for (const x of byId.values()) if (x.kind === 's' || x.kind === 'l') for (const i of wordsIn(x)) uses.has(i) ? uses.get(i).push(x) : uses.set(i, [x]);
+    for (const l of uses.values()) l.sort((a, b) => a.ar.length - b.ar.length);
+  }
+  return uses.get(id) ?? [];
+}
+const met = (x) => (x.kind === 'l' || !x.day ? partDone(x.part) || !!state(x.id) : !!state(x.id));
+// A sentence to remember the word by: one he has already met, or the one that comes with the word.
+// Sentences that are still ahead are not shown, because there he is to understand them by himself
+export function example(w) {
+  return usesOf(w.id).find(met) ?? (w.ex ? { id: `${w.id}:ex`, kind: 'x', ar: w.ex, he: w.exhe, src: w.src } : null);
+}
+export const metUses = (id) => usesOf(id).filter(met);
+// In how many of the sentences he has heard with this word did he understand
+export function inSentences(id) {
+  const l = usesOf(id).filter((x) => state(x.id)?.n);
+  return { all: l.length, ok: l.filter((x) => state(x.id).h.at(-1) >= 1.5).length };
+}
+
+// ---------- how well ----------
+export const level = (id) => { const m = progress.words[id]; return !m ? 0 : m.s < 7 ? 1 : m.s < 30 ? 2 : 3; };
+export function levels() {
+  const n = [0, 0, 0, 0];
+  for (const id of bank.keys()) n[level(id)]++;
+  return n;
+}
+const since = (m, t) => (m ? Math.max(0, t - m.at) : 0);
+export const choices = (id, t = today()) => gaps(progress.words[id] ?? null, since(progress.words[id], t));
+
+// g: 1 very hard, 2 hard, 3 medium, 4 easy
+export function grade(id, g, t = today()) {
+  const m = progress.words[id] ?? null, n = next(m, g, since(m, t)), round = (x) => Math.round(x * 1000) / 1000;
+  progress.words[id] = {
+    s: round(n.s), d: round(n.d), at: t, due: t + choices(id, t)[g - 1], n: (m?.n ?? 0) + 1, l: (m?.l ?? 0) + (m && g === 1 && t > m.at ? 1 : 0),
+    first: m?.first ?? t, ...(m ? (m.easy ? { easy: 1 } : {}) : g === 4 ? { easy: 1 } : {}),
+  };
+  delete progress.want[id];
+  return progress.words[id];
+}
+// Only listened to, without an answer: the schedule stays, but next time other words come first
+export function listened(id) { const m = progress.words[id]; if (m) m.ear = today(); }
+// He knows it already: only an occasional check. After: days until the first one
+export function know(id, after = 14 + Math.floor(Math.random() * 14), t = today()) {
+  progress.words[id] = { s: 20, d: 5, at: t + after - 20, due: t + after, n: 0, l: 0, first: 0 };
+  delete progress.want[id];
+}
+// Sooner than planned: he missed it inside a sentence, got it wrong in a game, or asked for it
+export function sooner(id, day = today()) {
+  const m = progress.words[id];
+  if (m) m.due = Math.min(m.due, day);
+  progress.want[id] = today();
+}
+export function missedIn(x, tokens) {
+  const here = new Set(wordsIn(x));
+  const ids = [...new Set((tokens ?? []).map((t) => idOf(String(t).trim())))].filter((id) => here.has(id));
+  ids.forEach((id) => sooner(id));
+  return ids;
+}
+
+// ---------- what now ----------
+export function dueWords(t = today()) {
+  return Object.entries(progress.words).filter(([id, m]) => m.due <= t && bank.has(id))
+    .sort(([a, x], [b, y]) => (progress.want[b] ? 1 : 0) - (progress.want[a] ? 1 : 0) || x.due - y.due || x.s - y.s).map(([id]) => bank.get(id));
+}
+// How many new words are still open for today. Words that he already knew do not count
+export const newLeft = (t = today()) => Math.max(0, settings.newWords - Object.values(progress.words).filter((m) => m.first === t && !m.easy).length);
+
+// New words, in the order in which they help: missed in a sentence, today's lesson, earlier lessons, his own list, common words, small words
+export function freshWords(max = 500) {
+  const out = new Set(), late = new Set();
+  const add = (id) => { const w = bank.get(id); if (w && !progress.words[id]) (w.l === 2 && !progress.want[id] ? late : out).add(id); };
+  Object.keys(progress.want).forEach(add);
+  const now = currentDay(), at = now ? days.indexOf(now) + 1 : days.length, part = talks.flatMap((t) => t.p).find((p) => !partDone(p));
+  if (now) [...now.s, ...now.part.s].forEach((x) => wordsIn(x).forEach(add));
+  if (part) part.s.forEach((x) => wordsIn(x).forEach(add));
+  for (const x of [...days.slice(0, at).flatMap((d) => [...d.s, ...d.part.s]), ...talks.flatMap((t) => t.p).filter(partDone).flatMap((p) => p.s)]) wordsIn(x).forEach(add);
+  for (const w of own) add(w.id);
+  for (const w of bank.values()) if (w.l === 1) add(w.id);
+  return [...out, ...late].slice(0, max).map((id) => bank.get(id));
+}
+
+// One round of cards: what is due, with a new word after every three
+export function round(size = 20) {
+  const fresh = freshWords(newLeft()), old = dueWords().slice(0, Math.max(size - fresh.length, 8)), out = [];
+  while (old.length || fresh.length) { out.push(...old.splice(0, 3)); if (fresh.length) out.push(fresh.shift()); }
+  return out;
+}
+// The words of the hands-free session. He has to have started with the cards first, or a word he knows would count as new
+export function forSession(n = settings.earWords) {
+  if (!n || !started()) return [];
+  const has = (w) => studio.have.has(arKey(w)), fresh = freshWords(newLeft()).filter(has).slice(0, Math.max(1, Math.round(n / 4))), old = dueWords().filter(has).sort((a, b) => (progress.words[a.id].ear ?? 0) - (progress.words[b.id].ear ?? 0)).slice(0, n - fresh.length), out = [];
+  while (old.length || fresh.length) { out.push(...old.splice(0, 3)); if (fresh.length) out.push(fresh.shift()); }
+  return out;
+}
+// Recordings for today and tomorrow. The meanings are heard only in the hands-free session, which takes a few words at a time
+export function bankClips(t = today()) {
+  const fresh = freshWords(Math.max(6, settings.newWords * 2)), old = dueWords(t + 1).slice(0, 40), near = [...old.slice(0, 12), ...fresh.slice(0, 4)], ex = (l) => l.map(example).filter(Boolean);
+  return [...[...old, ...fresh, ...ex(fresh), ...ex(old.slice(0, 12))].map((x) => itemClips(x)[0]), ...[...near, ...ex(near)].map((x) => itemClips(x)[1])];
+}
+
+// ---------- his own words ----------
+const HE = /[\u05D0-\u05EA]/, AR = /[\u0621-\u064A]/;
+// A list of words as text: one word a line, Arabic and Hebrew with a tab, "=" or ";" between them. Anki exports look like this too
+export function readList(text) {
+  if (/^\s*\{/.test(text)) {
+    const j = JSON.parse(text);
+    if (j.app !== 'arabic' || !Array.isArray(j.words)) throw new Error('not a word list');
+    return j.words.filter((w) => w.ar && w.he && w.id);
+  }
+  const out = [], tidy = (s) => s.replace(/<[^>]*>|\[sound:[^\]]*\]|&nbsp;/g, ' ').replace(/^["'\s]+|["'\s]+$/g, '').replace(/\s+/g, ' ');
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    const sep = ['\t', '=', ';', ' – ', ' - '].find((s) => line.includes(s)), c = line.split(sep ?? '\t').map(tidy).filter(Boolean), a = c.find((x) => AR.test(x) && !HE.test(x)), h = c.find((x) => HE.test(x) && !AR.test(x));
+    if (a && h) out.push(entry(a, h));
+  }
+  return out;
+}
+export function entry(a, he) {
+  const [ar, x] = a.split(/\s*[–/،]\s*/), id = idOf(ar) ?? `m:${plain(ar)}`;
+  return { id, ar, he, ...(x && x !== ar ? { x } : {}) };
+}
+// how: 'know' for words he already knows, 'learn' for new ones
+export async function addOwn(list, how) {
+  const t = today(), fresh = [];
+  for (const w of list) {
+    if (!own.some((o) => o.id === w.id)) { own.push(w); join(w); }
+    if (!progress.words[w.id]) fresh.push(w.id);
+  }
+  // the checks are spread over the coming weeks, in no special order
+  if (how === 'know') {
+    const span = Math.max(14, Math.ceil(fresh.length / 20));
+    fresh.map((id) => [Math.random(), id]).sort(([a], [b]) => a - b).forEach(([, id], i) => know(id, 1 + (i % span), t));
+  }
+  await kv.set('bank', own);
+  await saveProgress();
+  return { all: list.length, fresh: fresh.length };
+}
+export async function dropOwn(id) {
+  setOwn(own.filter((w) => w.id !== id));
+  delete progress.words[id];
+  delete progress.want[id];
+  await kv.set('bank', own);
+  await saveProgress();
+}

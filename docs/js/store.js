@@ -30,9 +30,9 @@ export const clips = table('clips');
 
 const DEFAULTS = {
   key: '', voice: null, style: '', heVoice: 'Charon', heSpeech: 'auto', mode: 'voice',
-  rate: 1, slow: 0.75, think: 'normal', mic: '', clean: false, awake: true, vowels: false, ready: false, knows: false, claudeKey: '', claudeFast: false, skipReal: [],
+  rate: 1, slow: 0.75, think: 'normal', mic: '', clean: false, awake: true, vowels: false, ready: false, knows: false, claudeKey: '', claudeFast: false, skipReal: [], newWords: 6, earWords: 8, pairs: 'ear',
 };
-const EMPTY = { items: {}, reads: {}, days: {}, parts: {}, log: [], asks: [], voices: {}, voiceNotes: {} };
+const EMPTY = { items: {}, reads: {}, days: {}, parts: {}, log: [], asks: [], voices: {}, voiceNotes: {}, words: {}, want: {}, best: {} };
 
 export const settings = { ...DEFAULTS };
 export const progress = structuredClone(EMPTY);
@@ -47,14 +47,17 @@ export function saveSettings(patch = {}) {
 }
 export const saveProgress = () => kv.set('progress', structuredClone(progress));
 
-export function exportProgress() {
-  return JSON.stringify({ app: 'arabic', v: 1, at: new Date().toISOString(), progress }, null, 1);
+// words: his own lists, which are kept apart from the progress
+export function exportProgress(words) {
+  return JSON.stringify({ app: 'arabic', v: 2, at: new Date().toISOString(), progress, words }, null, 1);
 }
 export async function importProgress(text) {
   const d = JSON.parse(text);
   if (d.app !== 'arabic' || !d.progress?.items) throw new Error('bad file');
   Object.assign(progress, structuredClone(EMPTY), d.progress);
   await saveProgress();
+  await kv.set('bank', d.words ?? []);
+  return d.words ?? [];
 }
 
 // Rolling technical log the user can copy when something misbehaves. Never contains a key.

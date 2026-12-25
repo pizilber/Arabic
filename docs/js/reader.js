@@ -2,11 +2,13 @@
 import { settings, saveSettings, progress, saveProgress, clips } from './store.js';
 import { weeks, days, talks, byId, arKey, wordClip, meaning, itemClips, WORD } from './content.js';
 import { currentWeek, partDone } from './srs.js';
-import { $, esc, ar, icon, fold, mixed, tappable, sheet, closeSheet, toast, trouble, when } from './ui.js';
+import { $, esc, ar, icon, fold, mixed, tappable, sheet, closeSheet, toast, trouble, when, count } from './ui.js';
 import { player } from './player.js';
 import { studio, dropReal } from './studio.js';
 import { real } from './real.js';
 import { origin, voiceOf } from './origin.js';
+import { bank, idOf, level, LEVELS, sooner, entry, addOwn, wordsIn, started } from './bank.js';
+import { wordRow, wordSheet } from './words.js';
 
 // 1: understood from the text alone. 0.5: he had also played the sound. 0: not yet
 const mark = (id) => progress.reads[id];
@@ -66,9 +68,15 @@ export function readPage(app, id) {
       <div class="bar" style="margin-bottom:12px"><button class="btn small" data-act="play">${icon('play')} השמעה</button>
         <button class="btn small" data-act="vowels" aria-pressed="${settings.vowels}">${settings.vowels ? 'בלי ניקוד' : 'עם ניקוד'}</button>
         ${p ? `<button class="btn small" data-act="all" aria-pressed="${all}">${all ? 'בלי פירוש' : 'עם פירוש'}</button>` : ''}</div>
+      ${unknown()}
       ${p ? `<p class="src" style="margin-bottom:6px">${esc(origin(p))}</p>${story()}` : d.s.map(line).join('')}
       ${p ? question() : ''}
       ${nxt ? `<p style="margin-top:22px"><a class="btn" href="#/read/${nxt.id}">${p ? `ל${name(nxt)}` : `ל${nxt.week === d.week ? '' : `שבוע ${nxt.week.week}, `}יום ${nxt.n}`}</a></p>` : ''}`;
+  };
+  // words of this passage that he has not studied yet, once he uses the cards
+  const unknown = () => {
+    const l = started() ? [...new Set(lines.flatMap(wordsIn))].map((i) => bank.get(i)).filter((w) => !level(w.id) && w.l !== 2) : [];
+    return l.length ? fold(count(l.length, 'מילה חדשה אחת כאן', 'מילים חדשות כאן'), `<div class="in"><div class="rows">${l.map(wordRow).join('')}</div><button class="btn small" data-act="learnall" style="width:100%">${icon('cards')} להתחיל ${l.length > 1 ? 'איתן' : 'איתה'} בכרטיסים</button></div>`) : '';
   };
   const story = () => (all
     ? p.s.map((x) => `<div class="line"><div class="text" lang="ar" dir="rtl" data-line="${x.id}">${tappable(x.ar, settings.vowels)}</div><p class="he">${esc(x.he)}</p>${x.n ? `<p class="soft">${mixed(x.n)}</p>` : ''}</div>`).join('')
@@ -101,9 +109,12 @@ export function readPage(app, id) {
   app.onclick = async (e) => {
     const w = e.target.closest('[data-w]');
     if (w) { halt(); return word(w, byId.get(w.closest('[data-line]').dataset.line), (x) => { played.add(x.id); if (p) played.add(p.id); }); }
+    const row = e.target.closest('[data-word]');
+    if (row) { halt(); return wordSheet(row.dataset.word, draw); }
     const b = e.target.closest('[data-act]');
     if (!b) return;
     const { act, id: i } = b.dataset;
+    if (act === 'learnall') { app.querySelectorAll('.fold [data-word]').forEach((x) => sooner(x.dataset.word)); await saveProgress(); toast('הוספתי לתחילת התור של המילים החדשות.'); return; }
     if (act === 'play') return playAll();
     if (act === 'one') { halt(); played.add(i); return playItem(itemClips(byId.get(i))[0]); }
     if (act === 'vowels') await saveSettings({ vowels: !settings.vowels });
@@ -136,10 +147,11 @@ function neighbours(token, item) {
 }
 
 function word(el, item, heard) {
-  const t = el.dataset.w;
+  const t = el.dataset.w, id = idOf(t), known = id && progress.words[id];
   el.classList.add('on');
   sheet(`<p class="src">הקול: ${esc(voiceOf({ ar: t }))}</p><div class="word" lang="ar" dir="rtl">${esc(t)}</div><p style="font-size:20px">${mixed(meaning(t) || 'אין פירוש שמור למילה הזאת.')}</p>
     <div class="two"><button class="btn" data-act="w">${icon('play')} המילה</button><button class="btn" data-act="s">${icon('play')} המשפט</button></div>
+    <button class="btn small" data-act="learn" style="width:100%">${icon('cards')} ${known ? `${LEVELS[level(id)]}. לחזור עליה היום` : 'ללמוד את המילה'}</button>
     <div id="more"><button class="btn quiet" data-act="he">פירוש המשפט</button></div>`,
   async (a) => {
     if (a === 'w') {
@@ -149,6 +161,12 @@ function word(el, item, heard) {
     }
     if (a === 's') { heard(item); playItem(itemClips(item)[0]); }
     if (a === 'he') $('#more').innerHTML = `<p>${esc(item.he)}</p>`;
+    if (a === 'learn') {
+      const own = id ? null : entry(t, meaning(t).replace(/\s*\([^)]*\)/g, '').split('. ')[0]);
+      if (own?.he) await addOwn([own], 'learn');
+      if (id || own.he) { sooner(id ?? own.id); await saveProgress(); toast(known ? 'היא תחזור היום בכרטיסים.' : 'היא ראשונה בתור של המילים החדשות.'); }
+      closeSheet();
+    }
   }, () => el.classList.remove('on'));
 }
 

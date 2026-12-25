@@ -58,8 +58,8 @@ with sync_playwright() as p:
     until(page, "T.at(-1).includes('done')", 60000); page.click('[data-leave]')
 
     # a speaker who was taken out of the app
-    page.evaluate("async ()=>{const m=await import('/Arabic/js/store.js'),r=await m.kv.get('real');r['ar:قديم']='s-174.mp3?1';await m.kv.set('real',r);await m.clips.set('ar:قديم',{key:'ar:قديم',lang:'ar',text:'قديم',say:'قديم',real:'s-174.mp3?1',wav:new Blob(['x'])})}")
-    page.goto(URL); page.reload(); page.wait_for_selector('.sign'); page.wait_for_timeout(500); ok('his recordings leave the phone too', 'ar:قديم' not in kv(page, 'clips') and 'ar:قديم' not in kv(page)['real'])
+    page.evaluate("async ()=>{const m=await import('/Arabic/js/store.js'),r=await m.kv.get('real');r['ar:قدماء']='s-174.mp3?1';await m.kv.set('real',r);await m.clips.set('ar:قدماء',{key:'ar:قدماء',lang:'ar',text:'قدماء',say:'قدماء',real:'s-174.mp3?1',wav:new Blob(['x'])})}")
+    page.goto(URL); page.reload(); page.wait_for_selector('.sign'); page.wait_for_timeout(500); ok('his recordings leave the phone too', 'ar:قدماء' not in kv(page, 'clips') and 'ar:قدماء' not in kv(page)['real'])
     # everything done
     page.evaluate(BEHIND, [10, 1, 10]); page.reload(); says(page, 'שבוע 2 הושלם'); page.screenshot(path='/tmp/w_done.png')
     for u in ('#/path', '#/read', '#/settings'): page.goto(URL + u); page.wait_for_selector('h1'); page.wait_for_timeout(300)

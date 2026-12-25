@@ -7,6 +7,7 @@ import { studio } from './studio.js';
 import { real } from './real.js';
 import { judge, explain, hear } from './brain.js';
 import { record, openDay, today, currentWeek } from './srs.js';
+import { grade, example, missedIn, listened } from './bank.js';
 
 export async function sayParts(parts, signal) {
   const ar = parts.filter((p) => p.lang === 'ar').map((p) => ({ key: arKey({ ar: p.text }), lang: 'ar', text: p.text, size: 'long' }));
@@ -37,6 +38,7 @@ export class Session extends EventTarget {
   scores = new Map();
   before = new Map(); // progress as it was, so a wrong mark can be taken back
   last = null; // the item that was marked before the current one
+  words = new Set(); // words he missed inside a sentence, which now come sooner as cards
   alive = true;
   deaf = 0; // items in a row without hearing him at all
   cmd = null;
@@ -108,7 +110,7 @@ export class Session extends EventTarget {
       if (this.view.voice && !settings.knows && main.length) { await this.announce(phrases.how); if (this.alive) saveSettings({ knows: true }); }
       for (const s of main) {
         if (s.day) await openDay(s.day);
-        await this.announce(s.type === 'drill' ? s.day.intro : s.type === 'new' ? (said || main.length > 1 ? phrases.new : '') : phrases.review);
+        await this.announce(s.type === 'drill' ? s.day.intro : s.type === 'new' ? (said || main.length > 1 ? phrases.new : '') : s.type === 'words' ? phrases.words : phrases.review);
         said = true;
         if (s.type === 'drill') await this.bare(s.items);
         await this.run(s.items, s.type);
@@ -168,7 +170,11 @@ export class Session extends EventTarget {
 
   // Takes back a mark, so that the item can be marked again
   async undo(item, type) {
-    if (type === 'retry') progress.items[item.id]?.h.pop();
+    if (item.kind === 'v') {
+      const was = this.before.get(item.id);
+      if (was) progress.words[item.id] = structuredClone(was); else delete progress.words[item.id];
+      if (type !== 'retry') this.scores.delete(item);
+    } else if (type === 'retry') progress.items[item.id]?.h.pop();
     else {
       const was = this.before.get(item.id);
       if (was) progress.items[item.id] = structuredClone(was); else delete progress.items[item.id];
@@ -257,6 +263,7 @@ export class Session extends EventTarget {
       return;
     }
     if (good && !fresh) return sleep(500, sig);
+    if (item.kind === 'v') return this.tellWord(item, res, sig);
     if (!good) {
       if (res.say) await player.he(res.say, { signal: sig, live: true });
       await player.he(item.he, { signal: sig });
@@ -279,6 +286,19 @@ export class Session extends EventTarget {
     await sleep(450, sig);
   }
 
+  // The meaning, the word again slowly, and then the word inside a sentence
+  async tellWord(item, res, sig) {
+    const x = example(item), clip = async (key, rate = 1) => { await player.clip(key, { rate: rate * settings.rate, signal: sig }); await sleep(250, sig); };
+    if (res.say) await player.he(res.say, { signal: sig, live: true });
+    await player.he(item.he, { signal: sig });
+    await clip(arKey(item), settings.slow);
+    if (x && studio.have.has(arKey(x)) && (res.score !== null || !progress.words[item.id])) {
+      await clip(arKey(x));
+      await player.he(x.he, { signal: sig });
+    }
+    await clip(arKey(item));
+  }
+
   // With res it starts from the explanation, as if that had been the outcome.
   // Returns 'back' or 'wrong' when the previous item is wanted first; this one is then not marked.
   async one(item, type, res = null) {
@@ -299,7 +319,7 @@ export class Session extends EventTarget {
           next = this.view.voice ? 'answer' : 'gap';
         } else if (stage === 'gap') {
           this.set({ phase: 'wait' });
-          await sleep(item.kind === 'p' ? 6000 : item.kind === 'w' ? 2200 : 3600, sig);
+          await sleep(item.kind === 'p' ? 6000 : item.kind === 'w' || item.kind === 'v' ? 2200 : 3600, sig);
           res ??= { score: null, say: '' };
           next = 'tell';
         } else if (stage === 'answer') {
@@ -335,13 +355,14 @@ export class Session extends EventTarget {
           this.set({ trouble: null });
           got = { ...r, kind: r.kind ?? 'answer', score: Math.max(0, Math.min(2, Number(r.score) || 0)) };
           if (got.kind !== 'unclear') earlier = null;
+          if (item.kind === 's' && got.kind !== 'unclear') for (const id of missedIn(item, got.missed)) this.words.add(id);
           next = 'got';
         } else if (stage === 'got') {
           const k = got.kind;
           if (k === 'answer') {
             res = { ...got, score: got.score === 2 && plays > 1 ? 1.5 : got.score };
             next = 'tell';
-          } else if (k === 'dont_know' && plays === 1 && item.kind !== 'p') { rate = slow; next = 'hear'; }
+          } else if (k === 'dont_know' && plays === 1 && item.kind !== 'p' && !(item.kind === 'v' && !progress.words[item.id])) { rate = slow; next = 'hear'; } // hearing a brand new word again would not help
           else if (k === 'dont_know' || k === 'translate') { res = { ...got, score: 0 }; next = 'tell'; }
           else if (k === 'again') { rate = 1; next = 'hear'; }
           else if (k === 'slow') { rate = slow; next = 'hear'; }
@@ -433,7 +454,12 @@ export class Session extends EventTarget {
   async score(item, type, score) {
     this.last = { item, type, score };
     if (type !== 'retry') this.scores.set(item, score);
-    if (item.kind === 'p') { if (this.alive || score !== null) progress.parts[item.id] = { at: Date.now(), score }; } else if (type === 'retry') {
+    if (item.kind === 'p') { if (this.alive || score !== null) progress.parts[item.id] = { at: Date.now(), score }; } else if (item.kind === 'v') {
+      if (score !== null) {
+        this.before.set(item.id, structuredClone(progress.words[item.id]));
+        grade(item.id, score === 2 ? 3 : score > 0 ? 2 : 1);
+      } else if (this.alive) listened(item.id);
+    } else if (type === 'retry') {
       if (score !== null) { const it = progress.items[item.id]; if (it) it.h = [...it.h, score].slice(-12); }
     } else if (this.alive || score !== null) {
       this.before.set(item.id, structuredClone(progress.items[item.id]));

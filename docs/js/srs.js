@@ -1,6 +1,7 @@
 // When each item comes back. Boxes grow the gap after a first-hearing success and shrink it after a miss.
 import { progress, saveProgress } from './store.js';
 import { days, talks, byId } from './content.js';
+import { forSession } from './bank.js';
 
 export const GAPS = [1, 1, 3, 7, 14, 30, 60];
 const DAY = 86400000;
@@ -64,13 +65,16 @@ export function plan({ early = false } = {}) {
   const steps = [];
   const words = due(['w']).slice(0, 6), reviews = due(['s']).slice(0, take ? 8 : 16);
   if (words.length + reviews.length) steps.push({ type: 'review', items: [...words, ...reviews] });
+  // the words come just before the sentences that need them
+  const cards = forSession();
+  if (cards.length) steps.push({ type: 'words', items: cards });
   const drill = take?.drill.filter((x) => !state(x.id)) ?? [];
   if (drill.length) steps.push({ type: 'drill', day: take, items: drill });
   if (take && fresh(take).length) steps.push({ type: 'new', day: take, items: fresh(take) });
   if (take && !partDone(take.part)) steps.push({ type: 'story', day: take, items: [take.part] });
   const part = talkPart(t);
   if (part) steps.push({ type: 'talk', part, items: [...part.s.filter((x) => !state(x.id)), part] });
-  const sec = { drill: 11, review: 20, new: 46, story: 150, talk: 46 };
+  const sec = { words: 12, drill: 11, review: 20, new: 46, story: 150, talk: 46 };
   return { day: take, waiting: d && !take ? d : null, steps, minutes: Math.max(1, Math.round(steps.reduce((s, x) => s + x.items.length * sec[x.type], 0) / 60)) };
 }
 

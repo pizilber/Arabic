@@ -8,3 +8,4 @@ python3 build_week1.py
 python3 build_week2.py
 python3 build_talk2.py
 python3 build_voices.py   # ועכשיו גם הריאיון השני
+python3 build_words.py    # מאגר המילים, לפי כל הטקסטים

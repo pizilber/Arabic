@@ -1,13 +1,16 @@
 // The session screen: a blank tile that fills in once you have answered.
-import { settings } from './store.js';
+import { settings, progress } from './store.js';
 import { Session } from './session.js';
 import { $, esc, ar, icon, star, sheet, closeSheet, toast, trouble, count } from './ui.js';
 import { arKey } from './content.js';
 import { origin } from './origin.js';
+import { bank, example } from './bank.js';
+import { today } from './srs.js';
+import { wordRow, wordSheet } from './words.js';
 import { player } from './player.js';
 import { soundsWrong } from './reader.js';
 
-const WHAT = { drill: 'מילה', review: 'חזרה', new: 'משפט חדש', retry: 'עוד סיבוב', story: 'סיפור', talk: 'ריאיון אמיתי' };
+const WHAT = { words: 'מילה מהמאגר', drill: 'מילה', review: 'חזרה', new: 'משפט חדש', retry: 'עוד סיבוב', story: 'סיפור', talk: 'ריאיון אמיתי' };
 
 export let session = null;
 
@@ -72,6 +75,10 @@ function inside(v) {
     if (v.line >= 0) return `${ar(it.s[v.line].ar)}<p class="he">${esc(it.s[v.line].he)}</p>`;
     return `<p class="soft">${esc(it.q)}</p><p class="he"><b>${esc(it.a)}</b></p>${said(v)}`;
   }
+  if (it.kind === 'v') {
+    const x = example(it);
+    return `${it.p ? `<div class="pic" aria-hidden="true">${it.p}</div>` : ''}${ar(it.ar)}<p class="he">${esc(it.he)}</p>${said(v)}${x ? `<div class="focus"><span>${ar(x.ar)}${esc(x.he)}</span></div>` : ''}`;
+  }
   return `${ar(it.ar)}<p class="he">${esc(it.he)}</p>${said(v)}${it.f && it.kind === 's' ? `<div class="focus">${it.f.map((f) => `<span><bdi lang="ar">${esc(f.ar)}</bdi> ${esc(f.he)}</span>`).join('')}</div>` : ''}`;
 }
 const said = (v) => `${v.result?.say ? `<p class="say">${esc(v.result.say)}</p>` : ''}${v.result?.heard ? `<p class="said">אמרת: ${esc(v.result.heard)}</p>` : ''}`;
@@ -97,15 +104,24 @@ function keysOf(v) {
 function finish(s, leave) {
   const app = $('#app');
   document.body.classList.remove('full');
-  const all = [...s.scores].filter(([it]) => it.kind !== 'p'), judged = all.filter(([, v]) => v !== null), good = judged.filter(([, v]) => v === 2).length;
-  const missed = judged.filter(([, v]) => v < 1.5).map(([it]) => it);
-  app.innerHTML = `<div class="gap"><h1>${s.finished ? 'סיימת להיום' : 'עצרת באמצע'}</h1>
-    ${judged.length ? `<p>הבנת ${good} מתוך ${judged.length} בשמיעה ראשונה.</p>` : all.length ? `<p>שמעת ${count(all.length, 'פריט אחד', 'פריטים')}.</p>` : '<p>עוד לא עברת על אף משפט.</p>'}
+  const every = [...s.scores].filter(([it]) => it.kind !== 'p'), all = every.filter(([it]) => it.kind !== 'v'), judged = all.filter(([, v]) => v !== null), good = judged.filter(([, v]) => v === 2).length;
+  const missed = judged.filter(([, v]) => v < 1.5).map(([it]) => it), cards = every.filter(([it, v]) => it.kind === 'v' && v !== null), lost = cards.filter(([, v]) => v < 1.5).map(([it]) => it);
+  // a word that is new today was not forgotten
+  const isNew = (w) => progress.words[w.id]?.first === today(), old = cards.filter(([it]) => !isNew(it)).length, gone = lost.filter((w) => !isNew(w)), fresh = lost.filter(isNew), only = s.plan.steps.every((x) => x.type === 'words');
+  const later = [...new Set([...s.words].map((id) => bank.get(id)))].filter((w) => w && !lost.includes(w));
+  app.innerHTML = `<div class="gap"><h1>${s.finished ? (only ? 'סיימת סיבוב' : 'סיימת להיום') : 'עצרת באמצע'}</h1>
+    ${judged.length ? `<p>הבנת ${good} מתוך ${judged.length} בשמיעה ראשונה.</p>` : all.length ? `<p>שמעת ${count(all.length, 'פריט אחד', 'פריטים')}.</p>` : every.length ? '' : '<p>עוד לא עברת על אף משפט.</p>'}
+    ${old ? `<p>זכרת ${old - gone.length} מתוך ${count(old, 'מילה אחת', 'מילים')}.</p>` : ''}${fresh.length ? `<p>${count(fresh.length, 'מילה חדשה אחת', 'מילים חדשות')}.</p>` : ''}
     ${missed.length ? `<section><h2>חוזר בפעם הבאה</h2><div class="rows">${missed.map((it) => `<button class="row" data-play="${it.id}"><span>${ar(it.ar)}<small>${esc(it.he)}</small></span>${icon('play')}</button>`).join('')}</div></section>` : ''}
-    <button class="btn main" data-leave>חזרה למסך הראשי</button></div>`;
+    ${gone.length ? `<section><h2>מילים שלא זכרת</h2><div class="rows">${gone.map(wordRow).join('')}</div></section>` : ''}
+    ${fresh.length ? `<section><h2>מילים חדשות</h2><div class="rows">${fresh.map(wordRow).join('')}</div></section>` : ''}
+    ${later.length ? `<section><h2>מילים שהתפספסו במשפטים</h2><p class="soft">הן מחכות לך בכרטיסים של היום.</p><div class="rows">${later.map(wordRow).join('')}</div></section>` : ''}
+    <button class="btn main" data-leave>${only ? 'חזרה למילים' : 'חזרה למסך הראשי'}</button></div>`;
   app.onclick = (e) => {
     const p = e.target.closest('[data-play]');
     if (p) player.clip(arKey(missed.find((x) => x.id === p.dataset.play)), { rate: settings.rate });
+    const w = e.target.closest('[data-word]');
+    if (w) wordSheet(w.dataset.word);
     if (e.target.closest('[data-leave]')) leave();
   };
   session = null;

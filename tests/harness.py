@@ -83,7 +83,9 @@ class Google:
             self.blind.append(said)
             key = [c['data'] for c in body['input'] if c['type'] == 'audio'][0] if not gen else 'gen' + str(len(self.blind))
             if key != self.clip:   # both listeners get the same recording
-                self.clip, self.pending = key, (self.judge(body) if self.judge else {'heard': 'הבנתי את המשפט הזה', 'kind': 'answer', 'score': 2, 'say': ''})
+                self.clip, self.pending = key, None
+                self.pending = self.judge(body) if self.judge else {'heard': 'הבנתי את המשפט הזה', 'kind': 'answer', 'score': 2, 'say': ''}
+            while self.pending is None: r.frame.page.wait_for_timeout(20)   # the other listener's request is still asking the test
             text = self.pending['heard'] if 'transcribe' in m else self.pending.get('heard2', self.pending['heard'])
             if 'transcribe' not in m: text = json.dumps({'text': text}, ensure_ascii=False)
             if gen: return send({'candidates': [{'content': {'parts': [{'text': text}]}}]})
@@ -99,7 +101,7 @@ class Google:
         else:
             assert not any(c['type'] == 'audio' for c in body['input']), 'the judge must not get the recording'
             assert self.pending['heard'] in body['input'][0]['text'], 'the judge must get the transcript'
-            ans = {**{k: self.pending[k] for k in ('kind', 'score', 'say')}, 'best': self.pending.get('best', 1)}; self.judged += 1; self.last = body['input'][0]['text']
+            ans = {**{k: self.pending[k] for k in ('kind', 'score', 'say')}, 'best': self.pending.get('best', 1), 'missed': self.pending.get('missed', [])}; self.judged += 1; self.last = body['input'][0]['text']
         if gen: return send({'candidates': [{'content': {'parts': [{'text': 'hm', 'thought': True}, {'text': '```json\n' + json.dumps(ans, ensure_ascii=False) + '\n```'}]}}]})
         return send({'id': 'i2', 'status': 'completed', 'steps': [{'type': 'thought'}, {'type': 'model_output', 'content': [{'type': 'text', 'text': json.dumps(ans, ensure_ascii=False)}]}]})
 

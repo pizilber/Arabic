@@ -61,6 +61,7 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
   async 'a word form counts only when the ending is right'() {
     for (const d of content.days) for (const x of d.drill) { assert.ok(sameMeaning(x.he, x.he), x.he); for (const y of d.drill) if (y !== x) for (const m of [y.he, ...y.he.split(',')]) assert.ok(!sameMeaning(m, x.he), `${m} / ${x.he}`); }
     assert.ok(sameMeaning('אה, עבודה שלי', 'העבודה שלי')); assert.ok(sameMeaning('אצלנו', 'יש לנו, אצלנו')); assert.ok(!sameMeaning('שוב פעם', 'העבודה שלי')); assert.ok(!sameMeaning('', 'העבודה שלי')); assert.ok(!sameMeaning('העבודה', 'העבודה שלי'));
+    assert.ok(sameMeaning('הוא לקח', 'לקח', true)); assert.ok(sameMeaning('צעק', 'בכה. גם: צעק', true)); assert.ok(sameMeaning('זה', 'זה', true)); assert.ok(!sameMeaning('הוא', 'לקח', true));
   },
   'two transcripts that disagree on who is meant are noticed'() {
     assert.notDeepEqual(persons('העבודה שלי'), persons('העבודה שלו')); assert.deepEqual(persons('העבודה שלנו'), persons('ההורים שלנו')); assert.deepEqual(persons('העבודה'), []); assert.notDeepEqual(persons('איתי'), persons('איתו'));
@@ -126,6 +127,58 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
     assert.ok(verbs.length > 40 && verbs.every((c) => c.size === 'word' && ['I', 'you', 'he', 'we'].includes(c.who) && content.bare(c.full) !== c.full)); assert.ok(!w1.days.some((d) => content.dayClips(d).some((c) => c.who)));
     // every word can be tapped for its meaning
     for (const d of content.days) for (const x of [...d.s, ...d.part.s]) for (const t of x.ar.match(content.WORD)) assert.ok(content.meaning(t), t);
+  },
+  // the reference comes from ts-fsrs, the published implementation. Each step: days since the last answer, the answer, stability, difficulty, days until the next
+  async 'words are scheduled like the published FSRS-6'() {
+    const m = await import('../docs/js/memory.js');
+    for (const q of JSON.parse(readFileSync(at('fixture_fsrs.json')))) {
+      let w = null;
+      for (const [days, g, stab, diff] of q) { w = m.next(w, g, days); assert.ok(Math.abs(w.s - stab) < 1e-3 * Math.max(1, stab), `${w.s} ${stab}`); assert.ok(Math.abs(w.d - diff) < 1e-3, `${w.d} ${diff}`); }
+    }
+    for (const w of [null, { s: 0.2, d: 6 }, { s: 5, d: 5 }, { s: 200, d: 1 }]) for (const days of [0, 1, 7, 90]) { const [again, hard, good, easy] = m.gaps(w, days); assert.ok(again === 0 && hard >= 1 && hard < good && good < easy, `${hard} ${good} ${easy}`); }
+  },
+  async 'the word bank follows the lessons'() {
+    const real = Date.now, b = await import('../docs/js/bank.js'), { settings } = await import('../docs/js/store.js');
+    await b.loadBank().catch(() => {}); // his own lists live in the browser
+    Object.assign(progress, { items: {}, parts: {}, days: {}, words: {}, want: {} });
+    let now = new Date(2026, 11, 23, 21, 0).getTime();
+    Date.now = () => now;
+    const day = srs.today(), d1 = content.days[0];
+    for (const w of b.bank.values()) {
+      assert.ok(w.ar && w.he, w.id); assert.ok(!/[\u0600-\u06FF]/.test(w.he) && !/[\u05D0-\u05EA]/.test(w.ar + (w.x ?? '')), w.id);
+      const [a, h] = content.itemClips(w); assert.equal(a.size, 'word'); assert.ok(a.key.startsWith('ar:') && h.key === `he:${w.he}`);
+      for (const m of [w.he, ...w.he.split(/[,.]/)].map((t) => t.replace('גם:', ''))) if (m.trim()) assert.ok(sameMeaning(m, w.he, true), `${w.id} ${m}`);
+      if (w.l === 1) { assert.ok(w.ex && w.exhe); assert.equal(command(w.exhe), null, w.exhe); }
+    }
+    // common words that he does not meet in the lessons come after those that he does
+    const order = b.freshWords(), first = b.wordsIn(d1.s[0]).map((id) => b.bank.get(id)).filter((w) => !w.l);
+    assert.ok(first.length && first.every((w) => order.indexOf(w) < 8), order.slice(0, 8).map((w) => w.ar).join(' ')); assert.ok(order.findIndex((w) => w.l === 1) > 20); assert.ok(order.findIndex((w) => w.l === 2) > order.findLastIndex((w) => w.l === 1));
+    // a later day is not given away
+    const today = new Set([...d1.s, ...d1.part.s, ...content.talks[0].p[0].s].flatMap(b.wordsIn)), later = content.days[6].s.flatMap(b.wordsIn).filter((id) => !today.has(id) && !b.bank.get(id).l); assert.ok(later.length && later.every((id) => !order.includes(b.bank.get(id))));
+    // new words a day. One that he already knew does not count
+    assert.equal(b.newLeft(), settings.newWords); b.grade(order[0].id, 3); b.grade(order[1].id, 4); assert.equal(b.newLeft(), settings.newWords - 1);
+    assert.equal(b.level(order[0].id), 1); assert.equal(b.level(order[1].id), 2); assert.equal(progress.words[order[1].id].due, day + 8);
+    // very hard: again today, and after a right answer tomorrow
+    b.grade(order[2].id, 1); assert.deepEqual(b.dueWords().map((w) => w.id), [order[2].id]); b.grade(order[2].id, 3); assert.ok(progress.words[order[2].id].due > day); assert.equal(b.dueWords().length, 0);
+    // a word that was missed inside a sentence comes first, whether he has studied it or not
+    const x = content.byId.get('w1.d1.s4'), ids = b.wordsIn(x), token = (id) => x.ar.match(content.WORD).find((t) => b.idOf(t) === id), old = ids.find((id) => !b.bank.get(id).l), other = b.freshWords(40).at(-1);
+    b.know(old, 20); assert.equal(b.dueWords().length, 0);
+    assert.deepEqual(b.missedIn(x, [token(old), 'مش هون', 'لا شيء']), [old]); assert.equal(b.dueWords()[0].id, old);
+    b.sooner(other.id); assert.equal(b.freshWords()[0], other); b.grade(other.id, 2); assert.ok(!progress.want[other.id]);
+    now += 864e5; assert.equal(b.newLeft(), settings.newWords); assert.equal(b.round().filter((w) => !progress.words[w.id]).length, settings.newWords);
+    // every form in the texts leads to a word that exists
+    for (const s of content.byId.values()) if (s.kind === 's' || s.kind === 'l') for (const t of s.ar.match(content.WORD)) { const id = b.idOf(t); if (id) assert.ok(b.bank.has(id), `${t} ${id}`); }
+    assert.equal(b.idOf('عالشغل'), 'شغل'); assert.equal(b.idOf('لازم'), 'لازم'); assert.equal(b.idOf('معنا'), 'مع'); assert.equal(b.idOf('رامي'), null);
+    Date.now = real;
+  },
+  async 'a list of words is read from different files'() {
+    const b = await import('../docs/js/bank.js'), one = (t) => b.readList(t).map((w) => [w.ar, w.he, w.x]);
+    assert.deepEqual(one('שולחן\tطاولة\nكلب\tכלב'), [['طاولة', 'שולחן', undefined], ['كلب', 'כלב', undefined]]);
+    assert.deepEqual(one('#separator:tab\n<b>كتاب</b> [sound:x.mp3]\tספר&nbsp;\ttag'), [['كتاب', 'ספר', undefined]]);
+    assert.deepEqual(one('صاحب – صحاب = חבר\r\nيا ريت; הלוואי'), [['صاحب', 'חבר', 'صحاب'], ['يا ريت', 'הלוואי', undefined]]);
+    assert.deepEqual(one('hello\n\nשלום'), []); assert.throws(() => b.readList('{"a":1}'));
+    // a word that is already in the bank keeps its own card
+    assert.equal(b.readList('بيت = בית')[0].id, 'بيت'); assert.equal(b.readList('طاولة = שולחן')[0].id, 'm:طاولة');
   },
 };
 let bad = 0;

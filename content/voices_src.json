@@ -31,6 +31,10 @@
 "tf": {
 "he": "דוברת פלסטינית, מתוך ריאיון",
 "by": "LangMedia"
+},
+"aseel2": {
+"he": "דוברת מעמאן",
+"by": "Aseel Abdulrahman"
 }
 },
 "clips": [
@@ -2251,6 +2255,2687 @@
 "p": "muhammad",
 "raw": "words/c516887030d8dba1625d.mp3",
 "src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D8%A7%D9%85%D9%84.wav"
+},
+{
+"id": "w-8bcb2c8481",
+"ar": "أُخْت",
+"p": "khalil",
+"raw": "words/8bcb2c84819a04d4d36f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D9%8F%D8%AE%D8%AA.wav"
+},
+{
+"id": "w-113c7369ef",
+"ar": "أَبو",
+"p": "khalil",
+"raw": "words/113c7369ef0ae0d9775d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A3%D8%A8%D9%88.wav"
+},
+{
+"id": "w-1453656368",
+"ar": "وَلَد",
+"p": "mahmoud",
+"raw": "words/1453656368d862907dbb.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%88%D9%84%D8%AF.wav"
+},
+{
+"id": "w-63b4c066f5",
+"ar": "بِنْت",
+"p": "mahmoud",
+"raw": "words/63b4c066f54207e79b7d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%A8%D9%86%D8%AA.wav"
+},
+{
+"id": "w-d187700517",
+"ar": "جوز",
+"p": "khalil",
+"raw": "words/d1877005177e3dfe3d1c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AC%D9%88%D8%B2.wav"
+},
+{
+"id": "w-a3844dc1d6",
+"ar": "مَرَة",
+"p": "mahmoud",
+"raw": "words/a3844dc1d6214ba6467c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%85%D8%B1%D8%A9.wav",
+"t": "مَرَة"
+},
+{
+"id": "w-c74d67dc10",
+"ar": "صاحِب",
+"p": "mahmoud",
+"raw": "words/c74d67dc10bad434855d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B5%D8%A7%D8%AD%D8%A8.wav"
+},
+{
+"id": "w-aecc3b933c",
+"ar": "زَميل",
+"p": "muhammad",
+"raw": "words/aecc3b933c49ceba1c05.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B2%D9%85%D9%8A%D9%84.wav"
+},
+{
+"id": "w-4f8cf77c1e",
+"ar": "ضيف",
+"p": "amman",
+"raw": "words/4f8cf77c1e5a0ee66d12.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%B6%D9%8A%D9%81.wav"
+},
+{
+"id": "w-85e941c997",
+"ar": "طالِب",
+"p": "muhammad",
+"raw": "words/85e941c9972e3237cb3f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B7%D8%A7%D9%84%D8%A8.wav"
+},
+{
+"id": "w-76860e95d7",
+"ar": "شَخْص",
+"p": "mahmoud",
+"raw": "words/76860e95d7cc3aa5351c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B4%D8%AE%D8%B5.wav"
+},
+{
+"id": "w-62010635f1",
+"ar": "حَدا",
+"p": "basil",
+"raw": "words/62010635f18a8f32eafd.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Basil_(AdrianAbdulBaha)-%D8%AD%D8%AF%D8%A7.wav"
+},
+{
+"id": "w-153aeb2614",
+"ar": "ليل",
+"p": "aseel",
+"raw": "words/153aeb261419dfc02b6c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D9%84%D9%8A%D9%84.wav"
+},
+{
+"id": "w-e0f773e06e",
+"ar": "بيت",
+"p": "amman",
+"raw": "words/e0f773e06ea779891890.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%A8%D9%8A%D8%AA.wav"
+},
+{
+"id": "w-b74d78e3e3",
+"ar": "دار",
+"p": "amman",
+"raw": "words/b74d78e3e321aa0d2520.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%AF%D8%A7%D8%B1.wav"
+},
+{
+"id": "w-7d0d26b121",
+"ar": "أوضَة",
+"p": "khalil",
+"raw": "words/7d0d26b121d8908a88fb.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D9%8F%D9%88%D8%B6%D8%A9.wav"
+},
+{
+"id": "w-f0185488c8",
+"ar": "مَكْتَب",
+"p": "muhammad",
+"raw": "words/f0185488c8c3a308dd95.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%83%D8%AA%D8%A8.wav"
+},
+{
+"id": "w-8ee30e3f8d",
+"ar": "نادي",
+"p": "muhammad",
+"raw": "words/8ee30e3f8d61d91aeab6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%86%D8%A7%D8%AF%D9%8A.wav"
+},
+{
+"id": "w-3fd649d550",
+"ar": "مَحَطَّة",
+"p": "amman",
+"raw": "words/3fd649d550f00974bd22.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D9%85%D8%AD%D8%B7%D9%91%D8%A9.wav"
+},
+{
+"id": "w-cedda8c6da",
+"ar": "شارِع",
+"p": "amman",
+"raw": "words/cedda8c6da2e90fa10a7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%B4%D8%A7%D8%B1%D8%B9.wav"
+},
+{
+"id": "w-5c643519b0",
+"ar": "صَحْرا",
+"p": "muhammad",
+"raw": "words/5c643519b0ac4be251a3.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B5%D8%AD%D8%B1%D8%A7.wav"
+},
+{
+"id": "w-85ebf97b45",
+"ar": "دِنْيا",
+"p": "muhammad",
+"raw": "words/85ebf97b453b7255e770.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AF%D9%86%D9%8A%D8%A7.wav"
+},
+{
+"id": "w-09c8ef955b",
+"ar": "باص",
+"p": "amman",
+"raw": "words/09c8ef955b8a83ec1d10.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%A8%D8%A7%D8%B5.wav"
+},
+{
+"id": "w-c12d59ef10",
+"ar": "سَيّارَة",
+"p": "amman",
+"raw": "words/c12d59ef10ab1624db26.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9.wav"
+},
+{
+"id": "w-808e526f5b",
+"ar": "طَيّارَة",
+"p": "amman",
+"raw": "words/808e526f5b08da01d3b1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%B7%D9%8A%D9%91%D8%A7%D8%B1%D8%A9.wav"
+},
+{
+"id": "w-bbef8bacdc",
+"ar": "سير",
+"p": "muhammad",
+"raw": "words/bbef8bacdc0a1af9a6d9.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D9%8A%D8%B1.wav"
+},
+{
+"id": "w-739caf4403",
+"ar": "مَهْرَجان",
+"p": "khalil",
+"raw": "words/739caf440354eff8ecfd.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%85%D9%8E%D9%87%D8%B1%D9%8E%D8%AC%D8%A7%D9%86.wav"
+},
+{
+"id": "w-a75c09d02f",
+"ar": "صوت",
+"p": "aseel2",
+"raw": "words/a75c09d02f19af4222c8.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Aseel_Abdulrahman_(AdrianAbdulBaha)-%D8%B5%D9%88%D9%91%D8%AA.wav"
+},
+{
+"id": "w-23568cfc30",
+"ar": "مَوْضوع",
+"p": "muhammad",
+"raw": "words/23568cfc30f497c5773c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%88%D8%B6%D9%88%D8%B9.wav"
+},
+{
+"id": "w-d4325285b8",
+"ar": "شَكْل",
+"p": "muhammad",
+"raw": "words/d4325285b8481445e86c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D9%83%D9%84.wav"
+},
+{
+"id": "w-473e25a6b7",
+"ar": "إِجِر",
+"p": "khalil",
+"raw": "words/473e25a6b7cb753541e5.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A5%D8%AC%D8%B1.wav"
+},
+{
+"id": "w-931210e234",
+"ar": "زيتون",
+"p": "ibrahim",
+"raw": "words/931210e234ad3d541897.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%B2%D9%8A%D8%AA%D9%88%D9%86.wav"
+},
+{
+"id": "w-f93a517e4a",
+"ar": "حُمُّص",
+"p": "muhammad",
+"raw": "words/f93a517e4a154a6bc7d5.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AD%D9%85%D9%91%D8%B5.wav"
+},
+{
+"id": "w-0af660e1fa",
+"ar": "عَدَس",
+"p": "khalil",
+"raw": "words/0af660e1fae786d1dd4d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B9%D8%AF%D8%B3.wav"
+},
+{
+"id": "w-348cf92f21",
+"ar": "مِشْمِش",
+"p": "ibrahim",
+"raw": "words/348cf92f21988ca9f0f6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D9%85%D8%B4%D9%85%D8%B4.wav"
+},
+{
+"id": "w-8ad4b4a298",
+"ar": "لوز",
+"p": "khalil",
+"raw": "words/8ad4b4a298abfa2f1728.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%84%D9%88%D8%B2.wav"
+},
+{
+"id": "w-04dacf31e2",
+"ar": "نَعْسان",
+"p": "khalil",
+"raw": "words/04dacf31e208d793d335.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%86%D9%8E%D8%B9%D8%B3%D8%A7%D9%86.wav"
+},
+{
+"id": "w-da2491e051",
+"ar": "قَليل",
+"p": "muhammad",
+"raw": "words/da2491e0518ffe66163e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%82%D9%84%D9%8A%D9%84.wav"
+},
+{
+"id": "w-9c28670861",
+"ar": "عادي",
+"p": "mahmoud",
+"raw": "words/9c28670861bf19ab5922.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B9%D8%A7%D8%AF%D9%8A.wav"
+},
+{
+"id": "w-6394931754",
+"ar": "عايِش",
+"p": "khalil",
+"raw": "words/6394931754bc1a2b3ff8.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B9%D8%A7%D9%8A%D8%B4.wav"
+},
+{
+"id": "w-0b064ef769",
+"ar": "سامِع",
+"p": "khalil",
+"raw": "words/0b064ef7695975ac6071.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D8%A7%D9%85%D8%B9.wav"
+},
+{
+"id": "w-e0794ee2d2",
+"ar": "أَوَّل",
+"p": "muhammad",
+"raw": "words/e0794ee2d28cb22a16ee.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D9%88%D9%84.wav"
+},
+{
+"id": "w-7dd98e2d58",
+"ar": "أَخَد",
+"p": "khalil",
+"raw": "words/7dd98e2d581b6a361895.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D8%AE%D9%8E%D8%AF.wav"
+},
+{
+"id": "w-5fd41567d2",
+"ar": "أَعْطى",
+"p": "khalil",
+"raw": "words/5fd41567d21ac711c160.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A3%D8%B9%D8%B7%D9%89.wav"
+},
+{
+"id": "w-adfeb8f537",
+"ar": "إِجا",
+"p": "khalil",
+"raw": "words/adfeb8f53719fa44d52c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A5%D8%AC%D8%A7.wav"
+},
+{
+"id": "w-61e523d77e",
+"ar": "راح",
+"p": "khalil",
+"raw": "words/61e523d77e5c5606c02f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B1%D8%A7%D8%AD.wav"
+},
+{
+"id": "w-e20d3c9d2a",
+"ar": "رَجَّع",
+"p": "khalil",
+"raw": "words/e20d3c9d2a0f7cf001ab.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B1%D9%8E%D8%AC%D9%8E%D9%91%D8%B9.wav",
+"t": "رَجَّع"
+},
+{
+"id": "w-a6c84d530e",
+"ar": "طِلِع",
+"p": "khalil",
+"raw": "words/a6c84d530ec1e9cae5f6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B7%D9%90%D9%84%D9%90%D8%B9.wav"
+},
+{
+"id": "w-cec0ecfcdf",
+"ar": "دَخَل",
+"p": "khalil",
+"raw": "words/cec0ecfcdf1af9e5ae83.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AF%D8%AE%D9%84.wav",
+"t": "دَخَل"
+},
+{
+"id": "w-c48edf4d18",
+"ar": "وِصِل",
+"p": "khalil",
+"raw": "words/c48edf4d1804c0a6541e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%88%D9%90%D8%B5%D9%90%D9%84.wav"
+},
+{
+"id": "w-2b17d011f2",
+"ar": "وَصَّل",
+"p": "khalil",
+"raw": "words/2b17d011f22e21d37b5f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%88%D9%8E%D8%B5%D9%8E%D9%91%D9%84.wav",
+"t": "وَصَّل"
+},
+{
+"id": "w-e0f67a60ea",
+"ar": "سافَر",
+"p": "khalil",
+"raw": "words/e0f67a60ea6842b62a9b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D8%A7%D9%81%D9%8E%D8%B1.wav"
+},
+{
+"id": "w-d085b0259a",
+"ar": "مَشى",
+"p": "khalil",
+"raw": "words/d085b0259a4eb823404d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%85%D8%B4%D9%89.wav"
+},
+{
+"id": "w-0903a1cfde",
+"ar": "فات",
+"p": "khalil",
+"raw": "words/0903a1cfde793b7bf30c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%81%D8%A7%D8%AA.wav"
+},
+{
+"id": "w-30f79edbee",
+"ar": "قام",
+"p": "khalil",
+"raw": "words/30f79edbee49b6d390c5.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%82%D8%A7%D9%85.wav"
+},
+{
+"id": "w-96621229ef",
+"ar": "نام",
+"p": "khalil",
+"raw": "words/96621229ef01ba6e0355.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%86%D8%A7%D9%85.wav"
+},
+{
+"id": "w-6cd596c10d",
+"ar": "شاف",
+"p": "khalil",
+"raw": "words/6cd596c10dd97637312e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B4%D8%A7%D9%81.wav"
+},
+{
+"id": "w-32a170a5ef",
+"ar": "حَكى",
+"p": "khalil",
+"raw": "words/32a170a5ef7b2b0b42bb.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AD%D9%83%D9%89.wav"
+},
+{
+"id": "w-ab117b4c88",
+"ar": "سَأَل",
+"p": "khalil",
+"raw": "words/ab117b4c88968a092f4d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D9%8E%D8%A3%D9%84.wav"
+},
+{
+"id": "w-f3626c9d1e",
+"ar": "عِرِف",
+"p": "khalil",
+"raw": "words/f3626c9d1e3e3a721a49.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B9%D9%90%D8%B1%D9%90%D9%81.wav"
+},
+{
+"id": "w-71e52a5ba3",
+"ar": "فِهِم",
+"p": "khalil",
+"raw": "words/71e52a5ba34b775949f9.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%81%D9%90%D9%87%D9%85.wav"
+},
+{
+"id": "w-00ad74c6ab",
+"ar": "نِسي",
+"p": "khalil",
+"raw": "words/00ad74c6ab85e3d30c0a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%86%D9%90%D8%B3%D9%8A.wav"
+},
+{
+"id": "w-a894ad53b9",
+"ar": "حَسّ",
+"p": "khalil",
+"raw": "words/a894ad53b93609419a31.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AD%D8%B3%D9%91.wav"
+},
+{
+"id": "w-2873c86383",
+"ar": "خاف",
+"p": "khalil",
+"raw": "words/2873c86383cf8d32dd18.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AE%D8%A7%D9%81.wav"
+},
+{
+"id": "w-3aa67d3751",
+"ar": "زِعِل",
+"p": "khalil",
+"raw": "words/3aa67d3751a8a2d2e40a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B2%D9%90%D8%B9%D9%90%D9%84.wav"
+},
+{
+"id": "w-1234d0e67a",
+"ar": "قِلِق",
+"p": "khalil",
+"raw": "words/1234d0e67a4eb4cb859a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%82%D9%90%D9%84%D9%90%D9%82.wav"
+},
+{
+"id": "w-f044b52d0a",
+"ar": "ضِحِك",
+"p": "khalil",
+"raw": "words/f044b52d0a0ea45343f5.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B6%D9%90%D8%AD%D9%90%D9%83.wav"
+},
+{
+"id": "w-f7586ecb9a",
+"ar": "جَنَّن",
+"p": "khalil",
+"raw": "words/f7586ecb9ae586333217.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AC%D9%8E%D9%86%D9%8E%D9%91%D9%86.wav"
+},
+{
+"id": "w-2923e9a072",
+"ar": "عَجَب",
+"p": "khalil",
+"raw": "words/2923e9a07209699a7624.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B9%D9%8E%D8%AC%D9%8E%D8%A8.wav"
+},
+{
+"id": "w-bdd51d610f",
+"ar": "عِمِل",
+"p": "khalil",
+"raw": "words/bdd51d610f1064611850.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B9%D9%90%D9%85%D9%90%D9%84.wav"
+},
+{
+"id": "w-85ff8a99a5",
+"ar": "اِشْتَغَل",
+"p": "khalil",
+"raw": "words/85ff8a99a5766b60b32b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D8%B4%D8%AA%D8%BA%D9%84.wav"
+},
+{
+"id": "w-e9989180f2",
+"ar": "دَرَس",
+"p": "khalil",
+"raw": "words/e9989180f2c063de1b10.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AF%D9%8E%D8%B1%D8%B3.wav"
+},
+{
+"id": "w-103f2c5e19",
+"ar": "تْعَلَّم",
+"p": "khalil",
+"raw": "words/103f2c5e191686c6f6e7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D8%B9%D9%8E%D9%84%D9%8E%D9%91%D9%85.wav"
+},
+{
+"id": "w-3c6302074c",
+"ar": "دَرَّب",
+"p": "khalil",
+"raw": "words/3c6302074ce6478dad3a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AF%D9%8E%D8%B1%D9%8E%D9%91%D8%A8.wav"
+},
+{
+"id": "w-9d973e99f1",
+"ar": "قَرا",
+"p": "khalil",
+"raw": "words/9d973e99f1b8d1c6d495.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%82%D8%B1%D8%A3.wav"
+},
+{
+"id": "w-cfd03ccb98",
+"ar": "تْخَرَّج",
+"p": "khalil",
+"raw": "words/cfd03ccb98857a92c2c2.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D8%AE%D9%8E%D8%B1%D9%8E%D9%91%D8%AC.wav"
+},
+{
+"id": "w-9d51f0881f",
+"ar": "رَبّى",
+"p": "khalil",
+"raw": "words/9d51f0881f6133fa0b26.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B1%D9%8E%D8%A8%D9%91%D9%89.wav"
+},
+{
+"id": "w-7c1985224a",
+"ar": "مات",
+"p": "khalil",
+"raw": "words/7c1985224aa68d2e6fcf.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%85%D8%A7%D8%AA.wav"
+},
+{
+"id": "w-8815c668e9",
+"ar": "ضاع",
+"p": "khalil",
+"raw": "words/8815c668e9c08400986d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B6%D8%A7%D8%B9.wav"
+},
+{
+"id": "w-ccf02c94d4",
+"ar": "طَبَخ",
+"p": "khalil",
+"raw": "words/ccf02c94d4afb21f6e28.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B7%D9%8E%D8%A8%D9%8E%D8%AE.wav"
+},
+{
+"id": "w-ce6c348804",
+"ar": "شِرِب",
+"p": "khalil",
+"raw": "words/ce6c3488043b848347af.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B4%D8%B1%D8%A8.wav"
+},
+{
+"id": "w-38dd6f1499",
+"ar": "زَرَع",
+"p": "khalil",
+"raw": "words/38dd6f14991b1b6985da.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B2%D9%8E%D8%B1%D9%8E%D8%B9.wav"
+},
+{
+"id": "w-9f0ad773bf",
+"ar": "لَقَّط",
+"p": "khalil",
+"raw": "words/9f0ad773bff5da3f7238.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%84%D9%8E%D9%82%D9%8E%D9%91%D8%B7.wav"
+},
+{
+"id": "w-8da7ac0372",
+"ar": "باع",
+"p": "khalil",
+"raw": "words/8da7ac03727975011c4c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D8%A7%D8%B9.wav"
+},
+{
+"id": "w-9b60ab6e5d",
+"ar": "جاب",
+"p": "khalil",
+"raw": "words/9b60ab6e5dda17ba4b43.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AC%D8%A7%D8%A8.wav"
+},
+{
+"id": "w-e713de0cd4",
+"ar": "حَمَّل",
+"p": "khalil",
+"raw": "words/e713de0cd48bfefba687.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AD%D9%8E%D9%85%D9%8E%D9%91%D9%84.wav"
+},
+{
+"id": "w-c5d2739821",
+"ar": "مِسِك",
+"p": "khalil",
+"raw": "words/c5d27398213df3c607cf.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%85%D8%B3%D9%83.wav"
+},
+{
+"id": "w-92dfc91bfe",
+"ar": "دَلّ",
+"p": "khalil",
+"raw": "words/92dfc91bfe2446236aa7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AF%D9%8E%D9%84%D9%91.wav"
+},
+{
+"id": "w-34438fd94c",
+"ar": "سَمّى",
+"p": "khalil",
+"raw": "words/34438fd94c5b784c9210.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D9%8E%D9%85%D9%91%D9%89.wav"
+},
+{
+"id": "w-b24a760dfa",
+"ar": "رَنّ",
+"p": "khalil",
+"raw": "words/b24a760dfa476bfc8832.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B1%D9%8E%D9%86%D9%91.wav"
+},
+{
+"id": "w-785c677d74",
+"ar": "اِتَّصَل",
+"p": "khalil",
+"raw": "words/785c677d747dd2dfd338.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D8%AA%D9%8E%D9%91%D8%B5%D9%8E%D9%84.wav"
+},
+{
+"id": "w-4d4dd5d831",
+"ar": "سَكَّر",
+"p": "khalil",
+"raw": "words/4d4dd5d831fe5a7d17d0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D9%8E%D9%83%D9%8E%D9%91%D8%B1.wav",
+"t": "سَكَّر"
+},
+{
+"id": "w-21fae03ab2",
+"ar": "بَلَّش",
+"p": "khalil",
+"raw": "words/21fae03ab23dd635a126.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D9%84%D9%91%D8%B4.wav"
+},
+{
+"id": "w-dec20d7b3a",
+"ar": "بَدا",
+"p": "khalil",
+"raw": "words/dec20d7b3a963586a973.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D8%AF%D8%A3.wav"
+},
+{
+"id": "w-198a687332",
+"ar": "اِسْتَنّى",
+"p": "khalil",
+"raw": "words/198a68733262451e626a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A5%D8%B3%D8%AA%D9%8E%D9%86%D9%91%D9%89.wav"
+},
+{
+"id": "w-6bb7e0bec6",
+"ar": "ساعَد",
+"p": "khalil",
+"raw": "words/6bb7e0bec60b1c90d939.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D8%A7%D8%B9%D9%8E%D8%AF.wav"
+},
+{
+"id": "w-67136005fc",
+"ar": "طَلَب",
+"p": "khalil",
+"raw": "words/67136005fcbad55947b7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B7%D9%8E%D9%84%D9%8E%D8%A8.wav"
+},
+{
+"id": "w-bef6e2e841",
+"ar": "غَنّى",
+"p": "khalil",
+"raw": "words/bef6e2e8414158618ace.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%BA%D9%8E%D9%86%D9%91%D9%89.wav"
+},
+{
+"id": "w-d2bdb7226a",
+"ar": "لِعِب",
+"p": "khalil",
+"raw": "words/d2bdb7226aa599087369.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%84%D8%B9%D8%A8.wav"
+},
+{
+"id": "w-88e3d5da1c",
+"ar": "باس",
+"p": "khalil",
+"raw": "words/88e3d5da1c5783b366c2.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D8%A7%D8%B3.wav"
+},
+{
+"id": "w-3dae8cdb45",
+"ar": "زار",
+"p": "khalil",
+"raw": "words/3dae8cdb453fa0ca709c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B2%D8%A7%D8%B1.wav"
+},
+{
+"id": "w-3c55fd5c06",
+"ar": "حاوَل",
+"p": "khalil",
+"raw": "words/3c55fd5c0694e0eb9579.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AD%D8%A7%D9%88%D9%8E%D9%84.wav"
+},
+{
+"id": "w-c16b1ded05",
+"ar": "شارَك",
+"p": "khalil",
+"raw": "words/c16b1ded05784bc3c96f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B4%D8%A7%D8%B1%D9%8E%D9%83.wav"
+},
+{
+"id": "w-e08adb76cc",
+"ar": "تْقَدَّم",
+"p": "khalil",
+"raw": "words/e08adb76cc7f4f7270e8.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D9%82%D9%8E%D8%AF%D9%8E%D9%91%D9%85.wav"
+},
+{
+"id": "w-3abc5881a9",
+"ar": "نِجِح",
+"p": "khalil",
+"raw": "words/3abc5881a967c6c84a20.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%86%D9%90%D8%AC%D9%90%D8%AD.wav"
+},
+{
+"id": "w-b0d275fc69",
+"ar": "وَقَّف",
+"p": "khalil",
+"raw": "words/b0d275fc693672d7f18d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%88%D9%82%D9%91%D9%81.wav"
+},
+{
+"id": "w-eaa7abc744",
+"ar": "قِدِر",
+"p": "khalil",
+"raw": "words/eaa7abc744a110f0828f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%82%D8%AF%D8%B1.wav"
+},
+{
+"id": "w-31467bf3e8",
+"ar": "رَدّ",
+"p": "khalil",
+"raw": "words/31467bf3e897aa40b5ec.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B1%D9%8E%D8%AF%D9%91.wav"
+},
+{
+"id": "w-eac5f2abde",
+"ar": "ساق",
+"p": "khalil",
+"raw": "words/eac5f2abdee3ab192d8e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D8%A7%D9%82.wav"
+},
+{
+"id": "w-4f5f70c860",
+"ar": "رَوَّح",
+"p": "khalil",
+"raw": "words/4f5f70c860206b65a642.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B1%D9%88%D9%91%D8%AD.wav",
+"t": "رَوَّح"
+},
+{
+"id": "w-61f6923db9",
+"ar": "روح",
+"p": "muhammad",
+"raw": "words/61f6923db92136ea678c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B1%D9%88%D8%AD.wav"
+},
+{
+"id": "w-919423e73f",
+"ar": "بال",
+"p": "khalil",
+"raw": "words/919423e73f5d2c2b8567.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D8%A7%D9%84.wav"
+},
+{
+"id": "w-05eead1bb8",
+"ar": "وِجِه",
+"p": "khalil",
+"raw": "words/05eead1bb84699a78b3b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%88%D8%AC%D9%87.wav"
+},
+{
+"id": "w-d90130ca85",
+"ar": "بَيَّن",
+"p": "khalil",
+"raw": "words/d90130ca8593e2ce366e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D9%8E%D9%8A%D9%8E%D9%91%D9%86.wav"
+},
+{
+"id": "w-27727d5862",
+"ar": "أَخير",
+"p": "muhammad",
+"raw": "words/27727d586263e3ca6e22.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D8%AE%D9%8A%D8%B1.wav"
+},
+{
+"id": "w-fedf6a5fe4",
+"ar": "مَرّ",
+"p": "khalil",
+"raw": "words/fedf6a5fe441b32ec5bd.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%85%D9%8E%D8%B1%D9%91.wav"
+},
+{
+"id": "w-341ff4a602",
+"ar": "شيكِل",
+"p": "muhammad",
+"raw": "words/341ff4a6027e2334459f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D9%8A%D9%83%D9%84.wav"
+},
+{
+"id": "w-159f0e1213",
+"ar": "جاي",
+"p": "khalil",
+"raw": "words/159f0e12137bb9aaa3aa.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AC%D8%A7%D9%8A.wav"
+},
+{
+"id": "w-c65e0949cf",
+"ar": "قَديم",
+"p": "muhammad",
+"raw": "words/c65e0949cfef7d4f190e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%82%D8%AF%D9%8A%D9%85.wav"
+},
+{
+"id": "w-aaf1ddb30b",
+"ar": "كَلام",
+"p": "muhammad",
+"raw": "words/aaf1ddb30bcaca9b2cd4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D9%84%D8%A7%D9%85.wav"
+},
+{
+"id": "w-956c28fb49",
+"ar": "وِقِع",
+"p": "khalil",
+"raw": "words/956c28fb498547baad7b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%88%D9%90%D9%82%D9%90%D8%B9.wav"
+},
+{
+"id": "w-ba3fa02391",
+"ar": "وَقَّع",
+"p": "khalil",
+"raw": "words/ba3fa023913f91179327.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%88%D9%8E%D9%82%D9%8E%D9%91%D8%B9.wav",
+"t": "وَقَّع"
+},
+{
+"id": "w-24f012c6fa",
+"ar": "شَعَر",
+"p": "muhammad",
+"raw": "words/24f012c6fa460a75d253.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D9%8E%D8%B9%D8%B1.wav"
+},
+{
+"id": "w-1517bc32d4",
+"ar": "حَزين",
+"p": "muhammad",
+"raw": "words/1517bc32d4b852350ec9.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AD%D8%B2%D9%8A%D9%86.wav"
+},
+{
+"id": "w-9a208ab7fa",
+"ar": "لْسان",
+"p": "muhammad",
+"raw": "words/9a208ab7fa72dff2aae2.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%84%D8%B3%D8%A7%D9%86.wav"
+},
+{
+"id": "w-372a68cf1f",
+"ar": "دَمّ",
+"p": "muhammad",
+"raw": "words/372a68cf1fedf6f47eba.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AF%D9%85%D9%91.wav"
+},
+{
+"id": "w-b2bc95a64a",
+"ar": "طِفِل",
+"p": "muhammad",
+"raw": "words/b2bc95a64a083b2a1be4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B7%D9%81%D9%84.wav"
+},
+{
+"id": "w-1cd3655e18",
+"ar": "عَريس",
+"p": "mahmoud",
+"raw": "words/1cd3655e18f90789ab2a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B9%D9%8E%D8%B1%D9%8A%D8%B3.wav"
+},
+{
+"id": "w-c164996d89",
+"ar": "صَلاة",
+"p": "khalil",
+"raw": "words/c164996d8906c9255b2e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B5%D9%84%D8%A7%D8%A9.wav"
+},
+{
+"id": "w-167d1c3deb",
+"ar": "صَدَّق",
+"p": "khalil",
+"raw": "words/167d1c3deb52e4cce3b4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B5%D9%8E%D8%AF%D9%8E%D9%91%D9%82.wav"
+},
+{
+"id": "w-68c3e7568e",
+"ar": "وَضِع",
+"p": "khalil",
+"raw": "words/68c3e7568ee81568bc8b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%88%D8%B6%D8%B9.wav"
+},
+{
+"id": "w-99c46a93af",
+"ar": "لَقى",
+"p": "khalil",
+"raw": "words/99c46a93afca4cb31887.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%84%D9%8E%D9%82%D9%89.wav"
+},
+{
+"id": "w-4594e8935e",
+"ar": "خَبَّر",
+"p": "khalil",
+"raw": "words/4594e8935ef0932580c1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AE%D9%8E%D8%A8%D9%8E%D9%91%D8%B1.wav"
+},
+{
+"id": "w-a531920ef1",
+"ar": "حَبِّة",
+"p": "khalil",
+"raw": "words/a531920ef11359eb6039.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AD%D8%A8%D9%91%D8%A9.wav"
+},
+{
+"id": "w-f8a02a2b9f",
+"ar": "سِنّ",
+"p": "muhammad",
+"raw": "words/f8a02a2b9f580e2f084b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D9%86%D9%91.wav"
+},
+{
+"id": "w-de43a952fb",
+"ar": "بَطِن",
+"p": "muhammad",
+"raw": "words/de43a952fb539eff684e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A8%D8%B7%D9%86.wav"
+},
+{
+"id": "w-e53fbb1e4c",
+"ar": "زَمان",
+"p": "aseel",
+"raw": "words/e53fbb1e4ceb264e85be.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%B2%D9%8E%D9%85%D8%A7%D9%86.wav"
+},
+{
+"id": "w-7bda58cd69",
+"ar": "بَطَّل",
+"p": "khalil",
+"raw": "words/7bda58cd69885265327f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D9%8E%D8%B7%D9%8E%D9%91%D9%84.wav"
+},
+{
+"id": "w-030fc3c532",
+"ar": "كيس",
+"p": "muhammad",
+"raw": "words/030fc3c532f8d82b90f6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D9%8A%D8%B3.wav"
+},
+{
+"id": "w-da2318a410",
+"ar": "لِحِق",
+"p": "khalil",
+"raw": "words/da2318a410c464b86aca.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%84%D9%90%D8%AD%D9%90%D9%82.wav"
+},
+{
+"id": "w-645d4e2455",
+"ar": "أَحْلى",
+"p": "muhammad",
+"raw": "words/645d4e2455e7a2abcf40.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D8%AD%D9%84%D9%89.wav"
+},
+{
+"id": "w-32565227ae",
+"ar": "جار",
+"p": "muhammad",
+"raw": "words/32565227ae92d7472d05.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AC%D8%A7%D8%B1.wav"
+},
+{
+"id": "w-8b3979fd79",
+"ar": "بِصَراحَة",
+"p": "muhammad",
+"raw": "words/8b3979fd7957ac208637.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A8%D8%B5%D8%B1%D8%A7%D8%AD%D8%A9.wav"
+},
+{
+"id": "w-e086d739b9",
+"ar": "حَرام",
+"p": "muhammad",
+"raw": "words/e086d739b90c86565aff.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AD%D9%8E%D8%B1%D8%A7%D9%85.wav"
+},
+{
+"id": "w-be45e87811",
+"ar": "وَرَق",
+"p": "khalil",
+"raw": "words/be45e878114025d19ca4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%88%D8%B1%D9%82.wav"
+},
+{
+"id": "w-cb3a9caf65",
+"ar": "مِشْوار",
+"p": "amman",
+"raw": "words/cb3a9caf659de0ac02b1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D9%85%D8%B4%D9%88%D8%A7%D8%B1.wav"
+},
+{
+"id": "w-e56dfa05c2",
+"ar": "سيرِة",
+"p": "muhammad",
+"raw": "words/e56dfa05c29c7828af52.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D9%8A%D8%B1%D8%A9.wav"
+},
+{
+"id": "w-b0a8c63baf",
+"ar": "دوا",
+"p": "muhammad",
+"raw": "words/b0a8c63baf121ca9ee0c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AF%D9%88%D8%A7.wav"
+},
+{
+"id": "w-b20503a79d",
+"ar": "لَبَن",
+"p": "khalil",
+"raw": "words/b20503a79d2e8e19385a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%84%D8%A8%D9%86.wav"
+},
+{
+"id": "w-c8807ef503",
+"ar": "طَبيعي",
+"p": "muhammad",
+"raw": "words/c8807ef503d0ce6043b5.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B7%D8%A8%D9%8A%D8%B9%D9%8A.wav"
+},
+{
+"id": "w-2c62442ae2",
+"ar": "اِرْتاح",
+"p": "khalil",
+"raw": "words/2c62442ae219519c6e8f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D8%B1%D8%AA%D8%A7%D8%AD.wav"
+},
+{
+"id": "w-c6ef2b061e",
+"ar": "غَسيل",
+"p": "muhammad",
+"raw": "words/c6ef2b061e1d58645718.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%BA%D8%B3%D9%8A%D9%84.wav"
+},
+{
+"id": "w-7c61f3d7de",
+"ar": "مُخّ",
+"p": "muhammad",
+"raw": "words/7c61f3d7def2b90d588b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%AE%D9%91.wav"
+},
+{
+"id": "w-e3d6f0afd2",
+"ar": "كِرِه",
+"p": "khalil",
+"raw": "words/e3d6f0afd28f78c0cda1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%83%D9%90%D8%B1%D9%90%D9%87.wav"
+},
+{
+"id": "w-f04f2b9a3d",
+"ar": "تْوَقَّع",
+"p": "khalil",
+"raw": "words/f04f2b9a3daecf35b739.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D9%88%D9%8E%D9%82%D9%8E%D9%91%D8%B9.wav"
+},
+{
+"id": "w-f623ca2029",
+"ar": "وَرْجى",
+"p": "khalil",
+"raw": "words/f623ca20297b05a59425.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%88%D9%8E%D8%B1%D8%AC%D9%89.wav"
+},
+{
+"id": "w-44317dc336",
+"ar": "لَحْمِة",
+"p": "muhammad",
+"raw": "words/44317dc3365d30ee41ce.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%84%D8%AD%D9%85%D8%A9.wav"
+},
+{
+"id": "w-4d8eb81102",
+"ar": "مَنْطِقَة",
+"p": "amman",
+"raw": "words/4d8eb811025de749f2ef.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D9%85%D9%86%D8%B7%D9%82%D8%A9.wav"
+},
+{
+"id": "w-ec555caa3e",
+"ar": "عَيَّط",
+"p": "khalil",
+"raw": "words/ec555caa3e4a25ca45c6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B9%D9%8E%D9%8A%D9%8E%D9%91%D8%B7.wav"
+},
+{
+"id": "w-6c4b6534ac",
+"ar": "حْمار",
+"p": "muhammad",
+"raw": "words/6c4b6534ac6eceddef53.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AD%D9%85%D8%A7%D8%B1.wav"
+},
+{
+"id": "w-51ea1590bd",
+"ar": "مَشْروع",
+"p": "amman",
+"raw": "words/51ea1590bdd71d1bb1c3.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D9%85%D8%B4%D8%B1%D9%88%D8%B9.wav"
+},
+{
+"id": "w-f6e39a7171",
+"ar": "صَلّى",
+"p": "khalil",
+"raw": "words/f6e39a7171c9825b8dce.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B5%D9%8E%D9%84%D9%91%D9%89.wav"
+},
+{
+"id": "w-35b6ffb96e",
+"ar": "شال",
+"p": "khalil",
+"raw": "words/35b6ffb96eb2630e29f6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B4%D8%A7%D9%84.wav"
+},
+{
+"id": "w-2a9c320af8",
+"ar": "عاش",
+"p": "khalil",
+"raw": "words/2a9c320af82d778488a5.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B9%D8%A7%D8%B4.wav"
+},
+{
+"id": "w-6f9e9f881e",
+"ar": "سِعِر",
+"p": "muhammad",
+"raw": "words/6f9e9f881efaa9a57cbf.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D8%B9%D8%B1.wav"
+},
+{
+"id": "w-681da65aad",
+"ar": "حافَظ",
+"p": "khalil",
+"raw": "words/681da65aad886a401912.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AD%D8%A7%D9%81%D9%8E%D8%B8.wav"
+},
+{
+"id": "w-84e86a77c8",
+"ar": "شُرْطَة",
+"p": "muhammad",
+"raw": "words/84e86a77c82ad8a4733e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D8%B1%D8%B7%D8%A9.wav"
+},
+{
+"id": "w-dfd7bd507c",
+"ar": "نازِل",
+"p": "khalil",
+"raw": "words/dfd7bd507c78fa2c8ee2.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%86%D8%A7%D8%B2%D9%84.wav"
+},
+{
+"id": "w-d819e2ab7b",
+"ar": "أَعْمى",
+"p": "muhammad",
+"raw": "words/d819e2ab7b20c367389b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D8%B9%D9%85%D9%89.wav"
+},
+{
+"id": "w-77ee7519c4",
+"ar": "حيط",
+"p": "muhammad",
+"raw": "words/77ee7519c4b463cbb5a6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AD%D9%8A%D8%B7.wav"
+},
+{
+"id": "w-e7f321c5f4",
+"ar": "طالِع",
+"p": "khalil",
+"raw": "words/e7f321c5f44ca3ed18e8.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B7%D8%A7%D9%84%D8%B9.wav"
+},
+{
+"id": "w-6cdec38461",
+"ar": "حارَة",
+"p": "muhammad",
+"raw": "words/6cdec3846121242925d3.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AD%D8%A7%D8%B1%D8%A9.wav"
+},
+{
+"id": "w-5f8c0c44a3",
+"ar": "عَبّى",
+"p": "khalil",
+"raw": "words/5f8c0c44a37f6ac62b8d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B9%D9%8E%D8%A8%D9%91%D9%89.wav"
+},
+{
+"id": "w-7beca1a12a",
+"ar": "مُدِّة",
+"p": "aseel",
+"raw": "words/7beca1a12a5f2a46131a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D9%85%D9%8F%D8%AF%D9%91%D8%A9.wav"
+},
+{
+"id": "w-756918a261",
+"ar": "شَنْطَة",
+"p": "muhammad",
+"raw": "words/756918a26120de750c22.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D9%86%D8%B7%D8%A9.wav"
+},
+{
+"id": "w-3c6d756429",
+"ar": "اِسْتَخْدَم",
+"p": "khalil",
+"raw": "words/3c6d756429c4b317c385.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D8%B3%D8%AA%D9%8E%D8%AE%D8%AF%D9%8E%D9%85.wav"
+},
+{
+"id": "w-bdf9d64084",
+"ar": "راتِب",
+"p": "amman",
+"raw": "words/bdf9d640848bad3ce0a4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%B1%D8%A7%D8%AA%D8%A8.wav"
+},
+{
+"id": "w-ff8747346f",
+"ar": "كَبّ",
+"p": "khalil",
+"raw": "words/ff8747346fb5b8f12ab6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%83%D9%8E%D8%A8%D9%91.wav"
+},
+{
+"id": "w-c69323cea2",
+"ar": "اِنْقَطَع",
+"p": "khalil",
+"raw": "words/c69323cea2e64adf5c5a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D9%86%D9%82%D9%8E%D8%B7%D9%8E%D8%B9.wav"
+},
+{
+"id": "w-6e65554a5a",
+"ar": "قَرار",
+"p": "muhammad",
+"raw": "words/6e65554a5a248eac59ae.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%82%D8%B1%D8%A7%D8%B1.wav"
+},
+{
+"id": "w-7784c17c44",
+"ar": "وَحيد",
+"p": "muhammad",
+"raw": "words/7784c17c44fdbe1750e0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%88%D8%AD%D9%8A%D8%AF.wav"
+},
+{
+"id": "w-9021d2e673",
+"ar": "حَوالي",
+"p": "muhammad",
+"raw": "words/9021d2e673f3d18796b1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AD%D9%88%D8%A7%D9%84%D9%8A.wav"
+},
+{
+"id": "w-506295e17b",
+"ar": "قَصّ",
+"p": "khalil",
+"raw": "words/506295e17b9abfc42fe4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%82%D9%8E%D8%B5%D9%91.wav"
+},
+{
+"id": "w-d8ddf48003",
+"ar": "اِنْتَبَه",
+"p": "khalil",
+"raw": "words/d8ddf480033838544920.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A5%D9%86%D8%AA%D9%8E%D8%A8%D9%8E%D9%87.wav"
+},
+{
+"id": "w-c587b90a02",
+"ar": "تْعَرَّف",
+"p": "khalil",
+"raw": "words/c587b90a02d7f165c1bb.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D8%B9%D9%8E%D8%B1%D9%8E%D9%91%D9%81.wav"
+},
+{
+"id": "w-0fc6a033d8",
+"ar": "شَبّ",
+"p": "mahmoud",
+"raw": "words/0fc6a033d8bd9d198b3b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B4%D8%A8%D9%91.wav"
+},
+{
+"id": "w-95c4fb1170",
+"ar": "غَريب",
+"p": "mahmoud",
+"raw": "words/95c4fb11700cd7709d38.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%BA%D8%B1%D9%8A%D8%A8.wav"
+},
+{
+"id": "w-0a73691d4a",
+"ar": "عَمِّة",
+"p": "muhammad",
+"raw": "words/0a73691d4a8669cf6783.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B9%D9%85%D9%91%D8%A9.wav"
+},
+{
+"id": "w-bda64f7103",
+"ar": "ليمون",
+"p": "ibrahim",
+"raw": "words/bda64f7103511118e155.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D9%84%D9%8A%D9%85%D9%88%D9%86.wav"
+},
+{
+"id": "w-68638ba7be",
+"ar": "واطي",
+"p": "muhammad",
+"raw": "words/68638ba7be1225d8e424.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%88%D8%A7%D8%B7%D9%8A.wav"
+},
+{
+"id": "w-cff9f22340",
+"ar": "وَجَّع",
+"p": "khalil",
+"raw": "words/cff9f22340833ab6670f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%88%D9%8E%D8%AC%D9%8E%D9%91%D8%B9.wav"
+},
+{
+"id": "w-c2e8059677",
+"ar": "مُسْتَحيل",
+"p": "muhammad",
+"raw": "words/c2e80596772e1ae8d268.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%B3%D8%AA%D8%AD%D9%8A%D9%84.wav"
+},
+{
+"id": "w-79eb0b42c7",
+"ar": "بَلاش",
+"p": "mahmoud",
+"raw": "words/79eb0b42c7149c0b059c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%A8%D9%84%D8%A7%D8%B4.wav"
+},
+{
+"id": "w-28e20cbbe8",
+"ar": "تَحِت",
+"p": "mahmoud",
+"raw": "words/28e20cbbe85434908f1c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%AA%D8%AD%D8%AA.wav"
+},
+{
+"id": "w-58da47262c",
+"ar": "اِتَّفَق",
+"p": "khalil",
+"raw": "words/58da47262c759416d1e9.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D8%AA%D9%8E%D9%91%D9%81%D9%8E%D9%82.wav"
+},
+{
+"id": "w-b9c22bec86",
+"ar": "عالي",
+"p": "muhammad",
+"raw": "words/b9c22bec86ea51ee2d43.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B9%D8%A7%D9%84%D9%8A.wav"
+},
+{
+"id": "w-f391c83755",
+"ar": "حِمِل",
+"p": "khalil",
+"raw": "words/f391c837552f4e6dda15.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AD%D9%8E%D9%85%D9%8E%D9%84.wav",
+"t": "حِمِل"
+},
+{
+"id": "w-572eeaf65a",
+"ar": "سَرَق",
+"p": "khalil",
+"raw": "words/572eeaf65a61029ca593.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D9%8E%D8%B1%D9%8E%D9%82.wav"
+},
+{
+"id": "w-42bfbee9e7",
+"ar": "مَدينِة",
+"p": "muhammad",
+"raw": "words/42bfbee9e79cbfcf47cf.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%AF%D9%8A%D9%86%D8%A9.wav"
+},
+{
+"id": "w-377c0437e1",
+"ar": "جِسِم",
+"p": "muhammad",
+"raw": "words/377c0437e1d306851ae7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AC%D8%B3%D9%85.wav"
+},
+{
+"id": "w-931f458d30",
+"ar": "ناوي",
+"p": "muhammad",
+"raw": "words/931f458d305d5a03c0ab.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%86%D8%A7%D9%88%D9%8A.wav"
+},
+{
+"id": "w-253a89bc53",
+"ar": "واجِب",
+"p": "amman",
+"raw": "words/253a89bc532d576cb33d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D9%88%D8%A7%D8%AC%D8%A8.wav"
+},
+{
+"id": "w-5d882f48a2",
+"ar": "قَوي",
+"p": "muhammad",
+"raw": "words/5d882f48a2236c80eebd.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%82%D9%88%D9%8A.wav"
+},
+{
+"id": "w-11c1c987d7",
+"ar": "مَسَح",
+"p": "khalil",
+"raw": "words/11c1c987d7078860ffaa.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%85%D9%8E%D8%B3%D9%8E%D8%AD.wav"
+},
+{
+"id": "w-f28b3a7778",
+"ar": "خِرِب",
+"p": "khalil",
+"raw": "words/f28b3a7778d0fac7e362.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AE%D9%90%D8%B1%D9%90%D8%A8.wav"
+},
+{
+"id": "w-6c9acd28bd",
+"ar": "مَعْروف",
+"p": "muhammad",
+"raw": "words/6c9acd28bd11074328fd.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%B9%D8%B1%D9%88%D9%81.wav"
+},
+{
+"id": "w-a74b62044f",
+"ar": "سامَح",
+"p": "khalil",
+"raw": "words/a74b62044f6be9b05fd9.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D8%A7%D9%85%D9%8E%D8%AD.wav"
+},
+{
+"id": "w-90de49b136",
+"ar": "نادى",
+"p": "khalil",
+"raw": "words/90de49b136711d031674.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%86%D8%A7%D8%AF%D9%89.wav"
+},
+{
+"id": "w-98165543f2",
+"ar": "اِهْتَمّ",
+"p": "khalil",
+"raw": "words/98165543f2ccf4f21ed7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D9%87%D8%AA%D9%8E%D9%85%D9%91.wav"
+},
+{
+"id": "w-8841379568",
+"ar": "تْمَنّى",
+"p": "khalil",
+"raw": "words/88413795681898c015f2.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D9%85%D9%8E%D9%86%D9%91%D9%89.wav"
+},
+{
+"id": "w-7ab754f6ec",
+"ar": "اِسْتاهَل",
+"p": "khalil",
+"raw": "words/7ab754f6ec50769ffb06.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D8%B3%D8%AA%D8%A7%D9%87%D9%8E%D9%84.wav"
+},
+{
+"id": "w-d6b405f21e",
+"ar": "عَسَل",
+"p": "ibrahim",
+"raw": "words/d6b405f21e021ef2c0e1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%B9%D8%B3%D9%84.wav"
+},
+{
+"id": "w-db08811e98",
+"ar": "مِتْعَوِّد",
+"p": "muhammad",
+"raw": "words/db08811e9873138f8206.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%AA%D8%B9%D9%88%D9%91%D8%AF.wav"
+},
+{
+"id": "w-c62c9b546d",
+"ar": "وَصّى",
+"p": "khalil",
+"raw": "words/c62c9b546d61b7962e80.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%88%D9%8E%D8%B5%D9%91%D9%89.wav"
+},
+{
+"id": "w-468d28013b",
+"ar": "كُلِّيِّة",
+"p": "muhammad",
+"raw": "words/468d28013b311a35df41.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D9%84%D9%8A%D9%91%D8%A9.wav"
+},
+{
+"id": "w-f9fd5ded5d",
+"ar": "صَحيح",
+"p": "muhammad",
+"raw": "words/f9fd5ded5dbf14a97db0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B5%D8%AD%D9%8A%D8%AD.wav"
+},
+{
+"id": "w-7ce455099b",
+"ar": "لِلأَسَف",
+"p": "mahmoud",
+"raw": "words/7ce455099bf5e779751c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%84%D9%84%D8%A3%D8%B3%D9%81.wav"
+},
+{
+"id": "w-2950c9020a",
+"ar": "غِلِط",
+"p": "khalil",
+"raw": "words/2950c9020a8b673d4840.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%BA%D9%90%D9%84%D9%90%D8%B7.wav"
+},
+{
+"id": "w-bc9a2c9f78",
+"ar": "بَدَّل",
+"p": "khalil",
+"raw": "words/bc9a2c9f78a838436ca0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D9%8E%D8%AF%D9%8E%D9%91%D9%84.wav",
+"t": "بَدَّل"
+},
+{
+"id": "w-bbf8dd4ec9",
+"ar": "كَوى",
+"p": "khalil",
+"raw": "words/bbf8dd4ec97b1548fbf4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%83%D9%8E%D9%88%D9%89.wav"
+},
+{
+"id": "w-c4a46547d6",
+"ar": "عَمارَة",
+"p": "amman",
+"raw": "words/c4a46547d6b09253e741.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%B9%D9%85%D8%A7%D8%B1%D8%A9.wav"
+},
+{
+"id": "w-d3abd05695",
+"ar": "دَرَجِة",
+"p": "muhammad",
+"raw": "words/d3abd05695e78754c1f7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AF%D8%B1%D8%AC%D8%A9.wav"
+},
+{
+"id": "w-376a77cf8f",
+"ar": "إِجازِة",
+"p": "amman",
+"raw": "words/376a77cf8f756881c010.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%A5%D8%AC%D8%A7%D8%B2%D8%A9.wav"
+},
+{
+"id": "w-d2824021e9",
+"ar": "ضَوّ",
+"p": "muhammad",
+"raw": "words/d2824021e9bb3f989997.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B6%D9%88%D9%91.wav"
+},
+{
+"id": "w-be2785cb24",
+"ar": "تْخَيَّل",
+"p": "khalil",
+"raw": "words/be2785cb246ffd13434d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D8%AE%D9%8E%D9%8A%D9%8E%D9%91%D9%84.wav"
+},
+{
+"id": "w-dea466e3aa",
+"ar": "رَفَض",
+"p": "khalil",
+"raw": "words/dea466e3aa905de6fd32.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B1%D9%8E%D9%81%D9%8E%D8%B6.wav"
+},
+{
+"id": "w-d23a4c8e4f",
+"ar": "رَسَم",
+"p": "khalil",
+"raw": "words/d23a4c8e4ff7aea3335d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B1%D9%8E%D8%B3%D9%8E%D9%85.wav"
+},
+{
+"id": "w-ea0099d677",
+"ar": "تِعِب",
+"p": "khalil",
+"raw": "words/ea0099d677d37a6c410c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D9%90%D8%B9%D9%90%D8%A8.wav"
+},
+{
+"id": "w-7a134f761e",
+"ar": "قَرَّر",
+"p": "khalil",
+"raw": "words/7a134f761e99601d0128.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%82%D9%8E%D8%B1%D9%8E%D9%91%D8%B1.wav"
+},
+{
+"id": "w-b0fc4164f8",
+"ar": "شِرْكِة",
+"p": "amman",
+"raw": "words/b0fc4164f8887c9ca890.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%B4%D9%90%D8%B1%D9%83%D8%A9.wav"
+},
+{
+"id": "w-262f5f52e5",
+"ar": "مَعْنى",
+"p": "muhammad",
+"raw": "words/262f5f52e5c2d26321fc.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%B9%D9%86%D9%89.wav"
+},
+{
+"id": "w-ede85cfe68",
+"ar": "كَهْرَبا",
+"p": "muhammad",
+"raw": "words/ede85cfe689320198e96.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D9%87%D8%B1%D8%A8%D8%A7.wav"
+},
+{
+"id": "w-5db47cf4f5",
+"ar": "اللّيلِة",
+"p": "aseel",
+"raw": "words/5db47cf4f5b51cb9bc8e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%A7%D9%84%D9%84%D9%8A%D9%84%D8%A9.wav"
+},
+{
+"id": "w-f741f25a1d",
+"ar": "أَخيرًا",
+"p": "aseel",
+"raw": "words/f741f25a1da911d64809.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%A7%D8%AE%D9%8A%D8%B1%D9%8B%D8%A7.wav"
+},
+{
+"id": "w-486c3df929",
+"ar": "سُخُن",
+"p": "muhammad",
+"raw": "words/486c3df929a0271f37e9.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D9%8F%D8%AE%D9%8F%D9%86.wav"
+},
+{
+"id": "w-4dc979b6cd",
+"ar": "عَزَم",
+"p": "khalil",
+"raw": "words/4dc979b6cd059f2eb3d6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B9%D9%8E%D8%B2%D9%8E%D9%85.wav"
+},
+{
+"id": "w-5c53f913a6",
+"ar": "غَسَّل",
+"p": "khalil",
+"raw": "words/5c53f913a681a3e4b8fe.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%BA%D9%8E%D8%B3%D9%8E%D9%91%D9%84.wav"
+},
+{
+"id": "w-9f5201d722",
+"ar": "مَوْقِف",
+"p": "muhammad",
+"raw": "words/9f5201d72284c68d8b23.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%88%D9%82%D9%81.wav"
+},
+{
+"id": "w-0d76350bc9",
+"ar": "وَعَد",
+"p": "khalil",
+"raw": "words/0d76350bc99e448f8581.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%88%D9%8E%D8%B9%D9%8E%D8%AF.wav"
+},
+{
+"id": "w-89a1f2eb8d",
+"ar": "تْذَكَّر",
+"p": "khalil",
+"raw": "words/89a1f2eb8d4637cdf093.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D8%B0%D9%8E%D9%83%D9%8E%D9%91%D8%B1.wav"
+},
+{
+"id": "w-cc21e6d5dc",
+"ar": "تْحَرَّك",
+"p": "khalil",
+"raw": "words/cc21e6d5dc12b9d03a95.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D8%AD%D9%8E%D8%B1%D9%8E%D9%91%D9%83.wav"
+},
+{
+"id": "w-a57adb308c",
+"ar": "زاد",
+"p": "khalil",
+"raw": "words/a57adb308caf987c2353.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B2%D8%A7%D8%AF.wav"
+},
+{
+"id": "w-a4ad99e83d",
+"ar": "عَصْفور",
+"p": "muhammad",
+"raw": "words/a4ad99e83d9dadca0088.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B9%D8%B5%D9%81%D9%88%D8%B1.wav"
+},
+{
+"id": "w-c130f625a9",
+"ar": "مُحاضَرَة",
+"p": "muhammad",
+"raw": "words/c130f625a99bf2314abd.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%AD%D8%A7%D8%B6%D8%B1%D8%A9.wav"
+},
+{
+"id": "w-94068d95ab",
+"ar": "فيدْيو",
+"p": "muhammad",
+"raw": "words/94068d95abb797b7d8dc.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%81%D9%8A%D8%AF%D9%8A%D9%88.wav"
+},
+{
+"id": "w-3945a68f26",
+"ar": "شِتا",
+"p": "muhammad",
+"raw": "words/3945a68f26bc624436a1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D8%AA%D8%A7.wav"
+},
+{
+"id": "w-8679505ca1",
+"ar": "دَرَج",
+"p": "muhammad",
+"raw": "words/8679505ca18764d74636.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AF%D8%B1%D8%AC.wav"
+},
+{
+"id": "w-9306d13a85",
+"ar": "قِرْد",
+"p": "muhammad",
+"raw": "words/9306d13a8597f428a4b4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%82%D8%B1%D8%AF.wav"
+},
+{
+"id": "w-f1dda6ecd0",
+"ar": "قَلى",
+"p": "khalil",
+"raw": "words/f1dda6ecd0e685139cd1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%82%D9%8E%D9%84%D9%89.wav"
+},
+{
+"id": "w-79aaaaa253",
+"ar": "رِحْلِة",
+"p": "amman",
+"raw": "words/79aaaaa253ff6b6cd051.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%B1%D8%AD%D9%84%D8%A9.wav"
+},
+{
+"id": "w-310f4c1898",
+"ar": "رِجّال",
+"p": "muhammad",
+"raw": "words/310f4c1898664be9d2fd.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B1%D8%AC%D9%91%D8%A7%D9%84.wav"
+},
+{
+"id": "w-0d1d021aa8",
+"ar": "شِبِع",
+"p": "khalil",
+"raw": "words/0d1d021aa82b47c3e2a3.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B4%D9%90%D8%A8%D9%90%D8%B9.wav"
+},
+{
+"id": "w-0842b05ed4",
+"ar": "سِرّ",
+"p": "muhammad",
+"raw": "words/0842b05ed4dfa2b7a0fa.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D8%B1%D9%91.wav"
+},
+{
+"id": "w-b22e2f0803",
+"ar": "وافَق",
+"p": "khalil",
+"raw": "words/b22e2f08037400410cd0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%88%D8%A7%D9%81%D9%8E%D9%82.wav"
+},
+{
+"id": "w-b0367f06e4",
+"ar": "ساب",
+"p": "khalil",
+"raw": "words/b0367f06e4dbc368db81.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D8%A7%D8%A8.wav"
+},
+{
+"id": "w-7358f40e0d",
+"ar": "طَعْمى",
+"p": "khalil",
+"raw": "words/7358f40e0da713753002.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B7%D9%8E%D8%B9%D9%85%D9%89.wav"
+},
+{
+"id": "w-6f8777fe85",
+"ar": "ضَهِر",
+"p": "muhammad",
+"raw": "words/6f8777fe85b7724f5d75.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B6%D9%8E%D9%87%D8%B1.wav",
+"t": "ضَهِر"
+},
+{
+"id": "w-8d3d6939f8",
+"ar": "سَكَن",
+"p": "khalil",
+"raw": "words/8d3d6939f8d9657ec1f1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D9%83%D9%86.wav"
+},
+{
+"id": "w-035806b763",
+"ar": "دَرْس",
+"p": "muhammad",
+"raw": "words/035806b763f9c6772542.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AF%D8%B1%D8%B3.wav",
+"t": "دَرْس"
+},
+{
+"id": "w-cfec7f984a",
+"ar": "لُغَة",
+"p": "muhammad",
+"raw": "words/cfec7f984accc2f94ad1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%84%D8%BA%D8%A9.wav"
+},
+{
+"id": "w-c3b1deb64d",
+"ar": "صُورَة",
+"p": "muhammad",
+"raw": "words/c3b1deb64da1df8aaba2.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B5%D9%88%D8%B1%D8%A9.wav"
+},
+{
+"id": "w-a29d7e83bc",
+"ar": "كْتَاب",
+"p": "muhammad",
+"raw": "words/a29d7e83bc8206dfc150.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D8%AA%D8%A7%D8%A8.wav"
+},
+{
+"id": "w-e4ebb5b3e4",
+"ar": "إيش",
+"p": "basil",
+"raw": "words/e4ebb5b3e45f901dfcbc.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Basil_(AdrianAbdulBaha)-%D8%A3%D9%8A%D8%B4.wav"
+},
+{
+"id": "w-ac46f5eafa",
+"ar": "مَطْعَم",
+"p": "ibrahim",
+"raw": "words/ac46f5eafaa20088146f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D9%85%D8%B7%D8%B9%D9%85.wav"
+},
+{
+"id": "w-f7ab2e87c0",
+"ar": "جُوْعَان",
+"p": "khalil",
+"raw": "words/f7ab2e87c08e1dc95000.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AC%D9%88%D8%B9%D8%A7%D9%86.wav"
+},
+{
+"id": "w-d3976f7a03",
+"ar": "إنّو",
+"p": "muhammad",
+"raw": "words/d3976f7a034af9eb0841.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D9%86%D9%88.wav"
+},
+{
+"id": "w-a8bd4d48cc",
+"ar": "فَاق",
+"p": "khalil",
+"raw": "words/a8bd4d48cc1c743c6d00.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%81%D8%A7%D9%82.wav"
+},
+{
+"id": "w-158f769459",
+"ar": "هَدِيِّة",
+"p": "khalil",
+"raw": "words/158f76945984f49dea4c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%87%D8%AF%D9%8A%D9%91%D8%A9.wav"
+},
+{
+"id": "w-bf67cb1b33",
+"ar": "فَتَح",
+"p": "khalil",
+"raw": "words/bf67cb1b33488ff234e0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%81%D9%8E%D8%AA%D9%8E%D8%AD.wav"
+},
+{
+"id": "w-3a2f0bf070",
+"ar": "دَفَع",
+"p": "khalil",
+"raw": "words/3a2f0bf070481d94353e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AF%D9%8E%D9%81%D9%8E%D8%B9.wav"
+},
+{
+"id": "w-bd98e3e31a",
+"ar": "شُبَّاك",
+"p": "muhammad",
+"raw": "words/bd98e3e31a5a705d4995.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D8%A8%D8%A7%D9%83.wav"
+},
+{
+"id": "w-148612fd6d",
+"ar": "مَشْرُوب",
+"p": "ibrahim",
+"raw": "words/148612fd6d0bcd021535.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D9%85%D8%B4%D8%B1%D9%88%D8%A8.wav"
+},
+{
+"id": "w-63c6f1efed",
+"ar": "غُرْفِة",
+"p": "muhammad",
+"raw": "words/63c6f1efed075da0269e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%BA%D8%B1%D9%81%D8%A9.wav"
+},
+{
+"id": "w-1a1f00fe6a",
+"ar": "فَاتِح",
+"p": "muhammad",
+"raw": "words/1a1f00fe6aa238fbf66f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%81%D8%A7%D8%AA%D8%AD.wav"
+},
+{
+"id": "w-60bb8c1a19",
+"ar": "كَتَب",
+"p": "khalil",
+"raw": "words/60bb8c1a1941d13fae0b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%83%D9%8E%D8%AA%D8%A8.wav"
+},
+{
+"id": "w-084a7e1224",
+"ar": "جُمْلِة",
+"p": "muhammad",
+"raw": "words/084a7e1224ff7788bd30.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AC%D9%85%D9%84%D8%A9.wav"
+},
+{
+"id": "w-a844e1fb67",
+"ar": "بْلُوزِة",
+"p": "muhammad",
+"raw": "words/a844e1fb67ca6da16b31.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A8%D9%84%D9%88%D8%B2%D8%A9.wav"
+},
+{
+"id": "w-a7040278ed",
+"ar": "تْطَلَّع",
+"p": "khalil",
+"raw": "words/a7040278ed48426ae1ca.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D8%B7%D9%8E%D9%84%D9%8E%D9%91%D8%B9.wav"
+},
+{
+"id": "w-f8184f0ed8",
+"ar": "رَمَى",
+"p": "khalil",
+"raw": "words/f8184f0ed8c646a65916.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B1%D9%8E%D9%85%D9%89.wav"
+},
+{
+"id": "w-31e10fcda4",
+"ar": "بقى",
+"p": "khalil",
+"raw": "words/31e10fcda411cf140f51.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D9%90%D9%82%D9%8A.wav"
+},
+{
+"id": "w-1e8ec7e80f",
+"ar": "بَكَى",
+"p": "khalil",
+"raw": "words/1e8ec7e80f8cc0c5f38e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D9%8E%D9%83%D9%89.wav"
+},
+{
+"id": "w-eeeba4b7ad",
+"ar": "زَبَّط",
+"p": "khalil",
+"raw": "words/eeeba4b7addcfafe4331.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B2%D9%8E%D8%A8%D9%8E%D9%91%D8%B7.wav"
+},
+{
+"id": "w-d4870bdaed",
+"ar": "عَزَف",
+"p": "khalil",
+"raw": "words/d4870bdaed20c4825885.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B9%D9%8E%D8%B2%D9%8E%D9%81.wav"
+},
+{
+"id": "w-a78c50c784",
+"ar": "طَاوْلِة",
+"p": "muhammad",
+"raw": "words/a78c50c784166c8cba85.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B7%D8%A7%D9%88%D9%84%D8%A9.wav"
+},
+{
+"id": "w-e0d4ed11aa",
+"ar": "سَمَا",
+"p": "muhammad",
+"raw": "words/e0d4ed11aa3decd8f4e9.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D9%85%D8%A7.wav"
+},
+{
+"id": "w-39f32ea233",
+"ar": "مَطَار",
+"p": "amman",
+"raw": "words/39f32ea233bf58d27ec7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D9%85%D8%B7%D8%A7%D8%B1.wav"
+},
+{
+"id": "w-87debfbe7c",
+"ar": "بَيضَة",
+"p": "muhammad",
+"raw": "words/87debfbe7c082cbad2ed.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A8%D9%8A%D8%B6%D8%A9.wav"
+},
+{
+"id": "w-0a4c5d10de",
+"ar": "عِلْبِة",
+"p": "muhammad",
+"raw": "words/0a4c5d10de9ac9debe75.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B9%D9%84%D8%A8%D8%A9.wav"
+},
+{
+"id": "w-0a15416ded",
+"ar": "عَين",
+"p": "muhammad",
+"raw": "words/0a15416ded30ab8fcab6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B9%D9%8A%D9%86.wav"
+},
+{
+"id": "w-524898f01b",
+"ar": "شَجَرَة",
+"p": "muhammad",
+"raw": "words/524898f01ba8f39ee1c4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D8%AC%D8%B1%D8%A9.wav"
+},
+{
+"id": "w-5d83490b4d",
+"ar": "عَلَم",
+"p": "muhammad",
+"raw": "words/5d83490b4da7f03b5cd3.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B9%D9%8E%D9%84%D9%8E%D9%85.wav"
+},
+{
+"id": "w-023ec547ae",
+"ar": "أَبْيَض",
+"p": "muhammad",
+"raw": "words/023ec547ae29b013e015.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D8%A8%D9%8A%D8%B6.wav"
+},
+{
+"id": "w-a4634b7e83",
+"ar": "أَحْمَر",
+"p": "muhammad",
+"raw": "words/a4634b7e83d9b31f9c59.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D8%AD%D9%85%D8%B1.wav"
+},
+{
+"id": "w-3604592710",
+"ar": "أَسْوَد",
+"p": "muhammad",
+"raw": "words/3604592710aea7c7de89.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D8%B3%D9%88%D8%AF.wav"
+},
+{
+"id": "w-a726a7b1dd",
+"ar": "أَخْضَر",
+"p": "muhammad",
+"raw": "words/a726a7b1dd0061ccf6aa.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D8%AE%D8%B6%D8%B1.wav"
+},
+{
+"id": "w-4c48ed8fd4",
+"ar": "أَزْرَق",
+"p": "muhammad",
+"raw": "words/4c48ed8fd4a1335d09fc.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D8%B2%D8%B1%D9%82.wav"
+},
+{
+"id": "w-5fe5b44d82",
+"ar": "بِنِّي",
+"p": "muhammad",
+"raw": "words/5fe5b44d824a3875815d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A8%D9%86%D9%8A.wav"
+},
+{
+"id": "w-103313a5bb",
+"ar": "زهري",
+"p": "muhammad",
+"raw": "words/103313a5bb70e70f709a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B2%D9%87%D8%B1%D9%8A.wav"
+},
+{
+"id": "w-f6d15d23c8",
+"ar": "سكني",
+"p": "muhammad",
+"raw": "words/f6d15d23c8e8355471bc.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B3%D9%83%D9%86%D9%8A.wav"
+},
+{
+"id": "w-4e02a3742b",
+"ar": "لِفّ",
+"p": "khalil",
+"raw": "words/4e02a3742b6cb55d3ce9.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%84%D9%8E%D9%81%D9%91.wav"
+},
+{
+"id": "w-128b78c59f",
+"ar": "شِمّ",
+"p": "khalil",
+"raw": "words/128b78c59f33b6e9206a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B4%D9%8E%D9%85%D9%91.wav"
+},
+{
+"id": "w-df0d88ba57",
+"ar": "ضَلّ",
+"p": "khalil",
+"raw": "words/df0d88ba570d67446dae.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B6%D9%8E%D9%84%D9%91.wav"
+},
+{
+"id": "w-6a2e3e9d2d",
+"ar": "كَسَر",
+"p": "khalil",
+"raw": "words/6a2e3e9d2def89f0c833.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%83%D9%8E%D8%B3%D9%8E%D8%B1.wav"
+},
+{
+"id": "w-c3fe759a51",
+"ar": "حَيْوَان",
+"p": "muhammad",
+"raw": "words/c3fe759a51ddf7856e14.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AD%D9%8A%D9%88%D8%A7%D9%86.wav"
+},
+{
+"id": "w-378477bb5a",
+"ar": "شْمال",
+"p": "mahmoud",
+"raw": "words/378477bb5aac0ede3ba1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B4%D9%85%D8%A7%D9%84.wav",
+"t": "شْمال"
+},
+{
+"id": "w-9193840c79",
+"ar": "مَكْتَبِة",
+"p": "muhammad",
+"raw": "words/9193840c79599a57544b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%83%D8%AA%D8%A8%D8%A9.wav"
+},
+{
+"id": "w-890e52e61f",
+"ar": "حَمَّام",
+"p": "muhammad",
+"raw": "words/890e52e61f85656320a2.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AD%D9%85%D9%91%D8%A7%D9%85.wav"
+},
+{
+"id": "w-4588aa233a",
+"ar": "فِنْجَان",
+"p": "ibrahim",
+"raw": "words/4588aa233aa474aad374.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D9%81%D9%86%D8%AC%D8%A7%D9%86.wav"
+},
+{
+"id": "w-d9f4d61159",
+"ar": "مَسْجِد",
+"p": "khalil",
+"raw": "words/d9f4d61159f0d356ac5b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%85%D9%8E%D8%B3%D8%AC%D9%90%D8%AF.wav"
+},
+{
+"id": "w-e92d60f819",
+"ar": "عُرُس",
+"p": "mahmoud",
+"raw": "words/e92d60f819788921001f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B9%D9%8F%D8%B1%D8%B3.wav"
+},
+{
+"id": "w-c7e1223c96",
+"ar": "بَوَّابِة",
+"p": "muhammad",
+"raw": "words/c7e1223c9641e91aeb5d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A8%D9%88%D9%91%D8%A7%D8%A8%D8%A9.wav"
+},
+{
+"id": "w-693c2470c6",
+"ar": "رَئِيسِي",
+"p": "muhammad",
+"raw": "words/693c2470c61163b149ed.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B1%D8%A6%D9%8A%D8%B3%D9%8A.wav"
+},
+{
+"id": "w-bf86670c4f",
+"ar": "حُطّ",
+"p": "khalil",
+"raw": "words/bf86670c4ff72ca9e4a6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AD%D9%8E%D8%B7%D9%91.wav"
+},
+{
+"id": "w-e605ca39ff",
+"ar": "تْحَمَّم",
+"p": "khalil",
+"raw": "words/e605ca39ff7c4bff1567.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D8%AD%D9%8E%D9%85%D9%8E%D9%91%D9%85.wav"
+},
+{
+"id": "w-d5c40a2c23",
+"ar": "تْعَشَّى",
+"p": "khalil",
+"raw": "words/d5c40a2c234a6eeac129.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D8%B9%D9%8E%D8%B4%D9%91%D9%89.wav"
+},
+{
+"id": "w-e1fc9ead8b",
+"ar": "تْغَدَّى",
+"p": "khalil",
+"raw": "words/e1fc9ead8bfd9270bb5b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D8%BA%D9%8E%D8%AF%D9%91%D9%89.wav"
+},
+{
+"id": "w-0e877cb178",
+"ar": "تْمَرَّن",
+"p": "khalil",
+"raw": "words/0e877cb178205d4135c9.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D9%85%D9%8E%D8%B1%D9%8E%D9%91%D9%86.wav"
+},
+{
+"id": "w-b3b96d2d5b",
+"ar": "قَرْيِة",
+"p": "muhammad",
+"raw": "words/b3b96d2d5bbfb30a39be.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%82%D8%B1%D9%8A%D8%A9.wav"
+},
+{
+"id": "w-6e42068df8",
+"ar": "جِسِر",
+"p": "amman",
+"raw": "words/6e42068df8cda72d1dc6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AmmanM_(AdrianAbdulBaha)-%D8%AC%D8%B3%D8%B1.wav"
+},
+{
+"id": "w-d9de32378e",
+"ar": "شَغْلِة",
+"p": "muhammad",
+"raw": "words/d9de32378e2bc144c67f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D8%BA%D9%84%D8%A9.wav"
+},
+{
+"id": "w-0d1cde5dc5",
+"ar": "جِبْنِة",
+"p": "ibrahim",
+"raw": "words/0d1cde5dc5a7bd0e75c4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%AC%D8%A8%D9%86%D8%A9.wav"
+},
+{
+"id": "w-6b3b96df72",
+"ar": "صَحِن",
+"p": "ibrahim",
+"raw": "words/6b3b96df727c7e568625.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%B5%D8%AD%D9%86.wav"
+},
+{
+"id": "w-30fa141188",
+"ar": "خَرْبَان",
+"p": "khalil",
+"raw": "words/30fa14118880f1ab055b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AE%D9%8E%D8%B1%D8%A8%D8%A7%D9%86.wav"
+},
+{
+"id": "w-9d0a5099bb",
+"ar": "لَطِيف",
+"p": "mahmoud",
+"raw": "words/9d0a5099bb0564c94382.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D9%84%D8%B7%D9%8A%D9%81.wav"
+},
+{
+"id": "w-e3a71c7ff7",
+"ar": "ضَاف",
+"p": "khalil",
+"raw": "words/e3a71c7ff7c9dbce5e92.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B6%D8%A7%D9%81.wav"
+},
+{
+"id": "w-1c57d104d9",
+"ar": "طَار",
+"p": "khalil",
+"raw": "words/1c57d104d9ebb742b4d8.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B7%D8%A7%D8%B1.wav"
+},
+{
+"id": "w-aac9b9427c",
+"ar": "سَكَت",
+"p": "khalil",
+"raw": "words/aac9b9427ca865d8f625.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D9%8E%D9%83%D9%8E%D8%AA.wav"
+},
+{
+"id": "w-f38d5a2e39",
+"ar": "قَطَع",
+"p": "khalil",
+"raw": "words/f38d5a2e39847a7f48fa.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%82%D9%8E%D8%B7%D9%8E%D8%B9.wav"
+},
+{
+"id": "w-b4201120fc",
+"ar": "نِزِل",
+"p": "khalil",
+"raw": "words/b4201120fc18699b8b58.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%86%D9%90%D8%B2%D9%84.wav"
+},
+{
+"id": "w-aa1ff79a8d",
+"ar": "مَلِك",
+"p": "muhammad",
+"raw": "words/aa1ff79a8dc6b9056cf3.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%8E%D9%84%D9%90%D9%83.wav"
+},
+{
+"id": "w-5d3de2cea3",
+"ar": "شَورَبِة",
+"p": "ibrahim",
+"raw": "words/5d3de2cea33215362402.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%B4%D9%88%D8%B1%D8%A8%D8%A9.wav"
+},
+{
+"id": "w-39a8c57aad",
+"ar": "خُضْرَة",
+"p": "khalil",
+"raw": "words/39a8c57aadcbb792ac4c.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AE%D8%B6%D8%B1%D8%A9.wav"
+},
+{
+"id": "w-d241c3443d",
+"ar": "طَير",
+"p": "muhammad",
+"raw": "words/d241c3443d9363863a56.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B7%D9%8A%D8%B1.wav"
+},
+{
+"id": "w-7b4620c4fe",
+"ar": "تلّاجة",
+"p": "muhammad",
+"raw": "words/7b4620c4fe42d6594b7d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AA%D9%84%D8%A7%D8%AC%D8%A9.wav"
+},
+{
+"id": "w-0fc246fece",
+"ar": "زَعْلَان",
+"p": "khalil",
+"raw": "words/0fc246fece0388f9299a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B2%D9%8E%D8%B9%D9%84%D8%A7%D9%86.wav"
+},
+{
+"id": "w-4b810695cd",
+"ar": "فَرْحَان",
+"p": "khalil",
+"raw": "words/4b810695cd8ae609f7a7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%81%D9%8E%D8%B1%D8%AD%D8%A7%D9%86.wav"
+},
+{
+"id": "w-606c4da1d7",
+"ar": "تَرَك",
+"p": "khalil",
+"raw": "words/606c4da1d71c72296357.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D9%8E%D8%B1%D9%8E%D9%83.wav"
+},
+{
+"id": "w-de97e5e006",
+"ar": "أَكَل",
+"p": "khalil",
+"raw": "words/de97e5e0069dc7146a6b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D9%83%D9%8E%D9%84.wav",
+"t": "أَكَل"
+},
+{
+"id": "w-02d77f21b8",
+"ar": "بَعَت",
+"p": "khalil",
+"raw": "words/02d77f21b818ddf130ba.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D9%8E%D8%B9%D9%8E%D8%AA.wav"
+},
+{
+"id": "w-fbe5259e4d",
+"ar": "عَرُوس",
+"p": "mahmoud",
+"raw": "words/fbe5259e4d2617901001.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-MahmoudM_(AdrianAbdulBaha)-%D8%B9%D9%8E%D8%B1%D9%88%D8%B3.wav"
+},
+{
+"id": "w-7f119782bc",
+"ar": "جمعة",
+"p": "muhammad",
+"raw": "words/7f119782bc005db94e12.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AC%D9%85%D8%B9%D8%A9.wav"
+},
+{
+"id": "w-eeb86fe35e",
+"ar": "لَهْجِة",
+"p": "muhammad",
+"raw": "words/eeb86fe35e464264c670.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%84%D9%87%D8%AC%D8%A9.wav"
+},
+{
+"id": "w-3dd2bb9e28",
+"ar": "اِجْتَمَاع",
+"p": "khalil",
+"raw": "words/3dd2bb9e280771eca3be.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D8%AC%D8%AA%D9%90%D9%85%D8%A7%D8%B9.wav"
+},
+{
+"id": "w-a8bf8ca65b",
+"ar": "فَتْرَة",
+"p": "aseel",
+"raw": "words/a8bf8ca65b9c956638b6.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D9%81%D9%8E%D8%AA%D8%B1%D8%A9.wav"
+},
+{
+"id": "w-dd02644477",
+"ar": "فُسْتَان",
+"p": "muhammad",
+"raw": "words/dd0264447734dfa1ddb8.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%81%D8%B3%D8%AA%D8%A7%D9%86.wav"
+},
+{
+"id": "w-9a9887978e",
+"ar": "شَوكِة",
+"p": "ibrahim",
+"raw": "words/9a9887978ea462a8de83.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%B4%D9%88%D9%83%D8%A9.wav"
+},
+{
+"id": "w-1457ee47cf",
+"ar": "جَبَل",
+"p": "muhammad",
+"raw": "words/1457ee47cf1725bc4a85.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AC%D8%A8%D9%84.wav"
+},
+{
+"id": "w-ec1324fa80",
+"ar": "نَاشِف",
+"p": "muhammad",
+"raw": "words/ec1324fa808878ca14a9.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%86%D8%A7%D8%B4%D9%81.wav"
+},
+{
+"id": "w-070b3c7d71",
+"ar": "مْرَتَّب",
+"p": "muhammad",
+"raw": "words/070b3c7d71c1893cfcd5.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D8%B1%D8%AA%D9%91%D8%A8.wav"
+},
+{
+"id": "w-e7dc96ef6f",
+"ar": "نباتي",
+"p": "muhammad",
+"raw": "words/e7dc96ef6f94dcaece1d.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%86%D8%A8%D8%A7%D8%AA%D9%8A.wav"
+},
+{
+"id": "w-777ef40d43",
+"ar": "بَكِّر",
+"p": "khalil",
+"raw": "words/777ef40d4348644cfc2f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A8%D9%8E%D9%83%D9%8E%D9%91%D8%B1.wav"
+},
+{
+"id": "w-c238620965",
+"ar": "سِهِر",
+"p": "khalil",
+"raw": "words/c238620965fc5313f9b4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B3%D9%90%D9%87%D9%90%D8%B1.wav"
+},
+{
+"id": "w-cfac3285b8",
+"ar": "دَخِّن",
+"p": "khalil",
+"raw": "words/cfac3285b8f1686cee1b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AF%D9%8E%D8%AE%D9%8E%D9%91%D9%86.wav"
+},
+{
+"id": "w-a4fcb15573",
+"ar": "شَهَر",
+"p": "aseel",
+"raw": "words/a4fcb15573c7eb95bb55.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%B4%D9%8E%D9%87%D8%B1.wav"
+},
+{
+"id": "w-9fb4000c15",
+"ar": "بسّة",
+"p": "muhammad",
+"raw": "words/9fb4000c15893239477b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A8%D8%B3%D8%A9.wav"
+},
+{
+"id": "w-40277ada7d",
+"ar": "شَرْشَف",
+"p": "muhammad",
+"raw": "words/40277ada7d9e40df9408.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B4%D8%B1%D8%B4%D9%81.wav"
+},
+{
+"id": "w-2163413391",
+"ar": "أَلْف",
+"p": "muhammad",
+"raw": "words/216341339198be87ad39.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%A3%D9%84%D9%81.wav"
+},
+{
+"id": "w-4e426e33f8",
+"ar": "عَلِّق",
+"p": "khalil",
+"raw": "words/4e426e33f80b7354cbd4.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B9%D9%8E%D9%84%D9%8E%D9%91%D9%82.wav"
+},
+{
+"id": "w-424e344fe8",
+"ar": "رَيِّح",
+"p": "khalil",
+"raw": "words/424e344fe870820b000b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B1%D9%8E%D9%8A%D9%8E%D9%91%D8%AD.wav"
+},
+{
+"id": "w-93fb621cc7",
+"ar": "اِنْبَسَط",
+"p": "khalil",
+"raw": "words/93fb621cc7474bd0346a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D9%86%D8%A8%D9%8E%D8%B3%D9%8E%D8%B7.wav"
+},
+{
+"id": "w-e3185fa4bb",
+"ar": "حَجَز",
+"p": "khalil",
+"raw": "words/e3185fa4bb1c6a55ae99.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AD%D9%8E%D8%AC%D9%8E%D8%B2.wav"
+},
+{
+"id": "w-999c0fa3a8",
+"ar": "فَحَص",
+"p": "khalil",
+"raw": "words/999c0fa3a853c730b7fd.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%81%D9%8E%D8%AD%D9%8E%D8%B5.wav"
+},
+{
+"id": "w-632a2362fd",
+"ar": "كَرِت",
+"p": "muhammad",
+"raw": "words/632a2362fdaea0c12554.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%83%D8%B1%D8%AA.wav"
+},
+{
+"id": "w-5ee05edcca",
+"ar": "طَنْجَرَة",
+"p": "muhammad",
+"raw": "words/5ee05edcca9c394143e7.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B7%D9%86%D8%AC%D8%B1%D8%A9.wav"
+},
+{
+"id": "w-35ce2a3b46",
+"ar": "رِكِب",
+"p": "khalil",
+"raw": "words/35ce2a3b463ff7b8ae76.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B1%D9%90%D9%83%D9%90%D8%A8.wav"
+},
+{
+"id": "w-c498255c94",
+"ar": "دَبِّر",
+"p": "khalil",
+"raw": "words/c498255c945ca3260136.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AF%D9%8E%D8%A8%D9%8E%D9%91%D8%B1.wav"
+},
+{
+"id": "w-dc641a8b17",
+"ar": "ضَرَب",
+"p": "khalil",
+"raw": "words/dc641a8b17c2fe11af28.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B6%D9%8E%D8%B1%D8%A8.wav"
+},
+{
+"id": "w-537d4dc2f2",
+"ar": "جَمَع",
+"p": "khalil",
+"raw": "words/537d4dc2f284e881bb8e.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AC%D9%8E%D9%85%D9%8E%D8%B9.wav"
+},
+{
+"id": "w-b2577c0d5e",
+"ar": "فارسيّ",
+"p": "khalil",
+"raw": "words/b2577c0d5e1c6042679a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%81%D8%A7%D8%B1%D8%B3%D9%8A%D9%91.wav"
+},
+{
+"id": "w-1d4c29eebc",
+"ar": "فَكِّر",
+"p": "khalil",
+"raw": "words/1d4c29eebc3f85b33f15.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%81%D9%83%D9%91%D8%B1.wav"
+},
+{
+"id": "w-47b0b35dae",
+"ar": "تَرْجِم",
+"p": "khalil",
+"raw": "words/47b0b35dae5f7bfaebd1.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D9%8E%D8%B1%D8%AC%D9%8E%D9%85.wav"
+},
+{
+"id": "w-8c6901e5d8",
+"ar": "اِسْتَعْمِل",
+"p": "khalil",
+"raw": "words/8c6901e5d8ca9a463d7f.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D8%B3%D8%AA%D9%8E%D8%B9%D9%85%D9%8E%D9%84.wav"
+},
+{
+"id": "w-51d90e9da9",
+"ar": "مثل",
+"p": "muhammad",
+"raw": "words/51d90e9da9b5e324134a.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%85%D9%8E%D8%AA%D9%8E%D9%84.wav",
+"t": "مَتَل"
+},
+{
+"id": "w-df00ddb333",
+"ar": "هَرَب",
+"p": "khalil",
+"raw": "words/df00ddb3330608604353.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%87%D9%8E%D8%B1%D9%8E%D8%A8.wav"
+},
+{
+"id": "w-ad21c6acce",
+"ar": "اِسْتَحَى",
+"p": "khalil",
+"raw": "words/ad21c6acce6edfad7363.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D8%B3%D8%AA%D9%8E%D8%AD%D9%89.wav"
+},
+{
+"id": "w-7e2ac4595e",
+"ar": "تُرْكِي",
+"p": "khalil",
+"raw": "words/7e2ac4595eb62d3190c5.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%AA%D9%8F%D8%B1%D9%83%D9%8A%D9%91.wav"
+},
+{
+"id": "w-feaa8da0d4",
+"ar": "فَاضِي",
+"p": "muhammad",
+"raw": "words/feaa8da0d4b1ccb7b850.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%81%D8%A7%D8%B6%D9%8A.wav"
+},
+{
+"id": "w-a3043f0c41",
+"ar": "صَالَون",
+"p": "muhammad",
+"raw": "words/a3043f0c41554bf49966.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%B5%D8%A7%D9%84%D9%88%D9%86.wav"
+},
+{
+"id": "w-02b6dcd77b",
+"ar": "لَون",
+"p": "muhammad",
+"raw": "words/02b6dcd77b6ba1fcbd3b.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D9%84%D9%88%D9%86.wav"
+},
+{
+"id": "w-669601a4ab",
+"ar": "سكّينة",
+"p": "ibrahim",
+"raw": "words/669601a4abe8c0cf1ea0.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-IbrahimZ_(AdrianAbdulBaha)-%D8%B3%D9%83%D9%91%D9%8A%D9%86%D8%A9.wav"
+},
+{
+"id": "w-e8f6de9fee",
+"ar": "زَعَج",
+"p": "khalil",
+"raw": "words/e8f6de9fee208aff7579.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B2%D9%8E%D8%B9%D9%8E%D8%AC.wav"
 },
 {
 "id": "t1-1-1",
