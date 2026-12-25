@@ -28,6 +28,21 @@ const table = (name) => ({
 export const kv = table('kv');
 export const clips = table('clips');
 
+// How much room the app takes on the phone, and what takes it. How much is left on the phone itself a browser does not tell a site
+export async function room() {
+  const by = { ar: 0, he: 0, real: 0 }, like = {};
+  for (const c of await clips.all()) {
+    const kind = c.real ? 'real' : c.lang, size = c.wav?.size ?? 0, l = (like[`${kind} ${c.size}`] ??= { n: 0, sum: 0 });
+    by[kind] += size;
+    l.n++;
+    l.sum += size;
+  }
+  const kept = by.ar + by.he + by.real, est = await navigator.storage?.estimate?.().catch(() => null), all = Math.max(kept, est?.usage ?? 0);
+  // what a recording that is still to come will take, by the ones like it
+  const guess = (kind, size) => { const l = like[`${kind} ${size}`]; return l?.n > 4 ? l.sum / l.n : kind === 'real' ? 8e3 : size === 'word' ? 45e3 : 15e4; };
+  return { by, all, other: all - kept, guess, safe: await navigator.storage?.persisted?.().catch(() => null) };
+}
+
 const DEFAULTS = {
   key: '', voice: null, style: '', heVoice: 'Charon', heSpeech: 'auto', mode: 'voice',
   rate: 1, slow: 0.75, think: 'normal', mic: '', clean: false, awake: true, vowels: false, ready: false, knows: false, claudeKey: '', claudeFast: false, skipReal: [], newWords: 6, earWords: 8, pairs: 'ear',

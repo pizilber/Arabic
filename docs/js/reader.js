@@ -8,7 +8,7 @@ import { studio, dropReal } from './studio.js';
 import { real } from './real.js';
 import { origin, voiceOf } from './origin.js';
 import { bank, idOf, level, LEVELS, sooner, entry, addOwn, wordsIn, started } from './bank.js';
-import { wordRow, wordSheet } from './words.js';
+import { wordRow, wordSheet, literary } from './words.js';
 
 // 1: understood from the text alone. 0.5: he had also played the sound. 0: not yet
 const mark = (id) => progress.reads[id];
@@ -149,7 +149,7 @@ function neighbours(token, item) {
 function word(el, item, heard) {
   const t = el.dataset.w, id = idOf(t), known = id && progress.words[id];
   el.classList.add('on');
-  sheet(`<p class="src">הקול: ${esc(voiceOf({ ar: t }))}</p><div class="word" lang="ar" dir="rtl">${esc(t)}</div><p style="font-size:20px">${mixed(meaning(t) || 'אין פירוש שמור למילה הזאת.')}</p>
+  sheet(`<p class="src">הקול: ${esc(voiceOf({ ar: t }))}</p><div class="word" lang="ar" dir="rtl">${esc(t)}</div><p style="font-size:20px">${mixed(meaning(t) || 'אין פירוש שמור למילה הזאת.')}</p>${literary(bank.get(id))}
     <div class="two"><button class="btn" data-act="w">${icon('play')} המילה</button><button class="btn" data-act="s">${icon('play')} המשפט</button></div>
     <button class="btn small" data-act="learn" style="width:100%">${icon('cards')} ${known ? `${LEVELS[level(id)]}. לחזור עליה היום` : 'ללמוד את המילה'}</button>
     <div id="more"><button class="btn quiet" data-act="he">פירוש המשפט</button></div>`,

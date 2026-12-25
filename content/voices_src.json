@@ -1855,14 +1855,6 @@
 "src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D9%82%D8%A7%D8%B9%D8%AF.wav"
 },
 {
-"id": "w-cc06933fcf",
-"ar": "حالِيًّا",
-"he": "כרגע",
-"p": "aseel",
-"raw": "words/cc06933fcf6fd72be600.mp3",
-"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-AseelF_(AdrianAbdulBaha)-%D8%AD%D8%A7%D9%84%D9%8A%D9%8B%D8%A7.wav"
-},
-{
 "id": "w-6ae38e4b49",
 "ar": "أَيّ",
 "he": "איזה, איזו",
@@ -4936,6 +4928,20 @@
 "p": "khalil",
 "raw": "words/e8f6de9fee208aff7579.mp3",
 "src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%B2%D9%8E%D8%B9%D9%8E%D8%AC.wav"
+},
+{
+"id": "w-f0e9449e5a",
+"ar": "تَوم",
+"p": "muhammad",
+"raw": "words/f0e9449e5aaca9419f47.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Muhammad_(AdrianAbdulBaha)-%D8%AA%D9%88%D9%85.wav"
+},
+{
+"id": "w-3357c05abe",
+"ar": "انْوَلَد",
+"p": "khalil",
+"raw": "words/3357c05abe311d571260.mp3",
+"src": "https://commons.wikimedia.org/wiki/File:LL-Q55633582_(ajp)-Khalil.rantissi-%D8%A7%D9%86%D9%88%D9%8E%D9%84%D9%8E%D8%AF.wav"
 },
 {
 "id": "t1-1-1",

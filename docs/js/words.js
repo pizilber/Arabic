@@ -14,6 +14,8 @@ export const inDays = (n) => (n <= 0 ? 'עוד מעט' : n === 1 ? 'מחר' : n 
 const comes = (id) => { const n = progress.words[id].due - today(); return n <= 0 ? 'חוזרת היום' : n === 1 ? 'חוזרת מחר' : `חוזרת בעוד ${inDays(n)}`; };
 const bars = (l) => `<i class="lvl l${l}" title="${LEVELS[l]}"><b></b><b></b><b></b></i>`;
 export const wordRow = (w) => `<button class="row" data-word="${esc(w.id)}"><span>${ar(w.ar)}<small>${esc(w.he)}</small></span>${bars(level(w.id))}</button>`;
+// a literary word that people also say, most of them from the interviews, and what is said more often every day
+export const literary = (w) => (w?.lit ? `<p class="soft">מילה ספרותית שנאמרת גם בדיבור.${w.lit === '-' ? '' : ` ביום-יום אומרים יותר <bdi lang="ar" dir="rtl">${esc(w.lit)}</bdi>.`}</p>` : '');
 const audible = (x) => studio.have.has(arKey(x)) || real.has(arKey(x));
 
 // ---------- the tab ----------
@@ -57,7 +59,7 @@ export function cards(app, again) {
     const x = example(at), m = progress.words[at.id], tag = !m ? 'מילה חדשה' : progress.want[at.id] ? 'פספסת אותה לאחרונה' : LEVELS[level(at.id)];
     if (!open) return `<p class="src">${esc(origin(at))}</p>${text || !audible(at) ? ar(at.ar) : `<button data-act="say" aria-label="לשמוע שוב" style="display:block;width:100%">${star}</button>`}<p class="soft">${audible(at) ? esc(tag) : 'ההקלטה עוד לא מוכנה, אז הפעם מהכתב'}</p>`;
     return `<p class="src">${esc(origin(at))}</p>${at.p ? `<div class="pic" aria-hidden="true">${at.p}</div>` : ''}<button data-act="say" aria-label="לשמוע שוב" style="display:block;width:100%">${ar(at.ar)}</button><p class="he"><b>${esc(at.he)}</b></p>
-      ${at.x ? `<p class="soft">${at.v ? 'בהווה' : 'צורה נוספת'}: <bdi lang="ar" dir="rtl">${esc(at.x)}</bdi></p>` : ''}
+      ${at.x ? `<p class="soft">${at.v ? 'בהווה' : 'צורה נוספת'}: <bdi lang="ar" dir="rtl">${esc(at.x)}</bdi></p>` : ''}${literary(at)}
       ${x ? `<button class="ex" data-act="ex">${icon('play')}<span>${ar(x.ar)}<small>${esc(x.he)}</small></span></button>` : ''}`;
   };
   const draw = () => {
@@ -174,7 +176,7 @@ export function wordSheet(id, changed) {
   const w = bank.get(id), m = progress.words[id], u = metUses(id).slice(0, 5), h = inSentences(id), x = u.length ? null : example(w);
   const line = (s, i) => `<button class="row" data-act="u${i}"><span>${ar(s.ar)}<small>${esc(s.he)}</small></span>${icon('play')}</button>`;
   sheet(`<p class="src">${esc(origin(w))}</p><div style="display:flex;gap:14px;align-items:center">${w.p ? `<span class="pic" aria-hidden="true">${w.p}</span>` : ''}<span><span class="word" lang="ar" dir="rtl" style="display:block">${esc(w.ar)}</span><span style="font-size:20px">${esc(w.he)}</span></span></div>
-    ${w.x ? `<p class="soft">${w.v ? 'בהווה' : 'צורה נוספת'}: <bdi lang="ar" dir="rtl">${esc(w.x)}</bdi></p>` : ''}
+    ${w.x ? `<p class="soft">${w.v ? 'בהווה' : 'צורה נוספת'}: <bdi lang="ar" dir="rtl">${esc(w.x)}</bdi></p>` : ''}${literary(w)}
     <div class="two"><button class="btn" data-act="say">${icon('play')} לשמוע</button><button class="btn" data-act="slow">${icon('slow')} לאט</button></div>
     <p>${bars(level(id))} ${LEVELS[level(id)]}${m ? `, ${comes(id)}` : ''}.${h.all ? ` בתוך משפטים הבנת אותה ב-${h.ok} מתוך ${h.all}.` : ''}</p>
     ${u.length || x ? `<div class="rows">${(x ? [x] : u).map(line).join('')}</div>` : ''}

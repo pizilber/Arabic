@@ -9,6 +9,7 @@ export const bank = new Map();
 export const LEVELS = ['חדשה', 'בלמידה', 'מוכרת', 'ידועה'];
 export const started = () => Object.keys(progress.words).length > 0;
 const mine = new Map(); // the plain spelling of his own words
+const spelled = new Map(); // the words that come with the app, by their plain spelling
 let forms = {}; // every form in the texts of the course, and the word it belongs to
 let own = [], uses = null;
 
@@ -17,14 +18,28 @@ const plain = (s) => bare(s).replace(/[؟!.,،\s]+/g, ' ').trim();
 export async function loadBank() {
   const j = await (await fetch('data/words.json')).json();
   forms = j.tok;
-  for (const w of j.w) bank.set(w.id, Object.assign(w, { kind: 'v' }));
-  setOwn(await kv.get('bank'));
+  for (const w of j.w) {
+    bank.set(w.id, Object.assign(w, { kind: 'v' }));
+    const p = plain(w.ar);
+    spelled.set(p, [...(spelled.get(p) ?? []), w]);
+  }
+  const saved = await kv.get('bank');
+  setOwn(saved);
+  if (saved?.some((w, i) => w.id !== own[i].id)) { await kv.set('bank', own); await saveProgress(); }
+}
+// A word of his that a later lesson teaches too becomes one word, with what he already knows about it
+const sense = (he) => (he.match(/[\u05D0-\u05EA]{2,}/g) ?? []).map((t) => (t.length > 2 ? t.replace(/^ה/, '') : t));
+function same(w) {
+  const he = sense(w.he), known = w.id.startsWith('m:') && spelled.get(plain(w.ar))?.find((b) => sense(b.he).some((t) => he.includes(t)));
+  if (!known) return w;
+  for (const map of [progress.words, progress.want]) if (w.id in map) { map[known.id] ??= map[w.id]; delete map[w.id]; }
+  return { ...w, id: known.id };
 }
 export const ownWords = () => own;
 export function setOwn(list) {
   for (const w of own) if (bank.get(w.id)?.own) bank.delete(w.id); else delete bank.get(w.id)?.mine;
   mine.clear();
-  own = Array.isArray(list) ? list : [];
+  own = (Array.isArray(list) ? list : []).map(same);
   own.forEach(join);
 }
 function join(w) {
@@ -51,9 +66,8 @@ export function usesOf(id) {
 const met = (x) => (x.kind === 'l' || !x.day ? partDone(x.part) || !!state(x.id) : !!state(x.id));
 // A sentence to remember the word by: one he has already met, or the one that comes with the word.
 // Sentences that are still ahead are not shown, because there he is to understand them by himself
-export function example(w) {
-  return usesOf(w.id).find(met) ?? (w.ex ? { id: `${w.id}:ex`, kind: 'x', ar: w.ex, he: w.exhe, src: w.src } : null);
-}
+const sentence = (w) => (w.ex ? { id: `${w.id}:ex`, kind: 'x', ar: w.ex, he: w.exhe, src: w.src } : null);
+export const example = (w) => usesOf(w.id).find(met) ?? sentence(w);
 export const metUses = (id) => usesOf(id).filter(met);
 // In how many of the sentences he has heard with this word did he understand
 export function inSentences(id) {
@@ -141,6 +155,8 @@ export function bankClips(t = today()) {
   const fresh = freshWords(Math.max(6, settings.newWords * 2)), old = dueWords(t + 1).slice(0, 40), near = [...old.slice(0, 12), ...fresh.slice(0, 4)], ex = (l) => l.map(example).filter(Boolean);
   return [...[...old, ...fresh, ...ex(fresh), ...ex(old.slice(0, 12))].map((x) => itemClips(x)[0]), ...[...near, ...ex(near)].map((x) => itemClips(x)[1])];
 }
+// Every recording that the bank can ask for
+export const allBankClips = () => [...bank.values()].flatMap((w) => [w, sentence(w)]).filter(Boolean).flatMap((x) => itemClips(x));
 
 // ---------- his own words ----------
 const HE = /[\u05D0-\u05EA]/, AR = /[\u0621-\u064A]/;
@@ -166,7 +182,7 @@ export function entry(a, he) {
 // how: 'know' for words he already knows, 'learn' for new ones
 export async function addOwn(list, how) {
   const t = today(), fresh = [];
-  for (const w of list) {
+  for (const w of list.map(same)) {
     if (!own.some((o) => o.id === w.id)) { own.push(w); join(w); }
     if (!progress.words[w.id]) fresh.push(w.id);
   }

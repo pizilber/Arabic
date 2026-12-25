@@ -106,6 +106,9 @@ bdi[lang=ar]{font-size:1.18em}
 .levels i{background:var(--c);min-width:3px;flex-basis:0}
 .legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:6px 0 10px}
 .legend span{display:flex;align-items:center;gap:8px}.legend i{width:14px;height:14px;border-radius:4px;background:var(--c)}.legend b{margin-inline-start:auto}
+/* what the recordings take on the phone: four kinds, four colours */
+.legend.one{grid-template-columns:1fr;max-width:340px}
+.r-ar{--c:var(--turq)}.r-he{--c:var(--cobalt)}.r-real{--c:color-mix(in oklab,var(--red) 62%,var(--wall))}.r-app{--c:var(--line)}
 .lvl{display:inline-flex;gap:3px;flex:none}
 .lvl b{width:7px;height:18px;border-radius:2px;background:var(--line)}
 .lvl.l1 b:nth-child(1),.lvl.l2 b:nth-child(-n+2),.lvl.l3 b{background:var(--c)}

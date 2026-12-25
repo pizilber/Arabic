@@ -1,13 +1,13 @@
-import { settings, progress, loadState, saveSettings, exportProgress, importProgress, readLog, note, clips } from './store.js';
-import { weeks, days, talks, byId, loadWeek, loadTalk, dayClips, talkClips, arKey, itemClips } from './content.js';
+import { settings, progress, loadState, saveSettings, exportProgress, importProgress, readLog, note, clips, room } from './store.js';
+import { weeks, days, talks, byId, loadWeek, loadTalk, dayClips, talkClips, arKey, itemClips, WORD, wordClip } from './content.js';
 import { usage, MODELS } from './gemini.js';
 import { claude, claudeUse } from './claude.js';
 import { tryClaude } from './brain.js';
 import { studio } from './studio.js';
-import { loadReal, people } from './real.js';
+import { loadReal, people, real } from './real.js';
 import { compare, compareLeft, loadCompare } from './compare.js';
 import { plan, currentDay, currentWeek, dayOpen, dayDone, partDone, stats, state } from './srs.js';
-import { loadBank, setOwn, ownWords, bankClips, dueWords, levels, started } from './bank.js';
+import { loadBank, setOwn, ownWords, bankClips, allBankClips, dueWords, levels, started } from './bank.js';
 import { wordsHome, cards, wordList } from './words.js';
 import { GAMES, game } from './games.js';
 import { player } from './player.js';
@@ -21,7 +21,7 @@ import { VERSION } from './version.js';
 import { $, esc, ar, icon, fold, paintFrames, toast, sheet, closeSheet, sheetOpen, trouble, claudeTrouble, when, count } from './ui.js';
 
 const app = $('#app'), nav = $('#nav');
-let leave = null, installer = null, booted = false;
+let leave = null, installer = null, booted = false, whole = false;
 
 // Recordings are made in the order he will need them
 function prepare() {
@@ -33,6 +33,15 @@ function prepare() {
     if (first && started()) studio.want(bankClips());
   }
   for (const d of days.slice(0, at)) studio.want(dayClips(d));
+}
+// All the recordings that the lessons and the words can ask for
+const everything = () => [...days.flatMap(dayClips), ...talks.flatMap((t) => t.p).flatMap(talkClips), ...allBankClips()];
+// What is left over is not kept for good: a sentence that was replaced, a correction or an explanation that was said once, the comparison when it is over
+function tidy() {
+  if (!whole || inSession()) return;
+  const used = new Set(everything().map((c) => c.key));
+  for (const x of byId.values()) for (const [t] of (x.ar ?? '').matchAll(WORD)) used.add(wordClip(t).key); // words he tapped in a text
+  studio.tidy((key) => used.has(key) || (key.startsWith('cmp:') && compareLeft() > 0)).catch((e) => note('tidy', e.message));
 }
 // "יום 3", and on the first day of a new week "שבוע 2"
 const dayName = (d) => (d.n === 1 && d !== days[0] ? `שבוע ${d.week.week}` : `יום ${d.n}`);
@@ -197,7 +206,7 @@ function path() {
 // ---------- settings ----------
 const HE_VOICES = [['Charon', 'גבר, ענייני'], ['Iapetus', 'גבר, צלול'], ['Achird', 'גבר, ידידותי'], ['Sulafat', 'אישה, חמה'], ['Kore', 'אישה, יציבה'], ['Vindemiatrix', 'אישה, עדינה']];
 function settingsPage() {
-  let devs = [], used = null, store = null, spent = null;
+  let devs = [], used = null, space = null, measured = 0, spent = null;
   const sw = (k, t, s) => `<button class="switch" role="switch" aria-checked="${!!settings[k]}" data-sw="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
   const sel = (k, opts) => `<select data-set="${k}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${settings[k] === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
   const draw = async () => {
@@ -230,10 +239,11 @@ function settingsPage() {
       <label class="field"><span>מילים בכל שיעור באוזנייה: <output>${settings.earWords}</output></span><input type="range" data-num="earWords" min="0" max="20" step="1" value="${settings.earWords}"></label>
       <p class="soft">החזרות מתוזמנות לפי <a href="https://github.com/open-spaced-repetition/free-spaced-repetition-scheduler" target="_blank" rel="noopener">FSRS</a>, שיטה פתוחה שקיימת גם ב-Anki.</p></div></section>
     <section><h2>הקלטות</h2><div class="gap">
-      <p>${left ? `מוכנות ${total - left} מתוך ${total} הקלטות של שבוע ${now.week}.` : `כל ההקלטות של שבוע ${now.week} מוכנות.`}${held ? ` המכסה נגמרה, ממשיך ${when(held)}.` : ''}${store ? ` הן תופסות ${store} מגה.` : ''}</p>
+      <p>${left ? `מוכנות ${total - left} מתוך ${total} הקלטות של שבוע ${now.week}.` : `כל ההקלטות של שבוע ${now.week} מוכנות.`}${held ? ` המכסה נגמרה, ממשיך ${when(held)}.` : ''}</p>
       ${studio.trouble ? `<p class="note">${esc(trouble(studio.trouble.kind))}</p>` : ''}
       <p class="soft">בקשות קול שנשלחו היום: ${ttsN} בערבית, ${heN} בעברית.</p>
       <div class="two"><button class="btn small" data-act="retry" style="width:100%">לנסות עכשיו</button><button class="btn small" data-act="doubts" style="width:100%">הקלטות לבדיקה</button></div></div></section>
+    <section><h2>מקום בטלפון</h2>${space ? taken(space) : '<p class="soft">מחשב…</p>'}</section>
     <section><h2>גיבוי ההתקדמות</h2><div class="two"><button class="btn small" data-act="export" style="width:100%">לשמור לקובץ</button><button class="btn small" data-act="import" style="width:100%">לטעון מקובץ</button></div></section>
     <section><h2>תקלות</h2><div class="gap-s"><p class="soft">אם משהו לא עובד, העתק את היומן והדבק אותו בצ'אט עם Claude. הוא כולל את מה שהאפליקציה שמעה אותך אומר, אבל לא את המפתח.</p><button class="btn small" data-act="log">להעתיק את יומן התקלות</button><button class="btn small quiet" data-act="setup">המפתח, הקול והמיקרופון</button></div></section>
     <section><h2>הדוברים האמיתיים</h2><p class="soft">המילים והביטויים: ${Object.values(people).filter((p) => p.by !== 'LangMedia').map((p) => `<bdi dir="ltr">${esc(p.by)}</bdi> (${esc(p.he)})`).join(', ')}. את רובם הקליט <bdi dir="ltr">AdrianAbdulBaha</bdi>. מקורן ב-<a href="https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-ajp" target="_blank" rel="noopener">Wikimedia Commons</a>, ברישיון <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
@@ -280,13 +290,24 @@ function settingsPage() {
     used = await usage();
     spent = await claudeUse();
     try { devs = await micDevices(); } catch { devs = []; }
-    const est = await navigator.storage?.estimate?.();
-    store = est?.usage ? Math.round(est.usage / 1e6) : null;
+    // going over every recording takes a moment, and while recording there is a change every few seconds
+    if (Date.now() - measured > 8000) { measured = Date.now(); space = await room(); space.full = studio.missing(everything()).reduce((s, c) => s + space.guess(real.has(c.key) ? 'real' : c.lang, c.size), space.all); }
     if (location.hash === '#/settings' && !/^(INPUT|SELECT)$/.test(document.activeElement?.tagName)) draw();
   };
   refresh();
   studio.addEventListener('change', refresh);
   return () => { studio.removeEventListener('change', refresh); app.oninput = app.onchange = null; };
+}
+// What the app takes on the phone, by kind, and what it will take when everything that exists so far is recorded
+function taken({ by, all, other, full, safe }) {
+  const mega = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} ג'יגה` : n >= 1e6 ? `${Math.round(n / 1e6)} מגה` : 'פחות ממגה'), share = (100 * all) / 128e9;
+  const parts = [['ar', 'הקלטות של Google בערבית', by.ar], ['he', 'הקלטות של Google בעברית', by.he], ['real', 'דוברים אמיתיים', by.real], ['app', 'האפליקציה עצמה', other]].filter(([, , n]) => n > 0);
+  return `<div class="gap-s"><p>האפליקציה תופסת <b>${mega(all)}</b>. בטלפון של 128 ג'יגה זה ${share < 1 ? 'פחות מאחוז אחד' : `בערך ${Math.round(share)}%`} מהמקום.</p>
+    <div class="levels" role="img" aria-label="${parts.map(([, t, n]) => `${t}: ${mega(n)}`).join(', ')}">${parts.map(([k, , n]) => `<i class="r-${k}" style="flex-grow:${n / all}"></i>`).join('')}</div>
+    <div class="legend one">${parts.map(([k, t, n]) => `<span><i class="r-${k}"></i>${t}<b>${mega(n)}</b></span>`).join('')}</div>
+    ${full > all * 1.05 ? `<p>כשכל השיעורים והמילים שיש עכשיו יהיו מוקלטים, היא תתפוס בערך ${mega(full)}.</p>` : ''}
+    <p class="soft">הקלטות שכבר לא בשימוש נמחקות לבד אחרי שבועיים. כמה מקום פנוי נשאר בטלפון אי אפשר להראות כאן, כי הדפדפן לא מגלה את זה לאתרים. רואים את זה בהגדרות הטלפון, תחת "אחסון".</p>
+    ${safe === false ? '<p class="soft">אם הטלפון יתמלא, הדפדפן עלול למחוק את ההקלטות ואת ההתקדמות. כדאי לשמור גיבוי מדי פעם.</p>' : ''}</div>`;
 }
 function claudeKey(done) {
   const box = sheet(`<h2>Claude יבדוק את התשובות</h2>
@@ -379,13 +400,14 @@ try {
   await loadWeek(1);
   await loadTalk(1).catch((e) => note('talk', e.message));
   // the first week is enough to go on with when the rest is not on the phone yet
-  try { await loadWeek(2); await loadTalk(2); await loadBank(); } catch (e) { note('course', e.message); }
+  try { await loadWeek(2); await loadTalk(2); await loadBank(); whole = talks.length === 2; } catch (e) { note('course', e.message); }
   await studio.init();
   booted = true;
   route();
   prepare();
   player.hebrewVoice();
   navigator.storage?.persist?.();
+  setTimeout(tidy, 20000);
 } catch (e) {
   note('boot', String(e.stack ?? e));
   app.innerHTML = '<h1>האפליקציה לא נטענה</h1><p>בדוק את החיבור לאינטרנט ורענן את הדף.</p>';

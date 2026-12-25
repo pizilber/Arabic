@@ -74,12 +74,14 @@ def main():
     for name, l in (('words_course.txt', 0), ('words_small.txt', 2), ('words_new.txt', 1)):
         for c in rows(name):
             c += [''] * (8 - len(c))
+            lit = c[6] if l != 1 else ''
             ar, he, x, pic = c[:4]
             rec = c[4 if l == 1 else 5]
             t = '' if not rec else ar if rec == '~' else keys[rec[:10]]
             w = {'id': '', 'ar': ar, 'he': he, 'x': x, 'p': pic, 'v': bool(re.match('ي', x)) and not bare(ar).startswith('ي'), 'hint': '' if l == 1 else c[4]}
             if t and t != bare(ar): w['t'] = t
             if l: w['l'] = l
+            if lit: w['lit'] = lit
             if l == 1: w |= {'ex': c[5], 'exhe': c[6], **({'src': c[7]} if c[7] else {})}
             w['id'] = w.get('t') or bare(ar)
             assert w['id'] not in ids, w['id']

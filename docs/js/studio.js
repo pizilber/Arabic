@@ -34,7 +34,7 @@ class Studio extends EventTarget {
   }
 
   changed() { this.dispatchEvent(new Event('change')); }
-  missing(list) { return list.filter((c, i) => !this.have.has(c.key) && list.findIndex((x) => x.key === c.key) === i); }
+  missing(list) { const seen = new Set(this.have); return list.filter((c) => !seen.has(c.key) && seen.add(c.key)); }
 
   // front: jump the line, for something the user is waiting for right now
   want(list, { front = false } = {}) {
@@ -214,6 +214,15 @@ class Studio extends EventTarget {
     await clips.set(rec.key, rec);
     this.have.add(rec.key);
     this.changed();
+  }
+
+  // Recordings that nothing uses any more make room after two weeks. Once a day
+  async tidy(used, day = new Date().toDateString()) {
+    if ((await kv.get('tidy')) === day) return;
+    await kv.set('tidy', day);
+    const old = Date.now() - 14 * 864e5, gone = (await clips.all()).filter((c) => !c.real && c.at < old && !used(c.key));
+    for (const c of gone) { await clips.del(c.key); this.have.delete(c.key); }
+    if (gone.length) note('studio.tidy', `${gone.length} recordings, ${Math.round(gone.reduce((s, c) => s + (c.wav?.size ?? 0), 0) / 1e6)} MB`);
   }
 
   // New voice: Arabic starts over
