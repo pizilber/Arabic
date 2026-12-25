@@ -4,7 +4,7 @@ serve(); mic_file('/tmp/mic.wav'); g = Google(); g.speed = 1.6
 ok = lambda name, v: print(('PASS ' if v else 'FAIL ') + name)
 get = lambda page, js: page.evaluate("async()=>{const b=await import('/Arabic/js/bank.js'),{progress,settings}=await import('/Arabic/js/store.js'),c=await import('/Arabic/js/content.js'),r=await import('/Arabic/js/srs.js'),p=await import('/Arabic/js/play.js');return " + js + '}')
 with sync_playwright() as p:
-    ctx, page = open_app(p, g); seed(page, mode='voice', knows=True); page.wait_for_selector('[data-act=go]')
+    ctx, page = open_app(p, g); seed(page, mode='voice', knows=True, newSay=0); page.wait_for_selector('[data-act=go]')
     page.goto(URL + '#/words'); page.wait_for_selector('.games')
     # two words he knew long ago, now due
     get(page, "(async()=>{for(const i of ['بيت','يوم']){b.know(i,0)}await (await import('/Arabic/js/store.js')).saveProgress()})()")

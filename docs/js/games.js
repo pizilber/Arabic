@@ -2,7 +2,7 @@
 import { settings, saveSettings, progress, saveProgress } from './store.js';
 import { bare, WORD, byId, arKey, itemClips } from './content.js';
 import { today, state } from './srs.js';
-import { bank, idOf, wordsIn, freshWords, example, sooner } from './bank.js';
+import { bank, idOf, wordsIn, freshWords, example, sooner, senses, lead, hint } from './bank.js';
 import { distance } from './brain.js';
 import { playItem } from './reader.js';
 import { wordRow, wordSheet } from './words.js';
@@ -13,8 +13,8 @@ import { $, esc, ar, arIn, icon, star, count } from './ui.js';
 
 export const GAMES = [
   { id: 'catch', icon: 'ear', he: 'תפוס את המילה', what: 'איזו מילה הייתה במשפט?', play: catchWord },
-  { id: 'build', icon: 'bricks', he: 'לבנות משפט', what: 'שומעים, ומסדרים את המילים', play: build },
-  { id: 'pics', icon: 'pic', he: 'תמונות', what: 'שומעים מילה, ובוחרים תמונה', play: pictures },
+  { id: 'build', icon: 'bricks', he: 'לבנות משפט', what: 'מסדרים מילים, מהשמיעה או מהעברית', play: build },
+  { id: 'pics', icon: 'pic', he: 'תמונות', what: 'ממילה לתמונה, ומתמונה למילה', play: pictures },
   { id: 'pairs', icon: 'pairs', he: 'זוגות', what: 'לכל מילה הפירוש שלה', play: pairs },
   { id: 'minute', icon: 'clock', he: 'דקה אחת', what: 'נכון או לא? כמה שיותר', play: minute },
   { id: 'gap', icon: 'gap', he: 'מילה חסרה', what: 'קוראים ומשלימים', play: gap },
@@ -38,7 +38,7 @@ function sentences(test = () => true) {
 }
 // Wrong answers for a word: the same kind of word, some of them close in sound
 function others(w, n, not = new Set()) {
-  const b = bare(w.ar), fits = (o) => o !== w && !small(o) && !!o.v === !!w.v && o.he !== w.he && !o.ar.includes(' ') && !not.has(o.id);
+  const b = bare(w.ar), means = senses(w.he), fits = (o) => o !== w && !small(o) && !!o.v === !!w.v && !o.ar.includes(' ') && !not.has(o.id) && !senses(o.he).some((s) => means.includes(s));
   const all = shuffle([...bank.values()].filter(fits)), known = all.filter((o) => progress.words[o.id]), from = known.length > 30 ? known : all;
   const near = from.slice(0, 60).map((o) => [distance(b, bare(o.ar)) / Math.max(b.length, bare(o.ar).length), o]).sort(([x], [y]) => x - y).slice(0, n - 1).map(([, o]) => o);
   return [...near, ...from.filter((o) => !near.includes(o))].slice(0, n);
@@ -58,7 +58,8 @@ export function game(app, id, again) {
     },
     hush() { ctl?.abort(); },
     at(i, n) { $('.meter i', app).style.width = `${(100 * i) / n}%`; $('#pos').textContent = i < n ? `${i + 1} מתוך ${n}` : ''; },
-    miss(w) { if (w && !missed.has(w.id)) { missed.set(w.id, w); sooner(w.id, today() + 1); saveProgress(); } },
+    // say: he was asked in Hebrew
+    miss(w, say = false) { if (w && !missed.has(w.id)) { missed.set(w.id, w); sooner(say ? lead(w).id : w.id, today() + 1, say); saveProgress(); } },
     empty(text) { this.box.innerHTML = `<p style="text-align:center">${esc(text)}</p><a class="btn" href="#/words">חזרה למילים</a>`; },
     // text: how it went
     end(text) {
@@ -67,7 +68,7 @@ export function game(app, id, again) {
       saveProgress();
       document.body.classList.remove('full');
       app.innerHTML = `<div class="gap"><h1>${esc(g.he)}</h1><p style="font-size:20px">${esc(text)}</p>
-        ${missed.size ? `<section><h2>יחזרו מחר</h2><div class="rows">${[...missed.values()].map(wordRow).join('')}</div></section>` : ''}
+        ${missed.size ? `<section><h2>יחזרו מחר</h2><div class="rows">${[...missed.values()].map((w) => wordRow(w)).join('')}</div></section>` : ''}
         <button class="btn main" data-act="again">עוד משחק</button><a class="btn" href="#/words">חזרה למילים</a></div>`;
       app.onclick = (e) => {
         const w = e.target.closest('[data-word]');
@@ -81,7 +82,7 @@ export function game(app, id, again) {
 }
 
 // ---------- one question, four answers ----------
-// q: { ask: html, sound: item or null, options: [{ html, right }], after: html, word, quick }
+// q: { ask: html, sound: item or null, options: [{ html, right }], after: html, word, quick, last: what is heard after the answer, say: asked in Hebrew, text: answers in words }
 function quiz(on, list, { pics = false, n = ROUNDS } = {}) {
   const qs = list.slice(0, n);
   let i = -1, right = 0, q = null, done = false, t = 0;
@@ -93,7 +94,7 @@ function quiz(on, list, { pics = false, n = ROUNDS } = {}) {
     on.at(i, qs.length);
     on.box.innerHTML = `<div class="ask">${q.ask}</div>
       ${q.sound ? `<div class="two"><button class="btn small" data-act="say" style="width:100%">${icon('again')} שוב</button><button class="btn small" data-act="slow" style="width:100%">${icon('slow')} לאט</button></div>` : ''}
-      <div class="opts ${pics ? 'pics' : ''}">${q.options.map((o, k) => `<button data-o="${k}">${o.html}</button>`).join('')}</div><div id="after" class="gap-s"></div>`;
+      <div class="opts ${pics && !q.text ? 'pics' : ''}">${q.options.map((o, k) => `<button data-o="${k}">${o.html}</button>`).join('')}</div><div id="after" class="gap-s"></div>`;
     if (q.sound) on.say(q.sound);
   };
   on.app.onclick = (e) => {
@@ -105,10 +106,10 @@ function quiz(on, list, { pics = false, n = ROUNDS } = {}) {
     done = true;
     const ok = q.options[+o.dataset.o].right;
     on.box.querySelectorAll('[data-o]').forEach((b) => { b.disabled = true; if (q.options[+b.dataset.o].right) b.classList.add('y'); else if (b === o) b.classList.add('n'); });
-    if (ok) right++; else on.miss(q.word);
+    if (ok) right++; else on.miss(q.word, q.say);
     on.hush();
     player.cue(ok ? 'good' : 'miss').then(() => { if (done && q.last) on.say(q.last); }).catch(() => {});
-    if (ok && q.quick) { $('.ask', on.box).innerHTML = q.after; t = setTimeout(show, 1200); return; }
+    if (ok && q.quick) { $('.ask', on.box).innerHTML = q.after; t = setTimeout(show, q.say ? 2000 : 1200); return; }
     $('#after').innerHTML = `${q.after}<button class="btn main" data-act="next">הלאה</button>`;
     $('#after').scrollIntoView({ block: 'end' });
   };
@@ -121,7 +122,14 @@ function pictures(on) {
   const list = pool((w) => w.p && ready(w)), all = [...bank.values()].filter((w) => w.p && !small(w));
   if (list.length < 4) return void on.empty('עוד אין מספיק מילים עם תמונה.');
   studio.want(list.slice(0, ROUNDS).map((w) => itemClips(w)[0]));
-  return quiz(on, list.map((w) => () => {
+  return quiz(on, list.map((w, i) => () => {
+    // every second one the other way round: he sees the picture and picks the Arabic word
+    if (i % 2) {
+      return {
+        word: w, say: true, text: true, quick: true, last: w, ask: `<div class="pic" aria-hidden="true">${w.p}</div><h2>${esc(w.he)}</h2>${hint(w) ? `<p class="soft">${esc(hint(w))}</p>` : ''}`,
+        options: shuffle([w, ...others(w, 3)]).map((o) => ({ html: arIn(o.ar), right: o === w })), after: `<div class="pic" aria-hidden="true">${w.p}</div>${ar(w.ar)}<p>${esc(w.he)}</p>`,
+      };
+    }
     // two people side by side would be a guess
     const seen = new Set([w.p]), opts = [w];
     for (const o of shuffle(all)) if (opts.length < 4 && !seen.has(o.p) && !(PEOPLE.test(o.p) && opts.some((x) => PEOPLE.test(x.p)))) { seen.add(o.p); opts.push(o); }
@@ -159,13 +167,16 @@ function build(on) {
   const words = (x) => [...x.ar.matchAll(WORD)].map((m) => bare(m[0])), list = sentences((x) => words(x).length > 2 && words(x).length < 9).slice(0, 8);
   if (list.length < 4) return void on.empty('המשחק הזה נבנה מהמשפטים שכבר למדת. הוא ייפתח אחרי השיעור הראשון.');
   const all = shuffle([...byId.values()].filter((x) => x.kind === 's').flatMap(words));
-  let i = -1, first = 0, x, want, tiles, put, tries, done;
+  // every second sentence is asked in Hebrew, and heard only when it is done
+  let i = -1, first = 0, x, want, tiles, put, tries, done, say, order;
+  const sound = (x, rate) => { if (!say || done) on.say(x, rate); };
   const draw = () => {
     const chip = (k, act) => `<button data-${act}="${k}" class="${done ? 'y' : ''}">${arIn(tiles[k])}</button>`;
-    on.box.innerHTML = `<div class="ask"><h2>${done ? esc(x.he) : 'מה שמעת?'}</h2></div>
+    on.box.innerHTML = `<div class="ask">${say && !done ? '<p class="soft">איך אומרים את זה?</p>' : ''}<h2>${done || say ? esc(x.he) : 'מה שמעת?'}</h2></div>
+      ${order && !done ? '<p class="soft" style="text-align:center">כל המילים נכונות. במשפט המקורי הסדר אחר.</p>' : ''}
       <div class="built" lang="ar" dir="rtl">${put.map((k) => chip(k, 'off')).join('') || '<span class="soft" lang="he">הקש על המילים לפי הסדר</span>'}</div>
-      <div class="two"><button class="btn small" data-act="say" style="width:100%">${icon('again')} שוב</button><button class="btn small" data-act="slow" style="width:100%">${icon('slow')} לאט</button></div>
-      ${done ? '<button class="btn main" data-act="next">הלאה</button>' : `<div class="chips" lang="ar" dir="rtl">${tiles.map((_, k) => (put.includes(k) ? '' : chip(k, 'on'))).join('')}</div>${tries ? '<button class="btn quiet" data-act="see">להראות את הסדר</button>' : ''}`}`;
+      ${say && !done ? '' : `<div class="two"><button class="btn small" data-act="say" style="width:100%">${icon('again')} שוב</button><button class="btn small" data-act="slow" style="width:100%">${icon('slow')} לאט</button></div>`}
+      ${done ? '<button class="btn main" data-act="next">הלאה</button>' : `<div class="chips" lang="ar" dir="rtl">${tiles.map((_, k) => (put.includes(k) ? '' : chip(k, 'on'))).join('')}</div>${tries || order ? '<button class="btn quiet" data-act="see">להראות את הסדר</button>' : ''}`}`;
   };
   const show = () => {
     if (++i >= list.length) return on.end(`${first} מתוך ${list.length} בניסיון ראשון.`);
@@ -176,9 +187,12 @@ function build(on) {
     put = [];
     tries = 0;
     done = false;
+    say = i % 2 === 1;
+    order = false;
     on.at(i, list.length);
     draw();
-    on.say(x);
+    on.hush();
+    sound(x);
   };
   const solve = () => { const left = tiles.map((_, k) => k); put = want.map((t) => left.splice(left.findIndex((k) => tiles[k] === t), 1)[0]); done = true; };
   const check = () => {
@@ -186,22 +200,24 @@ function build(on) {
     if (put.every((k, n) => tiles[k] === want[n])) {
       if (!tries) first++;
       done = true;
-      player.cue('good').catch(() => {});
+      player.cue('good').then(() => { if (say && done) sound(x); }).catch(() => {});
       return;
     }
+    // from Hebrew another order may be just as good, so with the right words it is not a mistake
+    order = say && put.map((k) => tiles[k]).sort().join() === [...want].sort().join();
+    if (!order) tries++;
     // what is right up to the first mistake stays
-    tries++;
-    if (tries === 1) for (const t of want.filter((w, n) => tiles[put[n]] !== w)) { const w = bank.get(idOf(t)); if (w && !small(w) && !put.some((k) => tiles[k] === t)) on.miss(w); }
+    if (tries === 1 && !order) for (const t of want.filter((w, n) => tiles[put[n]] !== w)) { const w = bank.get(idOf(t)); if (w && !small(w) && !put.some((k) => tiles[k] === t)) on.miss(w, say); }
     put = put.slice(0, put.findIndex((k, n) => tiles[k] !== want[n]));
-    player.cue('miss').then(() => { if (!done) on.say(x, settings.slow); }).catch(() => {});
+    player.cue('miss').then(() => { if (!done) sound(x, settings.slow); }).catch(() => {});
   };
   on.app.onclick = (e) => {
     const a = e.target.closest('[data-act]')?.dataset.act, add = e.target.closest('[data-on]'), off = e.target.closest('[data-off]');
-    if (a === 'say') on.say(x);
-    if (a === 'slow') on.say(x, settings.slow);
+    if (a === 'say') sound(x);
+    if (a === 'slow') sound(x, settings.slow);
     if (a === 'next') return show();
     if (done) return;
-    if (a === 'see') { solve(); on.say(x); draw(); }
+    if (a === 'see') { solve(); sound(x); draw(); }
     if (add && put.length < want.length) { put.push(+add.dataset.on); on.hush(); check(); draw(); }
     if (off) { put = put.filter((k) => k !== +off.dataset.off); draw(); }
   };

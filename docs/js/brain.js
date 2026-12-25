@@ -69,7 +69,7 @@ ${SPOKEN}`;
 const list = (f) => (f ?? []).map((x) => `${x.ar} = ${x.he}`).join('; ');
 
 // Names and commands are hard to catch in isolation. The right answer is never among the hints.
-const HINTS = ['שוב פעם', 'עוד פעם', 'לאט', 'הלאה', 'טעיתי', 'צדקתי', 'מה הפירוש', 'לא יודע', 'לא הבנתי', 'עצור', 'ראמי', 'מוניר', "ח'אלד", 'עמאן', 'שכם'];
+const HINTS = ['שוב פעם', 'עוד פעם', 'לאט', 'הלאה', 'טעיתי', 'צדקתי', 'ידעתי', 'לא ידעתי', 'מה הפירוש', 'לא יודע', 'לא הבנתי', 'עצור', 'ראמי', 'מוניר', "ח'אלד", 'עמאן', 'שכם'];
 
 // Both listeners work at the same time. Resolves early once "enough" is satisfied by one of them,
 // and never waits long for the slower one. Returns one or two different transcripts.

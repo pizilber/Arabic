@@ -28,6 +28,14 @@ export function command(text) {
   return COMMANDS.find((c) => all.every((x) => c.words.has(x) || FILLER.has(x)) && c.test(w, all.length))?.kind ?? null;
 }
 
+// After he has heard how a word is said in Arabic: had he known it? Null when he said something else
+export function knew(text) {
+  const all = plainHe(text).split(' ').filter(Boolean), w = new Set(all);
+  if (!all.length || all.length > 6 || has(w, 'מה', 'למה', 'איך', 'איפה', 'מתי', 'שמעתי')) return null;
+  if (has(w, 'לא', 'טעיתי', 'פספסתי', 'שכחתי', 'כמעט', 'חלקית', 'קשה')) return false;
+  return has(w, 'ידעתי', 'יודע', 'כן', 'נכון', 'צדקתי', 'הצלחתי', 'אמרתי', 'זכרתי', 'בדיוק', 'קל') ? true : null;
+}
+
 // For single word forms: he said exactly the meaning, give or take the article and filler words
 // card: a word of the bank. Its meanings may be separated by a full stop too, and a verb may come with "he"
 export function sameMeaning(text, meaning, card = false) {

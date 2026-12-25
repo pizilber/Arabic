@@ -7,7 +7,11 @@ import { studio } from './studio.js';
 import { real } from './real.js';
 import { judge, explain, hear } from './brain.js';
 import { record, openDay, today, currentWeek } from './srs.js';
-import { grade, example, missedIn, listened } from './bank.js';
+import { command, knew } from './intent.js';
+import { grade, example, missedIn, listened, ways } from './bank.js';
+
+// The same word can come in both directions, and each is marked on its own
+const nameOf = (item) => (item.kind === 'o' ? `o:${item.id}` : item.id), bookOf = (item) => (item.kind === 'o' ? progress.say : progress.words);
 
 export async function sayParts(parts, signal) {
   const ar = parts.filter((p) => p.lang === 'ar').map((p) => ({ key: arKey({ ar: p.text }), lang: 'ar', text: p.text, size: 'long' }));
@@ -110,7 +114,7 @@ export class Session extends EventTarget {
       if (this.view.voice && !settings.knows && main.length) { await this.announce(phrases.how); if (this.alive) saveSettings({ knows: true }); }
       for (const s of main) {
         if (s.day) await openDay(s.day);
-        await this.announce(s.type === 'drill' ? s.day.intro : s.type === 'new' ? (said || main.length > 1 ? phrases.new : '') : s.type === 'words' ? phrases.words : phrases.review);
+        await this.announce(s.type === 'drill' ? s.day.intro : s.type === 'new' ? (said || main.length > 1 ? phrases.new : '') : s.type === 'words' ? this.intro(s.items) : phrases.review);
         said = true;
         if (s.type === 'drill') await this.bare(s.items);
         await this.run(s.items, s.type);
@@ -134,6 +138,14 @@ export class Session extends EventTarget {
     } finally {
       await this.end();
     }
+  }
+
+  // The first time that he has to say words himself he hears how that goes
+  intro(items) {
+    if (!items.some((x) => x.kind === 'o')) return phrases.words;
+    if (!this.view.voice || settings.knowsSay) return phrases.both;
+    saveSettings({ knowsSay: true });
+    return phrases.howsay;
   }
 
   // Another round for what was not clear
@@ -160,7 +172,7 @@ export class Session extends EventTarget {
         i--;
       } else if (out === 'back') {
         const prev = items[i - 1], steps = prev ? 2 : 1;
-        if (prev && type !== 'retry' && this.before.has(prev.id)) await this.undo(prev, type);
+        if (prev && type !== 'retry' && this.before.has(nameOf(prev))) await this.undo(prev, type);
         this.last = null;
         this.view.at -= steps;
         i -= steps;
@@ -170,9 +182,9 @@ export class Session extends EventTarget {
 
   // Takes back a mark, so that the item can be marked again
   async undo(item, type) {
-    if (item.kind === 'v') {
-      const was = this.before.get(item.id);
-      if (was) progress.words[item.id] = structuredClone(was); else delete progress.words[item.id];
+    if (item.kind === 'v' || item.kind === 'o') {
+      const was = this.before.get(nameOf(item));
+      if (was) bookOf(item)[item.id] = structuredClone(was); else delete bookOf(item)[item.id];
       if (type !== 'retry') this.scores.delete(item);
     } else if (type === 'retry') progress.items[item.id]?.h.pop();
     else {
@@ -262,6 +274,7 @@ export class Session extends EventTarget {
       this.set({ line: -1 });
       return;
     }
+    if (item.kind === 'o') return this.tellSay(item, res, sig);
     if (good && !fresh) return sleep(500, sig);
     if (item.kind === 'v') return this.tellWord(item, res, sig);
     if (!good) {
@@ -299,10 +312,36 @@ export class Session extends EventTarget {
     await clip(arKey(item));
   }
 
+  // How it is said, the other words for it if there are any, and once more slowly
+  async tellSay(item, res, sig) {
+    const clip = async (w, rate = 1) => { await player.clip(arKey(w), { rate: rate * settings.rate, signal: sig }); await sleep(250, sig); };
+    if (res.say) await player.he(res.say, { signal: sig, live: true });
+    await clip(item);
+    for (const w of ways(item.w).filter((x) => x !== item.w && studio.have.has(arKey(x))).slice(0, 2)) { await player.he(phrases.or, { signal: sig }); await clip(w); }
+    await clip(item, settings.slow);
+  }
+
+  // Had he known it? He has just heard the right word after his own, so he can tell better than any recogniser.
+  // Returns true, false, a command, 'ask' for something longer, or null when he said nothing
+  async verdict(sig) {
+    for (let i = 0; i < 2; i++) {
+      this.set({ phase: 'mark' });
+      player.cue('next', sig).catch(() => {});
+      const a = await mic.listen({ signal: sig, wait: 3500, onState: (l, s) => this.dispatchEvent(new CustomEvent('level', { detail: { l, s } })) });
+      if (!a.spoke) return null;
+      const clear = (t) => { const c = command(t); return ['again', 'slow', 'next', 'back', 'stop', 'pause'].includes(c) ? c : knew(t); };
+      const all = await hear(a.wav, sig, (t) => clear(t) !== null), out = all.map(clear).find((x) => x !== null);
+      if (out !== undefined) return out;
+      if (all.some((t) => t.split(/\s+/).length > 2)) { this.asked = all.join(' / '); return 'ask'; }
+      if (!i) await player.he(phrases.yesno, { signal: sig });
+    }
+    return null;
+  }
+
   // With res it starts from the explanation, as if that had been the outcome.
   // Returns 'back' or 'wrong' when the previous item is wanted first; this one is then not marked.
   async one(item, type, res = null) {
-    const max = this.view.total;
+    const max = this.view.total, say = item.kind === 'o';
     this.set({ item, type, shown: false, result: null, reply: null, line: -1, at: Math.min(this.view.at + 1, max) });
     if (!(item.kind === 'p' ? item.s : [item]).every((x) => studio.have.has(arKey(x)))) { note('session.skip', item.id); return; }
     let stage = res ? 'tell' : 'hear', rate = 1, plays = 0, silent = 0, unheard = 0, then = 'hear', got = null, first = null, out = null, earlier = null;
@@ -314,12 +353,22 @@ export class Session extends EventTarget {
         if (stage === 'hear') {
           plays++;
           this.set({ phase: 'play', rate, shown: false, reply: null });
-          await this.hear(item, rate, sig);
+          if (say) await player.he(item.ask, { signal: sig }); else await this.hear(item, rate, sig);
           if (item.kind === 'p') { this.set({ phase: 'ask' }); await player.he(item.q, { signal: sig }); }
-          next = this.view.voice ? 'answer' : 'gap';
+          next = !this.view.voice ? 'gap' : say ? 'try' : 'answer';
+        } else if (stage === 'try') {
+          // his own try, in Arabic. Only its end matters here
+          this.set({ phase: 'listen' });
+          player.cue('listen', sig).catch(() => {});
+          try { await mic.listen({ signal: sig, end: 900, onState: (l, s) => this.dispatchEvent(new CustomEvent('level', { detail: { l, s } })) }); } catch (e) {
+            if (sig.aborted) throw e;
+            this.set({ voice: false, trouble: 'mic' });
+          }
+          res ??= { score: null, say: '' };
+          next = 'tell';
         } else if (stage === 'gap') {
           this.set({ phase: 'wait' });
-          await sleep(item.kind === 'p' ? 6000 : item.kind === 'w' || item.kind === 'v' ? 2200 : 3600, sig);
+          await sleep(item.kind === 'p' ? 6000 : item.kind === 'w' || item.kind === 'v' ? 2200 : say ? 3200 : 3600, sig);
           res ??= { score: null, say: '' };
           next = 'tell';
         } else if (stage === 'answer') {
@@ -388,7 +437,21 @@ export class Session extends EventTarget {
           else { rate = 1; next = unheard > 2 ? 'tell' : 'hear'; res ??= unheard > 2 ? { score: null, say: '' } : null; }
         } else if (stage === 'tell') {
           await this.tell(item, type, res, sig);
-          next = this.view.voice && res.score !== null && res.score < 1.5 ? 'more' : 'end';
+          next = !this.view.voice ? 'end' : say ? (res.score === null ? 'mark' : 'end') : res.score !== null && res.score < 1.5 ? 'more' : 'end';
+        } else if (stage === 'mark') {
+          let v = null;
+          try { v = await this.verdict(sig); } catch (e) { if (sig.aborted) throw e; this.set({ trouble: e.kind ?? 'net' }); }
+          next = 'end';
+          if (typeof v === 'boolean') {
+            first = v ? 2 : 0;
+            res = { score: first, say: '' };
+            this.set({ phase: 'tell', result: res, trouble: null });
+            await player.cue(v ? 'good' : 'miss', sig);
+          } else if (v === 'again' || v === 'slow') next = 'tell';
+          else if (v === 'back') out = 'back';
+          else if (v === 'stop') this.alive = false;
+          else if (v === 'pause') { this.set({ paused: true }); player.playing(false); player.stopBed(); next = 'mark'; }
+          else if (v === 'ask') { got = { heard: this.asked }; then = 'mark'; next = 'reply'; }
         } else if (stage === 'more') {
           // a quiet moment in which he can ask about what he missed
           this.set({ phase: 'listen', extra: true });
@@ -432,11 +495,11 @@ export class Session extends EventTarget {
       });
 
       if (c === 'resumed') {
-        next = ['answer', 'gap', 'got'].includes(stage) ? 'hear' : stage;
+        next = ['answer', 'gap', 'got', 'try'].includes(stage) ? 'hear' : stage;
         if (stage === 'hear' || next === 'hear') plays--;
-      } else if (c === 'again' || c === 'slow') { rate = c === 'slow' ? slow : 1; next = 'hear'; }
-      else if (c === 'translate') { res ??= { score: this.view.voice ? 0 : null, say: '' }; next = 'tell'; }
-      else if (c === 'got') { res = { score: plays > 1 ? 1.5 : 2, say: '' }; first = res.score; next = 'end'; } // his word against the examiner's
+      } else if (c === 'again' || c === 'slow') { rate = c === 'slow' ? slow : 1; next = say && this.view.shown ? 'tell' : 'hear'; }
+      else if (c === 'translate') { res ??= { score: this.view.voice && !say ? 0 : null, say: '' }; next = 'tell'; }
+      else if (c === 'got') { res = { score: say || plays < 2 ? 2 : 1.5, say: '' }; first = res.score; next = say && !this.view.shown ? 'tell' : 'end'; } // his word against the examiner's
       else if (c === 'miss') { res = { score: 0, say: '' }; first = 0; next = 'tell'; }
       else if (c === 'back') { out = 'back'; next = 'end'; }
       else if (c === 'ask') { then = res ? 'end' : 'hear'; next = this.view.voice ? 'ask' : stage; }
@@ -454,11 +517,11 @@ export class Session extends EventTarget {
   async score(item, type, score) {
     this.last = { item, type, score };
     if (type !== 'retry') this.scores.set(item, score);
-    if (item.kind === 'p') { if (this.alive || score !== null) progress.parts[item.id] = { at: Date.now(), score }; } else if (item.kind === 'v') {
+    if (item.kind === 'p') { if (this.alive || score !== null) progress.parts[item.id] = { at: Date.now(), score }; } else if (item.kind === 'v' || item.kind === 'o') {
       if (score !== null) {
-        this.before.set(item.id, structuredClone(progress.words[item.id]));
-        grade(item.id, score === 2 ? 3 : score > 0 ? 2 : 1);
-      } else if (this.alive) listened(item.id);
+        this.before.set(nameOf(item), structuredClone(bookOf(item)[item.id]));
+        grade(item.id, score === 2 ? 3 : score > 0 ? 2 : 1, today(), item.kind === 'o');
+      } else if (this.alive) listened(item.id, item.kind === 'o');
     } else if (type === 'retry') {
       if (score !== null) { const it = progress.items[item.id]; if (it) it.h = [...it.h, score].slice(-12); }
     } else if (this.alive || score !== null) {

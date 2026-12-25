@@ -78,7 +78,8 @@ export function talkClips(p) {
     ...f.map((x) => ar(x, 'word')), ...f.map((x) => he(x.he, 'word')), he(p.intro, 'long'), he(p.q, 'long'), he(p.a, 'long'),
   ];
 }
-export const itemClips = (x) => { const size = 'wfv'.includes(x.kind) ? 'word' : 'long'; return [ar(x, size), he(x.he, size)]; };
+// ask: a word that he is asked in Hebrew, with a clarification where the Hebrew has two meanings
+export const itemClips = (x) => { const size = 'wfvo'.includes(x.kind) ? 'word' : 'long'; return [ar(x, size), he(x.ask ?? x.he, size)]; };
 
 // Words of a passage as single recordings, for tapping while reading
 export function wordClip(token) {

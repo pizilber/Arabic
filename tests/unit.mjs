@@ -34,7 +34,7 @@ const tests = {
   'Google errors are told apart'() {
     const e = (c, m, extra = {}) => readError(c, { error: { code: c, message: m, ...extra } });
     const day = e(429, 'Rate limit exceeded for model x (limit: 100 requests per day on Tier 1). Please retry in 1h28m19s or upgrade.');
-    assert.equal(day.kind, 'day'); assert.ok(Math.abs(day.until - Date.now() - 5299000) < 5000);
+    assert.equal(day.kind, 'day'); assert.equal(day.limit, 100); assert.equal(e(429, 'Quota exceeded for metric: free_tier_input_token_count, limit: 250000 per day').limit, 0); assert.ok(Math.abs(day.until - Date.now() - 5299000) < 5000);
     const min = e(429, 'Quota exceeded', { status: 'RESOURCE_EXHAUSTED', details: [{ '@type': 'x.RetryInfo', retryDelay: '34s' }] });
     assert.equal(min.kind, 'minute'); assert.ok(Math.abs(min.until - Date.now() - 35500) < 2000);
     assert.equal(e(429, 'Quota exceeded for metric: free_tier_requests, limit: 0').kind, 'nofree');
@@ -170,6 +170,40 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
     for (const s of content.byId.values()) if (s.kind === 's' || s.kind === 'l') for (const t of s.ar.match(content.WORD)) { const id = b.idOf(t); if (id) assert.ok(b.bank.has(id), `${t} ${id}`); }
     assert.equal(b.idOf('عالشغل'), 'شغل'); assert.equal(b.idOf('لازم'), 'لازم'); assert.equal(b.idOf('معنا'), 'مع'); assert.equal(b.idOf('رامي'), null);
     Date.now = real;
+  },
+  async 'a word is learned in two directions, and words that say the same are one card'() {
+    const real = Date.now, b = await import('../docs/js/bank.js'), { settings } = await import('../docs/js/store.js'), W = (id) => b.bank.get(id), names = (l) => l.map((w) => w.id);
+    Object.assign(progress, { items: {}, parts: {}, days: {}, words: {}, want: {}, say: {}, wantSay: {} });
+    b.setOwn([['إيش', 'מה?'], ['اسم', 'שם'], ['هناك', 'שם'], ['حط', 'שם']].map(([ar, he]) => ({ id: `m:${ar}`, ar, he })));
+    let now = new Date(2026, 11, 23, 21, 0).getTime();
+    Date.now = () => now;
+    const day = srs.today();
+    // two words for one meaning: either is enough. The common one leads, unless he only knows the other
+    assert.deepEqual(names(b.ways(W('m:إيش'))), ['شو', 'm:إيش']); assert.match(b.differ(W('شو')), /إيش/); assert.equal(b.hint(W('شو')), '');
+    b.know('m:إيش', 20); assert.equal(b.lead(W('شو')).id, 'm:إيش'); b.know('شو', 20); assert.equal(b.lead(W('m:إيش')).id, 'شو');
+    // one Hebrew word with three meanings: three cards, and each question says which one
+    assert.ok(W('إسم').mine && !W('m:اسم')); // his own spelling of a word that is already there
+    for (const i of ['إسم', 'm:هناك', 'm:حط']) { assert.deepEqual(names(b.ways(W(i))), [i]); assert.ok(b.hint(W(i)) && b.flip(W(i)).ask === `שם, ${b.hint(W(i))}`, i); assert.deepEqual(b.near(W(i)), []); }
+    // he is asked to say only what he understands well, one card for both words
+    assert.deepEqual(names(b.freshSay()), ['شو']); b.know('m:هناك', 20); b.grade('إسم', 3); assert.deepEqual(names(b.freshSay()).sort(), ['m:هناك', 'شو'].sort());
+    // each direction has a schedule of its own
+    const before = structuredClone(progress.words); b.grade('شو', 3, day, true); assert.deepEqual(progress.words, before); assert.equal(b.level('شو', true), 1); assert.equal(b.level('شو'), 2); assert.equal(b.newLeft(day, true), settings.newSay - 1); assert.equal(b.newLeft(day), settings.newWords - 1);
+    // never both directions on one day, also through the other word
+    b.sooner('m:إيش'); b.sooner('شو'); assert.deepEqual(b.dueWords(), []); progress.say['شو'].at--; assert.equal(b.dueWords().length, 2);
+    b.grade('m:إيش', 3); b.sooner('شو', day, true); assert.deepEqual(b.dueWords(day, true), []); now += 864e5; assert.deepEqual(names(b.dueWords(day + 1, true)), ['شو']);
+    // a round has both, and a meaning only once
+    const r = b.round(), out = r.filter((x) => x.kind === 'o'), id = (x) => b.lead(x.w ?? x).id; assert.ok(out.length && out.length < r.length && r.slice(0, 6).some((x) => x.kind === 'o')); assert.equal(new Set(r.map(id)).size, r.length);
+    // particles that no one would say on their own, and literary words, are asked from Arabic only
+    for (const w of b.bank.values()) if (w.one || w.lit) b.know(w.id, 20); assert.ok(b.freshSay(5000).every((w) => !w.one && !w.lit)); assert.ok([...b.bank.values()].some((w) => w.one) && [...b.bank.values()].some((w) => w.lit));
+    // every question can be spoken, and is recorded with its explanation
+    const keys = new Set(b.allBankClips().map((c) => c.key)); for (const w of b.bank.values()) { const { ask } = b.flip(w); assert.ok(!/[\u0600-\u06FF]/.test(ask) && b.senses(w.he).length, w.id); assert.ok(keys.has(`he:${ask}`) && keys.has(content.arKey(w)), ask); }
+    b.setOwn([]); Date.now = real;
+  },
+  async 'he marks himself with a word'() {
+    const { knew } = await import('../docs/js/intent.js');
+    for (const t of ['כן', 'ידעתי', 'כן, ידעתי', 'צדקתי', 'ידעתי.']) assert.equal(knew(t), true, t);
+    for (const t of ['לא', 'לא ידעתי', 'לא, לא ידעתי', 'טעיתי', 'לא זכרתי']) assert.equal(knew(t), false, t);
+    for (const t of ['', 'בית', 'מה ההבדל ביניהן', 'שוב']) assert.equal(knew(t), null, t);
   },
   async 'a list of words is read from different files'() {
     const b = await import('../docs/js/bank.js'), one = (t) => b.readList(t).map((w) => [w.ar, w.he, w.x]);

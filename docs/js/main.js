@@ -1,5 +1,6 @@
-import { settings, progress, loadState, saveSettings, exportProgress, importProgress, readLog, note, clips, room } from './store.js';
-import { weeks, days, talks, byId, loadWeek, loadTalk, dayClips, talkClips, arKey, itemClips, WORD, wordClip } from './content.js';
+import { settings, progress, loadState, saveSettings, saveProgress, exportProgress, importProgress, readLog, note, clips, room } from './store.js';
+import { weeks, days, talks, byId, dayClips, arKey, itemClips } from './content.js';
+import { prepare, everything, tidy, loadCourse, planText } from './need.js';
 import { usage, MODELS } from './gemini.js';
 import { claude, claudeUse } from './claude.js';
 import { tryClaude } from './brain.js';
@@ -7,13 +8,14 @@ import { studio } from './studio.js';
 import { loadReal, people, real } from './real.js';
 import { compare, compareLeft, loadCompare } from './compare.js';
 import { plan, currentDay, currentWeek, dayOpen, dayDone, partDone, stats, state } from './srs.js';
-import { loadBank, setOwn, ownWords, bankClips, allBankClips, dueWords, levels, started } from './bank.js';
+import { bank, setOwn, ownWords, saveOwn, dueWords, levels } from './bank.js';
+import { background, backgroundState, remindMe } from './back.js';
 import { wordsHome, cards, wordList } from './words.js';
 import { GAMES, game } from './games.js';
 import { player } from './player.js';
 import { mic, micDevices } from './mic.js';
 import { ask, sayParts } from './session.js';
-import { begin, inSession, askStop } from './play.js';
+import { begin, inSession, quit } from './play.js';
 import { readIndex, readPage, playItem, soundsWrong } from './reader.js';
 import { setup } from './setup.js';
 import { micCheck } from './miccheck.js';
@@ -21,37 +23,12 @@ import { VERSION } from './version.js';
 import { $, esc, ar, icon, fold, paintFrames, toast, sheet, closeSheet, sheetOpen, trouble, claudeTrouble, when, count } from './ui.js';
 
 const app = $('#app'), nav = $('#nav');
-let leave = null, installer = null, booted = false, whole = false;
+let leave = null, installer = null, booted = false;
 
-// Recordings are made in the order he will need them
-function prepare() {
-  if (!settings.ready) return;
-  const at = days.indexOf(currentDay() ?? days.at(-1)), next = days.slice(at), parts = talks.flatMap((t) => t.p).filter((p) => !partDone(p));
-  for (let first = true; next.length || parts.length; first = false) {
-    for (const d of next.splice(0, 1)) studio.want(dayClips(d));
-    for (const p of parts.splice(0, 1)) studio.want(talkClips(p));
-    if (first && started()) studio.want(bankClips());
-  }
-  for (const d of days.slice(0, at)) studio.want(dayClips(d));
-}
-// All the recordings that the lessons and the words can ask for
-const everything = () => [...days.flatMap(dayClips), ...talks.flatMap((t) => t.p).flatMap(talkClips), ...allBankClips()];
-// What is left over is not kept for good: a sentence that was replaced, a correction or an explanation that was said once, the comparison when it is over
-function tidy() {
-  if (!whole || inSession()) return;
-  const used = new Set(everything().map((c) => c.key));
-  for (const x of byId.values()) for (const [t] of (x.ar ?? '').matchAll(WORD)) used.add(wordClip(t).key); // words he tapped in a text
-  studio.tidy((key) => used.has(key) || (key.startsWith('cmp:') && compareLeft() > 0)).catch((e) => note('tidy', e.message));
-}
 // "יום 3", and on the first day of a new week "שבוע 2"
 const dayName = (d) => (d.n === 1 && d !== days[0] ? `שבוע ${d.week.week}` : `יום ${d.n}`);
 
 // ---------- today ----------
-const stepText = {
-  drill: (s) => `${s.items.length} ${s.day.what ?? 'מילים עם סיומות'}`, review: (s) => count(s.items.length, 'חזרה אחת', 'חזרות'),
-  new: (s) => count(s.items.length, 'משפט חדש אחד', 'משפטים חדשים'), story: (s) => `קטע ${s.items[0].n} מהסיפור`,
-  talk: (s) => `חלק ${s.part.n} מריאיון אמיתי`, words: (s) => count(s.items.length, 'מילה אחת', 'מילים'),
-};
 const canPlay = (it) => (it.kind === 'p' ? it.s : [it]).every((x) => studio.have.has(arKey(x)));
 
 function home() {
@@ -65,7 +42,7 @@ function home() {
     app.innerHTML = `<div class="top"><h1>ערבית</h1><a class="btn small quiet" href="#/ask" style="width:auto">${icon('ask')} שאלה</a></div>
       <div class="sign"><div class="ar" lang="ar" dir="rtl">${esc(face[0])}</div><p class="he">${esc(face[1])}</p>${face[2] ? `<small>${esc(face[2])}</small>` : ''}</div>
       <div class="gap">
-      ${done ? '' : `<p>${esc(p.steps.map((s) => stepText[s.type](s)).join(', '))}. בערך ${count(p.minutes, 'דקה', 'דקות')}.</p>
+      ${done ? '' : `<p>${esc(planText(p))}. בערך ${count(p.minutes, 'דקה', 'דקות')}.</p>
         <div class="seg" role="group" aria-label="איך ללמוד"><button data-act="voice" aria-pressed="${settings.mode === 'voice'}">עונה בקול</button><button data-act="quiet" aria-pressed="${settings.mode !== 'voice'}">רק מקשיב</button></div>
         <button class="btn main" data-act="go" ${ready ? '' : 'disabled'}>${icon('ear')} ${ready ? 'להתחיל להקשיב' : 'מכין הקלטות…'}</button>`}
       ${studioLine(p.day ?? d)}
@@ -103,6 +80,7 @@ function howTo() {
     <p>במקום תשובה אפשר להגיד: "שוב פעם", "לאט", "מה הפירוש", "הלאה" או "עצור", ולשאול כל שאלה על מה ששמעת.</p>
     <p>אם הסימון לא נכון, תגיד "צדקתי" או "טעיתי" אחרי הצליל הבא. אחרי "טעיתי" תשמע את הפירוש, והמשפט יחזור בסוף.</p>
     <p><b>מילים:</b> לפני המשפטים באות כמה מילים מהמאגר. מילה שהתפספסה בתוך משפט תחכה לך בכרטיסים של היום.</p>
+    <p><b>מעברית לערבית:</b> במילים ובקריאה חלק מהשאלות באות בעברית, ואתה אומר אותן בערבית. כשיש יותר ממילה אחת מספיקה אחת, ותראה את כולן. מה שאתה מבין ומה שאתה יודע לומר נספרים בנפרד.</p>
     <p><b>רק מקשיב:</b> משפט, רגע לחשוב, פירוש ושוב המשפט. בלי מיקרופון. אפשר לסמן "הבנתי" או "עוד לא".</p>
     <p><b>כפתורי האוזנייה:</b> עצירה והמשך עובדים כרגיל, "הבא" מדלג ו"הקודם" משמיע שוב.</p><button class="btn" data-act="close">הבנתי</button>`);
 }
@@ -180,8 +158,11 @@ const AHEAD = [
 // Reading is counted apart from listening, and what he understood from the text alone apart from what he had also heard
 function readSoFar() {
   const m = [...byId.values()].filter((x) => x.kind === 's').map((x) => progress.reads[x.id]).filter((v) => v > 0), full = m.filter((v) => v === 1).length;
-  return m.length ? `<p class="soft">בקריאה: הבנת ${count(full, 'משפט אחד', 'משפטים')} מהכתוב${m.length > full ? `, ועוד ${m.length - full} בעזרת השמיעה` : ''}.</p>` : '';
+  const said = Object.values(progress.tells).filter((v) => v === 1).length;
+  return m.length ? `<p class="soft">בקריאה: הבנת ${count(full, 'משפט אחד', 'משפטים')} מהכתוב${m.length > full ? `, ועוד ${m.length - full} בעזרת השמיעה` : ''}.${said ? ` ${count(said, 'משפט אחד', 'משפטים')} ידעת גם לומר בערבית.` : ''}</p>` : '';
 }
+// the two directions of the words are counted apart
+const wordsSoFar = (t, [, a, b, c]) => (a + b + c ? `<p class="soft">מילים, ${t}: ${c} ידועות, ${b} מוכרות, ${a} בלמידה.</p>` : '');
 function path() {
   const st = stats(), on = new Set(progress.log.map((l) => l.d)), min = progress.log.reduce((n, l) => n + l.min, 0), now = currentWeek();
   const link = 'class="row" style="color:inherit;font-weight:400;text-decoration:none"';
@@ -189,9 +170,9 @@ function path() {
   const part = (p) => `<a ${link} href="#/read/${p.id}"><span>חלק ${p.n}: ${count(p.s.length, 'משפט אחד', 'משפטים')}</span><i class="dot ${partDone(p) ? 'y' : ''}"></i></a>`;
   // what he is doing now is open, the rest is one line each
   const box = (title, list, row, open, done, hint = '') => (open ? `<section><h2>${esc(title)}</h2>${hint}<div class="rows">${list.map(row).join('')}</div></section>` : fold(title, `<div class="rows">${list.map(row).join('')}</div>`, done));
-  const talk = talks.find((t) => t.p.some((p) => !partDone(p))) ?? talks.at(-1), n = levels();
+  const talk = talks.find((t) => t.p.some((p) => !partDone(p))) ?? talks.at(-1);
   app.innerHTML = `<h1>המסלול</h1>
-    <section class="gap-s" style="margin-top:14px">${st.heard ? `<p>בשמיעה: שמעת ${count(st.seen, 'משפט אחד', 'משפטים')} מתוך ${st.total}. ${st.firstTime} מהם הבנת כבר בשמיעה ראשונה, ואת ${st.now} אתה מבין היום.</p><p class="soft">${count(on.size, 'יום לימוד אחד', 'ימי לימוד')}, ${count(min, 'דקה', 'דקות')} בסך הכול.</p>` : '<p>אחרי ההאזנה הראשונה תראה כאן כמה משפטים אתה מבין, ומה עוד צריך חזרה.</p>'}${readSoFar()}${n[1] + n[2] + n[3] ? `<p class="soft">מילים: ${n[3]} ידועות, ${n[2]} מוכרות, ${n[1]} בלמידה.</p>` : ''}</section>
+    <section class="gap-s" style="margin-top:14px">${st.heard ? `<p>בשמיעה: שמעת ${count(st.seen, 'משפט אחד', 'משפטים')} מתוך ${st.total}. ${st.firstTime} מהם הבנת כבר בשמיעה ראשונה, ואת ${st.now} אתה מבין היום.</p><p class="soft">${count(on.size, 'יום לימוד אחד', 'ימי לימוד')}, ${count(min, 'דקה', 'דקות')} בסך הכול.</p>` : '<p>אחרי ההאזנה הראשונה תראה כאן כמה משפטים אתה מבין, ומה עוד צריך חזרה.</p>'}${readSoFar()}${wordsSoFar('להבין', levels())}${wordsSoFar('לומר', levels(true))}</section>
     ${st.weak.length ? `<section><h2>צריך עוד חזרה</h2><div class="rows">${st.weak.slice(0, 12).map((x) => `<div class="row"><span>${ar(x.ar)}<small>${esc(x.he)}</small></span><button class="icon" data-play="${x.id}" aria-label="השמעה">${icon('play')}</button><button class="icon" data-fix="${x.id}" aria-label="ההקלטה נשמעת לא נכון">${icon('flag')}</button></div>`).join('')}</div></section>` : ''}
     <section>${weeks.map((w) => box(`שבוע ${w.week}: ${w.he}`, w.days, day, w === now, w.days.every(dayDone))).join('')}</section>
     <section>${talks.map((t) => box(`ריאיון אמיתי: ${t.he}`, t.p, part, t === talk, t.p.every(partDone), '<p class="soft">חלק אחד בכל יום, לצד השיעור.</p>')).join('')}</section>
@@ -206,12 +187,12 @@ function path() {
 // ---------- settings ----------
 const HE_VOICES = [['Charon', 'גבר, ענייני'], ['Iapetus', 'גבר, צלול'], ['Achird', 'גבר, ידידותי'], ['Sulafat', 'אישה, חמה'], ['Kore', 'אישה, יציבה'], ['Vindemiatrix', 'אישה, עדינה']];
 function settingsPage() {
-  let devs = [], used = null, space = null, measured = 0, spent = null;
+  let devs = [], used = null, space = null, measured = 0, spent = null, bg = null;
   const sw = (k, t, s) => `<button class="switch" role="switch" aria-checked="${!!settings[k]}" data-sw="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
   const sel = (k, opts) => `<select data-set="${k}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${settings[k] === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
   const draw = async () => {
     const now = currentWeek(), all = now.days.flatMap(dayClips), total = new Set(all.map((c) => c.key)).size, left = studio.missing(all).length;
-    const ttsN = (used?.n[MODELS.ar[0]] ?? 0), heN = (used?.n[MODELS.he[0]] ?? 0), held = Math.max(studio.heldUntil('ar'), studio.heldUntil('he'));
+    const words = [...bank.values()].filter((w) => studio.have.has(arKey(w))).length, ttsN = (used?.n[MODELS.ar[0]] ?? 0), heN = (used?.n[MODELS.he[0]] ?? 0), held = Math.max(studio.heldUntil('ar'), studio.heldUntil('he'));
     app.innerHTML = `<h1>הגדרות</h1>
     <section><h2>קולות</h2><div class="gap">
       <div class="row"><span>הקול הערבי<small dir="auto">${esc(settings.voice?.name ?? 'לא נבחר')}</small></span><button class="btn small" data-act="voice">להחליף</button></div>
@@ -235,15 +216,24 @@ function settingsPage() {
       <p>Gemini מחליט אם הבנת, ועונה על השאלות שלך. אפשר להעביר את זה ל-Claude.</p>
       <button class="btn small" data-act="claude" style="width:100%">לעבור ל-Claude</button>`}</div></section>
     <section><h2>מילים</h2><div class="gap">
-      <label class="field"><span>מילים חדשות ביום: <output>${settings.newWords}</output></span><input type="range" data-num="newWords" min="0" max="20" step="1" value="${settings.newWords}"></label>
+      <label class="field"><span>מילים חדשות ביום, להבין: <output>${settings.newWords}</output></span><input type="range" data-num="newWords" min="0" max="20" step="1" value="${settings.newWords}"></label>
+      <label class="field"><span>מילים חדשות ביום, לומר בערבית: <output>${settings.newSay}</output></span><input type="range" data-num="newSay" min="0" max="20" step="1" value="${settings.newSay}"></label>
       <label class="field"><span>מילים בכל שיעור באוזנייה: <output>${settings.earWords}</output></span><input type="range" data-num="earWords" min="0" max="20" step="1" value="${settings.earWords}"></label>
+      ${sw('mixRead', 'לשלב בקריאה גם מעברית לערבית', 'משפט שכבר הבנת מהכתוב חוזר בעברית, ואתה אומר אותו בערבית')}
       <p class="soft">החזרות מתוזמנות לפי <a href="https://github.com/open-spaced-repetition/free-spaced-repetition-scheduler" target="_blank" rel="noopener">FSRS</a>, שיטה פתוחה שקיימת גם ב-Anki.</p></div></section>
     <section><h2>הקלטות</h2><div class="gap">
       <p>${left ? `מוכנות ${total - left} מתוך ${total} הקלטות של שבוע ${now.week}.` : `כל ההקלטות של שבוע ${now.week} מוכנות.`}${held ? ` המכסה נגמרה, ממשיך ${when(held)}.` : ''}</p>
       ${studio.trouble ? `<p class="note">${esc(trouble(studio.trouble.kind))}</p>` : ''}
+      <p>${words} מתוך ${bank.size} המילים במאגר מוקלטות. השאר נוספות מעט בכל יום, כדי שתישאר מכסה לשיעורים.</p>
       <p class="soft">בקשות קול שנשלחו היום: ${ttsN} בערבית, ${heN} בעברית.</p>
       <div class="two"><button class="btn small" data-act="retry" style="width:100%">לנסות עכשיו</button><button class="btn small" data-act="doubts" style="width:100%">הקלטות לבדיקה</button></div></div></section>
-    <section><h2>מקום בטלפון</h2>${space ? taken(space) : '<p class="soft">מחשב…</p>'}</section>
+    <section><h2>כשהאפליקציה סגורה</h2><div class="gap">
+      ${sw('background', 'להכין הקלטות ברקע', 'כמה דקות בכל פעם, כשיש אינטרנט')}
+      ${sw('remind', 'להזכיר לי ללמוד', 'ביום שעוד לא למדת בו, בין 9 בבוקר ל-10 בערב. את השעה Chrome קובע')}
+      ${closed(bg)}</div></section>
+    <section><h2>מקום בטלפון</h2><div class="gap">${space ? taken(space) : '<p class="soft">מחשב…</p>'}
+      ${sw('tidy', 'למחוק הקלטות שיצאו משימוש', 'תיקונים והסברים שנאמרו פעם אחת, ומשפטים שהוחלפו. הקלטות של שיעורים ומילים נשמרות תמיד')}
+      ${settings.tidy ? `<label class="field"><span>למחוק אחרי</span>${sel('tidyDays', [[14, 'שבועיים'], [30, 'חודש'], [60, 'חודשיים'], [120, 'ארבעה חודשים'], [365, 'שנה']])}</label>` : ''}</div></section>
     <section><h2>גיבוי ההתקדמות</h2><div class="two"><button class="btn small" data-act="export" style="width:100%">לשמור לקובץ</button><button class="btn small" data-act="import" style="width:100%">לטעון מקובץ</button></div></section>
     <section><h2>תקלות</h2><div class="gap-s"><p class="soft">אם משהו לא עובד, העתק את היומן והדבק אותו בצ'אט עם Claude. הוא כולל את מה שהאפליקציה שמעה אותך אומר, אבל לא את המפתח.</p><button class="btn small" data-act="log">להעתיק את יומן התקלות</button><button class="btn small quiet" data-act="setup">המפתח, הקול והמיקרופון</button></div></section>
     <section><h2>הדוברים האמיתיים</h2><p class="soft">המילים והביטויים: ${Object.values(people).filter((p) => p.by !== 'LangMedia').map((p) => `<bdi dir="ltr">${esc(p.by)}</bdi> (${esc(p.he)})`).join(', ')}. את רובם הקליט <bdi dir="ltr">AdrianAbdulBaha</bdi>. מקורן ב-<a href="https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-ajp" target="_blank" rel="noopener">Wikimedia Commons</a>, ברישיון <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
@@ -254,13 +244,22 @@ function settingsPage() {
   };
   app.onclick = async (e) => {
     const s = e.target.closest('[data-sw]'), b = e.target.closest('[data-act]');
-    if (s) { const k = s.dataset.sw; await saveSettings({ [k]: !settings[k] }); s.setAttribute('aria-checked', settings[k]); return; }
+    if (s) {
+      const k = s.dataset.sw;
+      if (k === 'remind') { if (!(await remindMe(!settings.remind))) toast('אין הרשאה להתראות. אפשר לאשר אותה בהגדרות האתר ב-Chrome.', 6000); bg = await backgroundState(); } else {
+        await saveSettings({ [k]: !settings[k] });
+        if (k === 'background') { await background(); bg = await backgroundState(); }
+      }
+      if (['remind', 'background', 'tidy'].includes(k)) keep(); else s.setAttribute('aria-checked', settings[k]);
+      return;
+    }
     if (!b) return;
     const a = b.dataset.act;
     if (a === 'voice') { setup.pick = true; location.hash = '#/setup'; }
     if (a === 'setup') location.hash = '#/setup';
     if (a === 'retry') { studio.retry(); prepare(); toast('ממשיך להקליט.'); }
     if (a === 'doubts') doubts();
+    if (a === 'install') { installer.prompt(); installer = null; keep(); }
     if (a === 'claude') claudeKey(refresh);
     if (a === 'noclaude') { await saveSettings({ claudeKey: '' }); draw(); toast('Gemini בודק מעכשיו.'); }
     if (a === 'miccheck') micCheck();
@@ -283,13 +282,15 @@ function settingsPage() {
     const k = e.target.dataset.set;
     if (!k) return;
     if (k === 'heVoice' && e.target.value !== settings.heVoice) { await saveSettings({ heVoice: e.target.value }); await studio.forget('he'); prepare(); toast('העברית מוקלטת מחדש בקול החדש.'); return; }
-    await saveSettings({ [k]: e.target.value });
+    await saveSettings({ [k]: k === 'tidyDays' ? +e.target.value : e.target.value });
   };
+  const keep = () => { const y = scrollY; draw(); scrollTo(0, y); };
   draw();
   const refresh = async () => {
     used = await usage();
     spent = await claudeUse();
     try { devs = await micDevices(); } catch { devs = []; }
+    bg = await backgroundState();
     // going over every recording takes a moment, and while recording there is a change every few seconds
     if (Date.now() - measured > 8000) { measured = Date.now(); space = await room(); space.full = studio.missing(everything()).reduce((s, c) => s + space.guess(real.has(c.key) ? 'real' : c.lang, c.size), space.all); }
     if (location.hash === '#/settings' && !/^(INPUT|SELECT)$/.test(document.activeElement?.tagName)) draw();
@@ -297,6 +298,14 @@ function settingsPage() {
   refresh();
   studio.addEventListener('change', refresh);
   return () => { studio.removeEventListener('change', refresh); app.oninput = app.onchange = null; };
+}
+// Whether Chrome lets the app work while it is closed, and when it last did
+function closed(bg) {
+  if (!bg || (!settings.background && !settings.remind)) return '';
+  if (bg.state === 'none') return '<p class="soft">הדפדפן הזה לא מאפשר לאפליקציה לעבוד כשהיא סגורה.</p>';
+  if (bg.state === 'install') return `<p class="soft">Chrome מאפשר את זה רק לאפליקציה מותקנת. בתפריט של Chrome בוחרים "הוספה למסך הבית", ואז "התקנה" ולא "קיצור דרך".</p>${installer ? '<button class="btn small" data-act="install" style="width:100%">להתקין</button>' : ''}`;
+  const day = (t) => { const n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return n < 1 ? 'היום' : n === 1 ? 'אתמול' : `לפני ${n} ימים`; };
+  return `<p class="soft">${bg.last?.at ? `פעלה לאחרונה ${day(bg.last.at)} ב-${new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit' }).format(bg.last.at)}${bg.last.made ? `, והכינה ${count(bg.last.made, 'הקלטה אחת', 'הקלטות')}` : ''}.` : 'Chrome עוד לא הפעיל אותה. בפעם הראשונה זה יכול לקחת יום או יומיים.'}</p>`;
 }
 // What the app takes on the phone, by kind, and what it will take when everything that exists so far is recorded
 function taken({ by, all, other, full, safe }) {
@@ -306,7 +315,7 @@ function taken({ by, all, other, full, safe }) {
     <div class="levels" role="img" aria-label="${parts.map(([, t, n]) => `${t}: ${mega(n)}`).join(', ')}">${parts.map(([k, , n]) => `<i class="r-${k}" style="flex-grow:${n / all}"></i>`).join('')}</div>
     <div class="legend one">${parts.map(([k, t, n]) => `<span><i class="r-${k}"></i>${t}<b>${mega(n)}</b></span>`).join('')}</div>
     ${full > all * 1.05 ? `<p>כשכל השיעורים והמילים שיש עכשיו יהיו מוקלטים, היא תתפוס בערך ${mega(full)}.</p>` : ''}
-    <p class="soft">הקלטות שכבר לא בשימוש נמחקות לבד אחרי שבועיים. כמה מקום פנוי נשאר בטלפון אי אפשר להראות כאן, כי הדפדפן לא מגלה את זה לאתרים. רואים את זה בהגדרות הטלפון, תחת "אחסון".</p>
+    <p class="soft">כמה מקום פנוי נשאר בטלפון אי אפשר להראות כאן, כי הדפדפן לא מגלה את זה לאתרים. רואים את זה בהגדרות הטלפון, תחת "אחסון".</p>
     ${safe === false ? '<p class="soft">אם הטלפון יתמלא, הדפדפן עלול למחוק את ההקלטות ואת ההתקדמות. כדאי לשמור גיבוי מדי פעם.</p>' : ''}</div>`;
 }
 function claudeKey(done) {
@@ -358,7 +367,7 @@ function swap(fn) {
 function route() {
   if (!booted) return;
   const h = location.hash || '#/';
-  if (inSession()) { if (h !== '#/play') { history.pushState({ play: 1 }, '', '#/play'); askStop(); } return; }
+  if (inSession()) { if (h !== '#/play') quit(); return; }
   if ((!settings.ready || !settings.key || !settings.voice) && h !== '#/setup') { location.replace('#/setup'); return; }
   if (h === '#/play') { location.replace('#/'); return; }
   const [, page, sub] = h.split('/');
@@ -382,6 +391,8 @@ async function update() {
   } catch { /* offline */ }
 }
 document.addEventListener('visibilitychange', update);
+// the background worker may have recorded in the meantime
+document.addEventListener('visibilitychange', () => { if (booted && !document.hidden) studio.sync().then(() => { if (!inSession()) prepare(); }); });
 
 addEventListener('hashchange', route);
 addEventListener('popstate', () => { if (inSession()) route(); });
@@ -397,17 +408,17 @@ try {
   await loadState();
   await loadReal();
   await loadCompare();
-  await loadWeek(1);
-  await loadTalk(1).catch((e) => note('talk', e.message));
-  // the first week is enough to go on with when the rest is not on the phone yet
-  try { await loadWeek(2); await loadTalk(2); await loadBank(); whole = talks.length === 2; } catch (e) { note('course', e.message); }
+  const { whole, joined } = await loadCourse();
+  if (joined) { await saveOwn(); await saveProgress(); }
   await studio.init();
   booted = true;
   route();
   prepare();
   player.hebrewVoice();
   navigator.storage?.persist?.();
-  setTimeout(tidy, 20000);
+  background();
+  // only when all of the course is here, or its own recordings would look unused
+  if (whole) setTimeout(() => { if (!inSession()) tidy((key) => key.startsWith('cmp:') && compareLeft() > 0).catch((e) => note('tidy', e.message)); }, 20000);
 } catch (e) {
   note('boot', String(e.stack ?? e));
   app.innerHTML = '<h1>האפליקציה לא נטענה</h1><p>בדוק את החיבור לאינטרנט ורענן את הדף.</p>';

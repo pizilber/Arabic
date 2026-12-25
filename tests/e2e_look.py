@@ -16,7 +16,7 @@ with sync_playwright() as p:
         page.evaluate(TRACE); g.judge = lambda b: dict(heard='חבר שלי אמר לי שאני צריך לעבוד בטלוויזיה כי יש לי קול טוב', kind='answer', score=1, say='זה רדיו ולא טלוויזיה, והוא שמע את הקול שלך.')
         until(page, "T.at(-1).includes('shown')", 30000); page.wait_for_timeout(400); page.screenshot(path=f'/tmp/l_{tag}s.png')
         ok(f'{tag}: keys visible, tile text scrolls inside', page.evaluate("(()=>{const k=document.querySelector('#keys').getBoundingClientRect(),s=document.querySelector('.sign').getBoundingClientRect(),t=document.querySelector('#status').getBoundingClientRect();return k.bottom<=innerHeight&&s.bottom<=t.top+1&&t.bottom<=k.top+1})()"))
-        page.click('[data-k=stop]'); page.click('#sheet [data-act=end]'); page.wait_for_timeout(300)
+        leave(page)
         if tag == 'dark':
             page.goto(URL + '#/'); page.reload(); page.wait_for_timeout(1500)
             ctx.set_offline(True); page.reload(); page.wait_for_timeout(1500); ok('opens without a connection', 'ערבית' in page.inner_text('body') and page.evaluate("!!document.querySelector('.sign')")); page.screenshot(path='/tmp/l_offline.png')

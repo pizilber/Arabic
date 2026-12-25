@@ -115,8 +115,9 @@ def mic_file(path, lead=1.6, tail=2.4, snr=10, talk=True):
     y = np.interp(np.arange(0, len(x), 1 / 3), np.arange(len(x)), x + n)
     pathlib.Path(path).write_bytes(wav(y, 48000)); return path
 
-def open_app(p, google, mic='/tmp/mic.wav', dark=False, size=(393, 800), user_dir='/tmp/arabic-profile', seed=None, args=()):
+def open_app(p, google, mic='/tmp/mic.wav', dark=False, size=(393, 800), user_dir='/tmp/arabic-profile', seed=None, args=(), prefs=None):
     import shutil; shutil.rmtree(user_dir, ignore_errors=True)
+    if prefs: d = pathlib.Path(user_dir) / 'Default'; d.mkdir(parents=True); (d / 'Preferences').write_text(json.dumps(prefs))
     ctx = p.chromium.launch_persistent_context(user_dir, executable_path='/usr/bin/google-chrome', viewport={'width': size[0], 'height': size[1]}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='he-IL', timezone_id='Asia/Jerusalem',
         color_scheme='dark' if dark else 'light', permissions=['microphone', 'clipboard-read', 'clipboard-write'],
         args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', f'--use-file-for-fake-audio-capture={mic}', '--autoplay-policy=document-user-activation-required', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--no-first-run', '--disable-features=OptimizationHints,MediaRouter', *args])
@@ -141,8 +142,12 @@ says = lambda page, t, timeout=20000: until(page, f"document.body.innerText.incl
 
 def quiet(page):
     """Stop recording ahead, so that the screens behind a session started by hand do not redraw over it."""
-    page.evaluate("import('/Arabic/js/studio.js').then(m=>{m.studio.queue.ar=[];m.studio.queue.he=[]})")
-    until(page, "import('/Arabic/js/studio.js').then(m=>!m.studio.busy.ar&&!m.studio.busy.he&&!m.studio.coming.size)", 60000); page.wait_for_timeout(1200)
+    page.evaluate("import('/Arabic/js/studio.js').then(({studio:s})=>{for(const l of [s.queue,s.far])l.ar=l.he=[]})")
+    until(page, "import('/Arabic/js/studio.js').then(({studio:s})=>!s.busy.ar&&!s.busy.he&&!s.afloat.ar&&!s.afloat.he&&!s.coming.size)", 60000); page.wait_for_timeout(1200)
+
+def leave(page):
+    """The X in the middle of a lesson: no question, straight back."""
+    page.click('[data-k=stop]'); page.wait_for_selector('nav:not([hidden])', timeout=5000); page.wait_for_timeout(200)
 
 def seed(page, talk=False, **over):
     """talk: leave the parts of the real interview still to be heard. Other tests count without them."""

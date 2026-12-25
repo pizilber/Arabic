@@ -16,9 +16,7 @@ with sync_playwright() as p:
     page.click('[data-k=toggle]'); until(page, "T.some(x=>x.includes('play | w1.d1.w4'))", 15000); ok('resume continues', True)
     page.click('[data-k=slow]'); page.wait_for_timeout(200); ok('slow', page.evaluate(view)[4] == 0.75)
     page.click('[data-k=translate]'); until(page, "T.at(-1).includes('tell | w1.d1.w4')", 3000); ok('translate', True)
-    page.go_back(); page.wait_for_selector('#sheet:not([hidden])'); ok('back button asks before leaving', 'לסיים עכשיו' in page.inner_text('#sheet')); page.click('#sheet [data-act=go]'); page.wait_for_timeout(300); ok('keeps going', page.evaluate(view)[2] is False)
-    page.click('[data-k=stop]'); page.click('#sheet [data-act=end]'); says(page, 'עצרת באמצע'); ok('stop early', True)
-    page.click('[data-leave]'); page.wait_for_selector('[data-act=go]'); ok('back home', page.evaluate('location.hash') in ('#/', ''))
+    leave(page); page.wait_for_selector('[data-act=go]'); ok('the X goes back home at once', page.evaluate('location.hash') in ('#/', '') and page.is_hidden('#sheet') and 'נשמר' in page.inner_text('#toast'))
     items = kv(page)['progress']['items']; print('  items', {k: (v['n'], v['h']) for k, v in items.items()})
     txt = page.inner_text('#app'); ok('home shows what is left', '4 מילים עם סיומות' in txt and '8 משפטים חדשים' in txt); print('  ', [l for l in txt.split(chr(10)) if 'דקות' in l])
     # reading

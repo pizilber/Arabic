@@ -35,7 +35,7 @@ with sync_playwright() as p:
     # the two listeners disagree
     g.judge = lambda b: dict(A('שופם', 'answer', 0), heard2='שוב פעם'); j = g.judged; n = len(page.evaluate('T')); until(page, f"T.slice({n}).some(x=>x.includes('| play')||x.includes(' play |'))", 30000); page.wait_for_timeout(300); ok('one listener is enough to catch a command', g.judged == j)
     g.judge = lambda b: dict(A('מה זה היה פה', 'answer', 2), heard2='היינו עשרה בבית', best=2); until(page, "T.at(-1).includes('[2,')||T.at(-1).includes('[1.5,')", 40000); ok('the judge gets both versions, and he sees the better one', 'Transcript 1' in g.last and 'Transcript 2' in g.last and 'אמרת: היינו עשרה בבית' in page.inner_text('#app'))
-    page.click('[data-k=stop]'); page.click('#sheet [data-act=end]'); page.wait_for_selector('[data-leave]'); page.click('[data-leave]')
+    leave(page)
     log = [l for l in kv(page)['log'] if ' judge ' in l]; ok('the log shows what was heard', any('שוב פעם' in l and '"again"' in l for l in log)); print('  ', log[0])
     # microphone check
     g.judge = lambda b: A('אחת שתיים שלוש'); page.goto(URL + '#/settings'); page.wait_for_selector('[data-act=miccheck]'); page.click('[data-act=miccheck]'); says(page, 'דבר עכשיו'); says(page, 'אחת שתיים שלוש', 15000); page.wait_for_timeout(200); page.screenshot(path='/tmp/h_mic.png'); ok('microphone check shows the words', True); page.wait_for_timeout(2500); page.click('#sheet [data-act=close]'); ok('version shown', f"גרסה {re.search(r'VERSION = (\d+)', (APP / 'js/version.js').read_text())[1]}" in page.inner_text('#app'))

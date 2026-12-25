@@ -39,8 +39,8 @@ export function readError(status, body) {
     const m = /retry in ([\dhms. ]+)/i.exec(msg) ?? /"retryDelay":"([\d.]+s)"/.exec(all);
     if (m) for (const [, n, u] of m[1].matchAll(/([\d.]+)\s*(h|ms|m|s)/g)) ms += n * { h: 36e5, m: 6e4, s: 1e3, ms: 1 }[u];
     if (/limit: ?0\b/i.test(msg)) return new ApiError('nofree', msg);
-    const day = /per ?day|daily|PerDay/i.test(all);
-    return new ApiError(day ? 'day' : 'minute', msg, { until: day ? (ms > 6e5 ? Date.now() + ms : nextReset()) : Date.now() + Math.max(ms, 15000) + 1500 });
+    const day = /per ?day|daily|PerDay/i.test(all), limit = day && /request/i.test(msg) ? +(/limit: ?(\d+)/i.exec(msg)?.[1] ?? 0) : 0; // requests a day, when it says so
+    return new ApiError(day ? 'day' : 'minute', msg, { limit, until: day ? (ms > 6e5 ? Date.now() + ms : nextReset()) : Date.now() + Math.max(ms, 15000) + 1500 });
   }
   if (status === 402) return new ApiError('credit', msg);
   if (/API key|API_KEY|UNAUTHENTICATED/i.test(all) || status === 401) return new ApiError('key', msg);
@@ -80,17 +80,17 @@ async function patient(fn, tries = 3) {
 
 // ---------- usage counter, so the daily quota is visible ----------
 const ptDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format();
-let used = null;
+// Always read from the phone, because the background worker counts here too
 export async function usage() {
-  used ??= (await kv.get('usage')) ?? { day: '', n: {} };
-  if (used.day !== ptDay()) used = { day: ptDay(), n: {} };
-  return used;
+  const u = await kv.get('usage');
+  return u?.day === ptDay() ? u : { day: ptDay(), n: {} };
 }
-async function count(model) {
+let line = Promise.resolve();
+const count = (model) => (line = line.then(async () => {
   const u = await usage();
   u.n[model] = (u.n[model] ?? 0) + 1;
   await kv.set('usage', u);
-}
+}).catch(() => {}));
 
 // ---------- key, models, voices ----------
 let known = null;
@@ -160,12 +160,13 @@ async function ladder(name, attempts, read, opt) {
   throw last;
 }
 
-export async function speak(text, lang, signal) {
+// only: the first model alone. Hebrew that can wait must not use up the quota of the Arabic voice
+export async function speak(text, lang, { signal, only = false } = {}) {
   const voice = lang === 'ar' ? settings.voice?.id : settings.heVoice;
   if (!voice) throw new ApiError('missing', 'no voice chosen');
   const style = lang === 'ar' ? settings.style : '';
   let last;
-  for (const model of await pick(MODELS[lang])) {
+  for (const model of (await pick(MODELS[lang])).slice(0, only ? 1 : 9)) {
     const t0 = Date.now();
     try {
       const out = await ladder(`tts.${lang}`, speechAttempts(model, text, voice, style), (j) => {

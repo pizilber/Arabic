@@ -22,7 +22,7 @@ with sync_playwright() as p:
     page.evaluate(SPY); g.judge = lambda b: dict(heard='משהו אחר', kind='answer', score=0, say='לא.')
     page.click('[data-act=go]'); page.evaluate(TRACE); until(page, "K.filter(k=>k==='ar:شغلي').length>1", 40000); K = page.evaluate('K'); a = [k for k in K if k.startswith('ar:')]
     ok('the drill opens with the word itself, by a real speaker', a[:2] == ['ar:شغل', 'ar:شغلي']); ok('and repeats it after a miss', a[2:4] == ['ar:شغل', 'ar:شغلي'])
-    page.click('[data-k=stop]'); page.click('#sheet [data-act=end]'); page.wait_for_selector('[data-leave]'); page.click('[data-leave]')
+    leave(page)
     # reading: a tapped word
     n = len(g.log); page.goto(URL + '#/read/w1.d3'); page.wait_for_selector('[data-w]'); w = page.locator('[data-w]').filter(has_text=re.compile('^حابب$')).first; w.click(); says(page, 'דובר מלוד'); page.evaluate('K.length=0'); page.click('#sheet [data-act=w]'); until(page, "K.includes('ar:حابب')"); page.wait_for_timeout(700)
     ok('a tapped word says who speaks, and needs no request', len(g.log) == n); page.screenshot(path='/tmp/r_word.png'); page.keyboard.press('Escape')

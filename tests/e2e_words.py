@@ -5,7 +5,7 @@ ok = lambda name, v: print(('PASS ' if v else 'FAIL ') + name)
 LIST = 'طاولة\tשולחן\nكلب – كلاب\tכלב\nقهوة\tקפה\nيا ريت\tהלוואי\nشبّاك\tחלון\n'
 get = lambda page, js: page.evaluate("async()=>{const b=await import('/Arabic/js/bank.js'),{progress,settings}=await import('/Arabic/js/store.js'),c=await import('/Arabic/js/content.js'),r=await import('/Arabic/js/srs.js');return " + js + '}')
 with sync_playwright() as p:
-    ctx, page = open_app(p, g); seed(page, mode='voice', knows=True)
+    ctx, page = open_app(p, g); seed(page, mode='voice', knows=True, newSay=0)   # the other direction has a test of its own
     ready = lambda: until(page, "import('/Arabic/js/studio.js').then(m=>!m.studio.waiting('ar')&&!m.studio.waiting('he')&&!m.studio.coming.size)", 120000)
     page.wait_for_selector('[data-act=go]')
     ok('no words in the lesson before he starts with them', 'מילים,' not in page.inner_text('.gap p') and 'מילה' not in page.inner_text('.gap p'))
@@ -17,7 +17,7 @@ with sync_playwright() as p:
     says(page, '5 מילים בקובץ'); page.click('#sheet [data-act=know]'); says(page, 'נטענו 5 מילים')
     w = get(page, 'progress.words'); day = get(page, 'r.today()')
     ok('known words are checked in the coming weeks', len(w) == 5 and all(day < x['due'] <= day + 14 for x in w.values()) and 'قهوة' in w and get(page, "b.bank.get('m:طاولة').own&&b.bank.get('قهوة').mine"))
-    ok('and count as familiar', '5' in page.inner_text('.legend span:nth-child(2)'))
+    ok('and count as familiar', 'מוכרת\t5' in page.inner_text('.tally'))
 
     # ---------- cards ----------
     ready(); page.click('a[href="#/words/cards"]'); page.wait_for_selector('[data-act=open]')
@@ -64,14 +64,14 @@ with sync_playwright() as p:
     get(page, "(async()=>{for(const d of c.days.slice(0,3))for(const x of d.s){r.record(x.id,2);for(const i of b.wordsIn(x))if(!progress.words[i])b.grade(i,3)}await (await import('/Arabic/js/store.js')).saveProgress()})()")
     due = lambda: get(page, 'Object.fromEntries(Object.entries(progress.words).map(([k,v])=>[k,v.due]))')
     for n in ('catch', 'gap', 'pics'):
-        page.goto(URL + f'#/words/{n}'); page.wait_for_selector('[data-o]'); before = due(); i = 0
+        page.goto(URL + f'#/words/{n}'); page.wait_for_selector('[data-o]'); before = due(); i = wrong = 0
         while page.query_selector('[data-o]') and i < 12:
-            i += 1; page.click(f'[data-o="{i % 4}"]')
+            i += 1; page.click(f'[data-o="{i % 4}"]'); wrong += bool(page.query_selector('.opts .n'))
             if page.query_selector('.opts .n') or n != 'pics': page.click('#after [data-act=next]')
-            else: page.wait_for_timeout(1300)
+            else: page.wait_for_timeout(2150)
             page.wait_for_timeout(60)
         t = page.inner_text('#app'); score = int(re.search(r'(\d+) מתוך 10 נכון', t)[1]); lost = len(page.query_selector_all('[data-word]')); after = due()
-        ok(f'{n}: ten questions, mistakes come back tomorrow', score + lost >= 9 and all(after[k] == before[k] or after[k] == day + 1 for k in before) and page.is_hidden('nav')); 
+        ok(f'{n}: ten questions, mistakes come back tomorrow', score + wrong == 10 and 0 < lost <= wrong and all(after[k] == before[k] or after[k] == day + 1 for k in before) and page.is_hidden('nav')); 
     page.goto(URL + '#/words/build'); page.wait_for_selector('[data-on]')
     page.click('[data-act=slow]'); n = 0
     while page.query_selector('.built') and n < 9:

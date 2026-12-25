@@ -93,7 +93,7 @@ bdi[lang=ar]{font-size:1.18em}
 .wait .star{opacity:.45}
 @keyframes turn{to{transform:rotate(360deg)}}
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.keys.five{grid-template-columns:repeat(5,1fr)}.keys.three{grid-template-columns:repeat(3,1fr)}
+.keys.pair{grid-template-columns:1fr 1fr}.keys.five{grid-template-columns:repeat(5,1fr)}.keys.say{grid-template-columns:1fr 1fr 1fr 1.4fr 1.1fr}.keys.three{grid-template-columns:repeat(3,1fr)}
 .keys button{min-height:74px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;align-content:center;gap:3px;font-size:15px}
 .keys button:active{background:var(--press)}
 .keys button[aria-pressed=true]{border-color:var(--cobalt);background:var(--press);font-weight:700}
@@ -109,12 +109,19 @@ bdi[lang=ar]{font-size:1.18em}
 /* what the recordings take on the phone: four kinds, four colours */
 .legend.one{grid-template-columns:1fr;max-width:340px}
 .r-ar{--c:var(--turq)}.r-he{--c:var(--cobalt)}.r-real{--c:color-mix(in oklab,var(--red) 62%,var(--wall))}.r-app{--c:var(--line)}
+.know{display:grid;grid-template-columns:4.2em 1fr;align-items:center}
+.tally{border-collapse:collapse;width:100%;margin:4px 0}.tally th,.tally td{padding:5px 0;text-align:center;font-weight:400;font-variant-numeric:tabular-nums}.tally tr:first-child th{color:var(--soft);font-size:15px}
+.tally th[scope=row]{text-align:start}.tally th i{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--c);margin-inline-end:9px;vertical-align:-1px}.tally td{font-weight:700;width:30%}
 .lvl{display:inline-flex;gap:3px;flex:none}
 .lvl b{width:7px;height:18px;border-radius:2px;background:var(--line)}
 .lvl.l1 b:nth-child(1),.lvl.l2 b:nth-child(-n+2),.lvl.l3 b{background:var(--c)}
 .games{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .games a{display:grid;gap:3px;align-content:start;padding:14px 12px;border:2px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;font-weight:400;line-height:1.35}
 .games a:active{background:var(--press)}.games svg{color:var(--turq);margin-bottom:4px}.games b{font-size:18px}.games .soft{font-size:15px}
+.asked{font-size:34px;font-weight:700;line-height:1.35;margin:6px 0}
+.ways{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:8px}.ways button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:12px;font-size:19px}.ways button:active{background:var(--press)}.ways svg{width:18px;height:18px}
+#sheet .ways{justify-content:flex-start;margin:0}
+.seg .lvl{margin-inline-start:8px;vertical-align:-3px}.seg .lvl b{height:14px;width:5px}
 .pic{font-size:60px;line-height:1.25}
 .ex{display:flex;align-items:center;gap:10px;width:100%;text-align:start;margin-top:12px;padding:8px 10px;border-radius:12px;background:var(--wall)}
 .ex span{flex:1}.sign .ex .ar{font-size:23px;line-height:1.6}.ex small{display:block;color:var(--soft);font-size:15px}
@@ -145,6 +152,9 @@ mark{background:none;color:var(--turq);font-weight:700}
 .text button.on,.text span.on{background:var(--press)}
 .line{padding:10px 0 12px;border-bottom:1px solid var(--line)}
 .line .he{color:var(--soft)}
+.btn.yes{background:var(--turq);border-color:var(--turq);color:var(--wall)}.btn.nay{background:var(--red);border-color:var(--red);color:var(--wall)}
+/* a sentence that waits to be said in Arabic, in the middle of an Arabic text */
+.text button.turn{all:unset;cursor:pointer;font:700 19px/1.5 Alef,Arial,sans-serif;color:var(--turq);border-bottom:2px dotted var(--turq);padding:2px 0}.text button.turn:active{background:var(--press)}
 .bar{display:flex;gap:8px;flex-wrap:wrap}
 .by{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--soft);font-size:15px}
 

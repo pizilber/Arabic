@@ -11,7 +11,7 @@ with sync_playwright() as p:
     # his own words: two that the lessons teach too, one of them with a namesake, and one that is only spelled like a word of the lessons
     w = {'s': 20, 'd': 5, 'at': 1, 'due': 99999, 'n': 3, 'l': 0, 'first': 0}
     get(page, f"(async()=>{{await m.kv.set('bank',[{{id:'m:عشان',ar:'عشان',he:'כי, כדי ש'}},{{id:'m:دخل',ar:'دخل',he:'נכנס'}},{{id:'m:سير',ar:'سير',he:'חגורה'}}]);progress.words['m:عشان']={json.dumps(w)};progress.words['m:دخل']={json.dumps(w)};progress.words['m:سير']={json.dumps(w)};await m.saveProgress();await m.kv.del('tidy')}})()")
-    before = get(page, 'm.room()')
+    before = get(page, 'm.room()'); ok('nothing is thrown away unless he asks for it', get(page, '[m.settings.tidy,m.settings.tidyDays]') == [False, 60])
     page.reload(); page.wait_for_selector('[data-act=go]')
     ok('his word and the word of the lessons are one', get(page, "b.bank.get('عشان').mine&&!b.bank.has('m:عشان')&&progress.words['عشان'].n===3&&!progress.words['m:عشان']"))
     ok('and that is saved', kv(page)['bank'][0]['id'] == 'عشان')
@@ -26,12 +26,15 @@ with sync_playwright() as p:
     # while Google records, the page is drawn again every few seconds
     get(page, '(s.queue={ar:[],he:[]},0)'); until(page, "import('/Arabic/js/studio.js').then(m=>!m.studio.busy.ar&&!m.studio.busy.he)"); page.wait_for_timeout(600)
     page.evaluate("[...document.querySelectorAll('h2')].find(h=>h.textContent==='מקום בטלפון').scrollIntoView({block:'center'})"); page.wait_for_timeout(200); page.screenshot(path='/tmp/room.png')
-    page.wait_for_timeout(15000)
-    until(page, "import('/Arabic/js/store.js').then(m=>m.clips.keys()).then(k=>!k.includes('he:תיקון ישן'))", 20000)
+    page.wait_for_timeout(16000); ok('so old leftovers are still there', get(page, "(async()=>[await m.kv.get('tidy')??null,(await m.clips.keys()).includes('he:תיקון ישן')])()") == [None, True])
+    page.click('[data-sw=tidy]'); page.wait_for_selector('[data-set=tidyDays]'); ok('two months, or as long as he likes', page.input_value('[data-set=tidyDays]') == '60'); page.wait_for_timeout(200); page.screenshot(path='/tmp/room_on.png')
+    get(page, "(async()=>{const n=await import('/Arabic/js/need.js');await n.tidy(k=>k.startsWith('cmp:'));await m.kv.del('tidy')})()"); ok('nothing before its time', get(page, "m.clips.get('he:תיקון ישן')"))
+    page.select_option('[data-set=tidyDays]', '14'); page.wait_for_timeout(200); page.reload(); page.wait_for_selector('nav a')
+    until(page, "import('/Arabic/js/store.js').then(m=>m.clips.keys()).then(k=>!k.includes('he:תיקון ישן'))", 40000)
     k = get(page, 'm.clips.keys()')
     ok('old leftovers are gone', 'he:תיקון ישן' not in k and 'ar:جملة قديمة' not in k)
     ok('what is in use, or recent, stays', all(x in k for x in (mine, 'he:תיקון מהשבוע', 'cmp:مرحبا')))
-    ok('only once a day', get(page, "(async()=>{await rec('he:עוד ישן',20,10);await s.tidy(()=>false);return m.clips.get('he:עוד ישן')})()"))
+    ok('only once a day', get(page, "(async()=>{await rec('he:עוד ישן',20,10);await (await import('/Arabic/js/need.js')).tidy(()=>false);return m.clips.get('he:עוד ישן')})()"))
 
     # ---------- a literary word ----------
     page.goto(URL + '#/words/all'); page.fill('#find', 'הכנה'); page.click('[data-word]'); t = page.inner_text('#sheet'); ok('a literary word says what is said every day', 'מילה ספרותית' in t and 'تَحْضير' in t); page.wait_for_timeout(300); page.screenshot(path='/tmp/lit.png')

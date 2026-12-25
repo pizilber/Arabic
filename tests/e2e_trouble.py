@@ -39,7 +39,7 @@ with sync_playwright() as p:
     # 7. sounds wrong
     until(page, "!!document.querySelector('.flag:not([hidden])')", 20000); page.click('.flag'); page.wait_for_selector('#say'); page.click('[data-act=vowels]'); page.wait_for_timeout(100); v = page.input_value('#say'); page.click('#sheet [data-act=rec]'); page.wait_for_selector('#sheet [data-act=keep]', timeout=15000); page.wait_for_timeout(300); page.screenshot(path='/tmp/x_retake.png'); page.click('#sheet [data-act=keep]'); page.wait_for_timeout(300)
     rec = [c for c in kv(page, 'clips').values() if c.get('chosen')]; ok('new take kept', len(rec) == 1 and rec[0]['say'] == v); print('  ', rec and (rec[0]['key'], rec[0]['say'])); ok('session waits meanwhile', page.evaluate("import('/Arabic/js/play.js').then(m=>m.session.view.paused)"))
-    page.click('[data-k=stop]'); page.click('#sheet [data-act=end]'); page.wait_for_selector('[data-leave]'); page.click('[data-leave]')
+    leave(page)
     # 8. automatic check finds a wrong word: recorded again once
     quiet(page)   # only this clip from here on
     g.bad_check = ['كلام تاني', 'كلام تالت']; n = len(g.log)

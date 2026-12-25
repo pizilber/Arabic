@@ -3,6 +3,7 @@
 words_course.txt  המילים של השיעורים ושל הריאיונות, בצורת הבסיס שלהן
 words_small.txt   מילות שאלה, קישור ויחס
 words_new.txt     מילים נפוצות שלא מופיעות בקורס, עם משפט לדוגמה
+meanings.txt      פירושים בעברית שיש להם יותר ממילה אחת בערבית, בשביל השאלות מעברית לערבית
 בכולן, בעמודה של ההקלטה: תחילת המזהה של הקלטה מתוך voices_src.json, או ~ כשאין הקלטה וצריך לשלוח ל-Google עם ניקוד.
 הרצה: python3 content/build_words.py [-v]   (עם -v נכתב גם מה שויך לכל מילה)"""
 import json, pathlib, re, sys
@@ -21,6 +22,10 @@ FIXED = {
 }
 
 
+# מילים שהפירוש שלהן הוא הסבר, ולכן אי אפשר לשאול איך אומרים אותן
+ONE = {'رح', 'عم', 'إنو', 'اللي'}
+
+
 def rows(name):
     for l in (HERE / name).read_text('utf-8').splitlines():
         if l.strip() and not l.startswith('#'):
@@ -31,6 +36,16 @@ def voices():
     """המפתח של כל הקלטה של מילה, לפי עשר האותיות הראשונות של הקובץ."""
     src = json.loads((HERE / 'voices_src.json').read_text('utf-8'))['clips']
     return {c['id'][2:]: (c.get('key') or 'ar:' + c.get('t', bare(c['ar'])))[3:] for c in src if c['id'].startswith('w-')}
+
+
+def meanings():
+    """לכל פירוש: הקבוצות של המילים שאומרות אותו, עם הבהרה לשאלה והסבר על ההבדל."""
+    out = {}
+    for c in rows('meanings.txt'):
+        he, ar, hint, note = (c + [''] * 4)[:4]
+        assert not re.search('[\u0600-\u06FF]', he + hint) and not re.search('[\u0590-\u05FF]', ar), c
+        out.setdefault(he, []).append({'w': [norm(x.strip()) for x in ar.split('،')]} | ({'hint': hint} if hint else {}) | ({'note': note} if note else {}))
+    return out
 
 
 def texts():
@@ -82,6 +97,7 @@ def main():
             if t and t != bare(ar): w['t'] = t
             if l: w['l'] = l
             if lit: w['lit'] = lit
+            if bare(ar) in ONE and l == 2: w['one'] = 1
             if l == 1: w |= {'ex': c[5], 'exhe': c[6], **({'src': c[7]} if c[7] else {})}
             w['id'] = w.get('t') or bare(ar)
             assert w['id'] not in ids, w['id']
@@ -125,7 +141,7 @@ def main():
     for w in out:
         assert not re.search('[\u0600-\u06FF]', w['he'] + w.get('exhe', '')), w['he']
         assert not re.search('[\u0590-\u05FF]', w['ar'] + w.get('x', '') + w.get('ex', '')), w['ar']
-    (DATA / 'words.json').write_text(json.dumps({'w': out, 'tok': tok}, ensure_ascii=False, separators=(',', ':')), 'utf-8')
+    (DATA / 'words.json').write_text(json.dumps({'w': out, 'tok': tok, 'm': meanings()}, ensure_ascii=False, separators=(',', ':')), 'utf-8')
     if '-v' in sys.argv:
         rev = {}
         for b, i in tok.items(): rev.setdefault(i, []).append(f'{b}={gloss.get(b, "").split(".")[0]}')
