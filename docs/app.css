@@ -56,6 +56,7 @@ body.full #app{padding-bottom:calc(14px + env(safe-area-inset-bottom));display:f
 .meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .meter i{display:block;height:100%;background:var(--turq);transition:width .3s}
 .note{border-inline-start:4px solid var(--red);padding:2px 12px}
+.note.calm{border-color:var(--turq)}
 
 /* rows */
 .rows{display:grid}
@@ -155,6 +156,16 @@ mark{background:none;color:var(--turq);font-weight:700}
 .btn.yes{background:var(--turq);border-color:var(--turq);color:var(--wall)}.btn.nay{background:var(--red);border-color:var(--red);color:var(--wall)}
 /* a sentence that waits to be said in Arabic, in the middle of an Arabic text */
 .text button.turn{all:unset;cursor:pointer;font:700 19px/1.5 Alef,Arial,sans-serif;color:var(--turq);border-bottom:2px dotted var(--turq);padding:2px 0}.text button.turn:active{background:var(--press)}
+/* roots: a story in Hebrew, with words of the bank that can be heard */
+.tale{display:grid;gap:14px;font-size:19px;line-height:1.7}
+.tale button,.home .sign .ar button{font:inherit;color:inherit}
+.tale button{font-family:Naskh,serif;font-size:1.2em;font-weight:700;line-height:1.3;color:var(--turq);border-radius:6px}
+.tale .one{white-space:nowrap}
+.tale button:active,.home .sign .ar button:active{background:var(--press)}
+.home .sign .ar button{padding:0 10px;border-radius:10px}
+a.sign{color:inherit;text-decoration:none;font-weight:400}
+.row.to{color:inherit;font-weight:400;text-decoration:none}
+.tell{display:inline-flex;align-items:center;gap:8px;min-height:44px;justify-self:start}
 .bar{display:flex;gap:8px;flex-wrap:wrap}
 .by{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--soft);font-size:15px}
 
@@ -162,6 +173,7 @@ nav{position:fixed;inset:auto 0 0;background:var(--wall);border-top:1px solid va
 nav div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav)}
 nav a{display:grid;place-items:center;align-content:center;gap:2px;color:var(--soft);text-decoration:none;font-size:14px;font-weight:400}
 nav a[aria-current=page]{color:var(--kiln);font-weight:700}
+nav a.new{position:relative}nav a.new::after{content:"";position:absolute;top:9px;inset-inline-start:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:var(--turq)}
 
 #sheet{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-end;justify-content:center;background:rgb(6 14 36/.5)}
 #sheet>div{background:var(--glaze);width:100%;max-width:620px;max-height:86dvh;overflow:auto;padding:22px 18px calc(20px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;display:grid;gap:14px}

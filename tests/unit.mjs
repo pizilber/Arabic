@@ -214,6 +214,18 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
     // a word that is already in the bank keeps its own card
     assert.equal(b.readList('بيت = בית')[0].id, 'بيت'); assert.equal(b.readList('طاولة = שולחן')[0].id, 'm:طاولة');
   },
+  async 'the stories of the roots tab stand on words of the bank'() {
+    const b = await import('../docs/js/bank.js'), j = JSON.parse(readFileSync(at('../docs/data/roots.json'), 'utf8')), own = [...b.bank.values()].filter((w) => w.own).length;
+    assert.ok(j.words <= b.bank.size - own); assert.equal(new Set(j.s.map((s) => s.id)).size, j.s.length);
+    for (const s of j.s) {
+      const ids = [...s.w, ...s.m], text = s.p.join(' ');
+      for (const id of ids) assert.ok(b.bank.has(id), `${s.id} ${id}`);
+      assert.deepEqual([...new Set([...text.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]))].sort(), [...ids].sort(), s.id);
+      assert.ok(s.h && s.src.length && j.types[s.t] && s.at <= j.at, s.id);
+      for (const [a, he] of s.add ?? []) assert.ok(!b.bank.has(b.card(a, he).id), `${s.id} ${a}`);
+    }
+    assert.ok(j.s.filter((s) => s.t < 5).length * 2 >= j.s.length, 'at least half on the Hebrew side');
+  },
 };
 let bad = 0;
 for (const [name, fn] of Object.entries(tests)) { try { await fn(); console.log('ok  ', name); } catch (e) { bad++; console.log('FAIL', name, '\n     ', e.message.split('\n').slice(0, 6).join('\n      ')); } }

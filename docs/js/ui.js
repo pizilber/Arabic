@@ -22,6 +22,7 @@ const I = {
   pic: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 3.5 3 3-2.5 4.5 4"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   pairs: '<rect x="3.5" y="4" width="7" height="7" rx="2"/><rect x="13.5" y="13" width="7" height="7" rx="2"/><path d="M10.5 7.5h4a2.5 2.5 0 0 1 2.5 2.5v3"/>',
   bricks: '<rect x="3.5" y="13" width="8" height="6" rx="1.5"/><rect x="13.5" y="13" width="7" height="6" rx="1.5"/><rect x="8" y="5" width="9" height="6" rx="1.5"/>', gap: '<path d="M4 8h16M4 16h3M17 16h3"/><path d="M9 18h6" stroke-width="3"/>',
+  roots: '<path d="M12 21v-9.5M12 12c-.4-3.6-2.4-5.6-6.5-6 .2 4 2.4 6 6.5 6zM12 9c.3-3.2 2.2-5 6-5.4C17.9 7.2 15.8 9 12 9zM12 14.5c-.6 2.6-3 2.8-5 5.5M12 14.5c.6 2.6 3 2.8 5 5.5"/>',
   yes: '<path d="M5 13l4.5 4.5L19 7"/>', no: '<path d="M6 12h12"/>', back: '<path d="M9 5l7 7-7 7"/>', flag: '<path d="M6 21V4h11l-2 4 2 4H6"/>',
 };
 // Something finished, or not reached yet: one line that opens

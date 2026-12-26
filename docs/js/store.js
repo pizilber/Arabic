@@ -48,8 +48,9 @@ const DEFAULTS = {
   rate: 1, slow: 0.75, think: 'normal', mic: '', clean: false, awake: true, vowels: false, ready: false, knows: false, claudeKey: '', claudeFast: false, skipReal: [], newWords: 6, newSay: 4, earWords: 8, pairs: 'ear', mixRead: true, knowsSay: false,
   background: true, remind: false, tidy: false, tidyDays: 60,
 };
-const EMPTY = { items: {}, reads: {}, days: {}, parts: {}, log: [], asks: [], voices: {}, voiceNotes: {}, words: {}, want: {}, say: {}, wantSay: {}, tells: {}, best: {} };
-// words and say: how well he knows each word, from Arabic and to Arabic. reads and tells: the same for sentences on the page
+const EMPTY = { items: {}, reads: {}, days: {}, parts: {}, log: [], asks: [], voices: {}, voiceNotes: {}, words: {}, want: {}, say: {}, wantSay: {}, tells: {}, best: {}, roots: { read: {} } };
+// words and say: how well he knows each word, from Arabic and to Arabic. reads and tells: the same for sentences on the page.
+// roots: the stories he has read, the last ones he saw (seen), how many words of his own there were then (base, own), and when he last asked for more
 
 export const settings = { ...DEFAULTS };
 export const progress = structuredClone(EMPTY);

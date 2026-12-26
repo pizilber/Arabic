@@ -8,6 +8,7 @@ import { studio } from './studio.js';
 import { real } from './real.js';
 import { origin } from './origin.js';
 import { GAMES } from './games.js';
+import { storiesOf } from './roots.js';
 import { $, esc, ar, arIn, mixed, icon, star, sheet, closeSheet, toast, count } from './ui.js';
 
 export const inDays = (n) => (n <= 0 ? 'עוד מעט' : n === 1 ? 'מחר' : n === 2 ? 'יומיים' : n < 30 ? `${n} ימים` : n < 45 ? 'חודש' : n < 75 ? 'חודשיים' : n < 330 ? `${Math.round(n / 30)} חודשים` : 'שנה');
@@ -192,12 +193,14 @@ export function wordList(app) {
 }
 
 // ---------- one word ----------
+// a story of the roots tab about this word, unless it is the one he is reading
+const tale = (id) => { const s = storiesOf(id).find((x) => location.hash !== `#/roots/${x.id}`); return s ? `<a class="tell" href="#/roots/${s.id}">${icon('roots')} יש עליה סיפור</a>` : ''; };
 // say: which of the two directions the level and the buttons are about
 export function wordSheet(id, changed, say = false) {
   const w = bank.get(id), both = !w.one && !w.lit, one = say ? lead(w).id : id, m = (say ? progress.say : progress.words)[one], u = metUses(id).slice(0, 5), h = inSentences(id), x = u.length ? null : example(w), l = level(one, say);
   const line = (s, i) => `<button class="row" data-act="u${i}"><span>${ar(s.ar)}<small>${esc(s.he)}</small></span>${icon('play')}</button>`;
   const box = sheet(`<p class="src">${esc(origin(w))}</p><div style="display:flex;gap:14px;align-items:center">${w.p ? `<span class="pic" aria-hidden="true">${w.p}</span>` : ''}<span><span class="word" lang="ar" dir="rtl" style="display:block">${esc(w.ar)}</span><span style="font-size:20px">${esc(w.he)}</span></span></div>
-    ${w.x ? `<p class="soft">${w.v ? 'בהווה' : 'צורה נוספת'}: <bdi lang="ar" dir="rtl">${esc(w.x)}</bdi></p>` : ''}${literary(w)}${otherWays(w)}
+    ${w.x ? `<p class="soft">${w.v ? 'בהווה' : 'צורה נוספת'}: <bdi lang="ar" dir="rtl">${esc(w.x)}</bdi></p>` : ''}${literary(w)}${otherWays(w)}${tale(id)}
     <div class="two"><button class="btn" data-act="say">${icon('play')} לשמוע</button><button class="btn" data-act="slow">${icon('slow')} לאט</button></div>
     ${both ? `<div class="seg" role="group" aria-label="כיוון"><button data-act="in" aria-pressed="${!say}">להבין ${bars(level(id))}</button><button data-act="out" aria-pressed="${say}">לומר ${bars(level(lead(w).id, true))}</button></div>` : ''}
     <p>${both ? '' : `${bars(l)} `}${LEVELS[l]}${m ? `, ${comes(m)}` : ''}.${!say && h.all ? ` בתוך משפטים הבנת אותה ב-${h.ok} מתוך ${h.all}.` : ''}</p>

@@ -12,6 +12,7 @@ import { bank, setOwn, ownWords, saveOwn, dueWords, levels } from './bank.js';
 import { background, backgroundState, remindMe } from './back.js';
 import { wordsHome, cards, wordList } from './words.js';
 import { GAMES, game } from './games.js';
+import { loadRoots, rootsHome, rootsStory, unseen, timeToAsk } from './roots.js';
 import { player } from './player.js';
 import { mic, micDevices } from './mic.js';
 import { ask, sayParts } from './session.js';
@@ -34,12 +35,12 @@ const canPlay = (it) => (it.kind === 'p' ? it.s : [it]).every((x) => studio.have
 function home() {
   let early = false;
   const draw = () => {
-    const p = plan({ early }), d = p.day ?? currentDay(), waiting = dueWords().length, ready = p.steps.flatMap((s) => s.items).filter(canPlay).length, st = stats();
+    const p = plan({ early }), d = p.day ?? currentDay(), waiting = dueWords().length, ready = p.steps.flatMap((s) => s.items).filter(canPlay).length, st = stats(), more = timeToAsk();
     app.className = 'home';
     const done = !p.steps.length;
     const only = p.steps.length === 1 && p.steps[0].type === 'talk' ? p.steps[0].part : null;
     const face = only ? ['مُقابَلِة', only.of.about, `ריאיון אמיתי, חלק ${only.n} מתוך ${only.of.p.length}`] : !d ? ['مبروك', `שבוע ${weeks.at(-1).week} הושלם`, 'מה שלמדת ימשיך לחזור בימים הבאים'] : done ? ['خَلَص لليوم', 'להיום סיימת', `${dayName(d)} נפתח מחר`] : p.day ? [d.ar, d.he, `יום ${d.n} מתוך ${d.week.days.length}, שבוע ${d.week.week}`] : ['مُراجَعَة', 'חזרה', `${dayName(d)} נפתח מחר`];
-    app.innerHTML = `<div class="top"><h1>ערבית</h1><a class="btn small quiet" href="#/ask" style="width:auto">${icon('ask')} שאלה</a></div>
+    app.innerHTML = `<div class="top"><h1 style="flex:1">ערבית</h1><a class="btn small quiet" href="#/ask" style="width:auto">${icon('ask')} שאלה</a><a class="icon" href="#/settings" aria-label="הגדרות" style="color:var(--kiln)">${icon('gear')}</a></div>
       <div class="sign"><div class="ar" lang="ar" dir="rtl">${esc(face[0])}</div><p class="he">${esc(face[1])}</p>${face[2] ? `<small>${esc(face[2])}</small>` : ''}</div>
       <div class="gap">
       ${done ? '' : `<p>${esc(planText(p))}. בערך ${count(p.minutes, 'דקה', 'דקות')}.</p>
@@ -51,6 +52,7 @@ function home() {
       ${done && waiting ? `<a class="btn" href="#/words/cards">${icon('cards')} ${count(waiting, 'מילה אחת מחכה', 'מילים מחכות')} לחזרה</a>` : ''}
       ${compareLeft() ? `<a class="btn" href="#/compare">${icon('ear')} דובר אמיתי מול Google</a>` : ''}
       <a class="btn" href="#/read${d?.part ? `/${d.part.id}` : ''}">${icon('book')} ${d ? `לקרוא את קטע ${d.part.n}` : 'קריאה'}</a>
+      ${done && more ? `<p class="soft">מאז הסיפורים האחרונים בשורשים נוספו ${more} מילים. <a href="#/roots">לבקש סיפורים חדשים</a></p>` : ''}
       <button class="btn quiet" data-act="how">איך זה עובד</button>
       ${installer ? '<button class="btn quiet" data-act="install">להוסיף למסך הבית</button>' : ''}</div>`;
   };
@@ -81,6 +83,7 @@ function howTo() {
     <p>אם הסימון לא נכון, תגיד "צדקתי" או "טעיתי" אחרי הצליל הבא. אחרי "טעיתי" תשמע את הפירוש, והמשפט יחזור בסוף.</p>
     <p><b>מילים:</b> לפני המשפטים באות כמה מילים מהמאגר. מילה שהתפספסה בתוך משפט תחכה לך בכרטיסים של היום.</p>
     <p><b>מעברית לערבית:</b> במילים ובקריאה חלק מהשאלות באות בעברית, ואתה אומר אותן בערבית. כשיש יותר ממילה אחת מספיקה אחת, ותראה את כולן. מה שאתה מבין ומה שאתה יודע לומר נספרים בנפרד.</p>
+    <p><b>שורשים:</b> סיפורים קצרים על המילים מהמאגר: מאיפה הגיעו, ומי קרובי המשפחה שלהן בעברית. הם לקריאה בלבד, ולא משפיעים על החזרות.</p>
     <p><b>רק מקשיב:</b> משפט, רגע לחשוב, פירוש ושוב המשפט. בלי מיקרופון. אפשר לסמן "הבנתי" או "עוד לא".</p>
     <p><b>כפתורי האוזנייה:</b> עצירה והמשך עובדים כרגיל, "הבא" מדלג ו"הקודם" משמיע שוב.</p><button class="btn" data-act="close">הבנתי</button>`);
 }
@@ -193,7 +196,7 @@ function settingsPage() {
   const draw = async () => {
     const now = currentWeek(), all = now.days.flatMap(dayClips), total = new Set(all.map((c) => c.key)).size, left = studio.missing(all).length;
     const words = [...bank.values()].filter((w) => studio.have.has(arKey(w))).length, ttsN = (used?.n[MODELS.ar[0]] ?? 0), heN = (used?.n[MODELS.he[0]] ?? 0), held = Math.max(studio.heldUntil('ar'), studio.heldUntil('he'));
-    app.innerHTML = `<h1>הגדרות</h1>
+    app.innerHTML = `<div class="top"><a class="icon" href="#/" aria-label="חזרה" style="color:inherit">${icon('back')}</a><h1 style="flex:1">הגדרות</h1></div>
     <section><h2>קולות</h2><div class="gap">
       <div class="row"><span>הקול הערבי<small dir="auto">${esc(settings.voice?.name ?? 'לא נבחר')}</small></span><button class="btn small" data-act="voice">להחליף</button></div>
       <label class="field"><span>מהירות הערבית: <output>${settings.rate}</output></span><input type="range" data-num="rate" min="0.7" max="1.2" step="0.05" value="${settings.rate}"></label>
@@ -355,7 +358,7 @@ async function doubts() {
 }
 
 // ---------- routes ----------
-const TABS = [['#/', 'ear', 'היום'], ['#/words', 'cards', 'מילים'], ['#/read', 'book', 'קריאה'], ['#/path', 'path', 'מסלול'], ['#/settings', 'gear', 'הגדרות']];
+const TABS = [['#/', 'ear', 'היום'], ['#/words', 'cards', 'מילים'], ['#/read', 'book', 'קריאה'], ['#/path', 'path', 'מסלול'], ['#/roots', 'roots', 'שורשים']];
 function swap(fn) {
   leave?.();
   closeSheet();
@@ -372,11 +375,12 @@ function route() {
   if (h === '#/play') { location.replace('#/'); return; }
   const [, page, sub] = h.split('/');
   nav.hidden = page === 'setup' || (page === 'words' && !!sub && sub !== 'all');
-  nav.innerHTML = `<div>${TABS.map(([u, i, t]) => `<a href="${u}" ${u === (page === 'ask' || page === 'compare' ? '#/' : `#/${page}`) ? 'aria-current="page"' : ''}>${icon(i)}${t}</a>`).join('')}</div>`;
+  const fresh = page !== 'roots' && unseen();
+  nav.innerHTML = `<div>${TABS.map(([u, i, t]) => `<a href="${u}" ${u === (['ask', 'compare', 'settings'].includes(page) ? '#/' : `#/${page}`) ? 'aria-current="page"' : ''} ${fresh && i === 'roots' ? 'class="new"' : ''}>${icon(i)}${t}</a>`).join('')}</div>`;
   swap(() => ({
     setup: () => setup(app, () => { prepare(); location.hash = '#/'; }), read: () => (h.split('/')[2] ? readPage(app, h.split('/')[2]) : readIndex(app)),
     words: () => (sub === 'cards' ? cards(app, route) : sub === 'all' ? wordList(app) : GAMES.some((g) => g.id === sub) ? game(app, sub, route) : wordsHome(app, (items) => play({ day: null, steps: [{ type: 'words', items }], minutes: 3 }))),
-    path, settings: settingsPage, ask: askPage, compare: () => compare(app),
+    roots: () => (sub ? rootsStory(app, sub) : rootsHome(app)), path, settings: settingsPage, ask: askPage, compare: () => compare(app),
   })[page]?.() ?? (page ? undefined : home()));
 }
 
@@ -410,6 +414,7 @@ try {
   await loadCompare();
   const { whole, joined } = await loadCourse();
   if (joined) { await saveOwn(); await saveProgress(); }
+  await loadRoots().catch((e) => note('roots', e.message)); // everything else works without the stories
   await studio.init();
   booted = true;
   route();
