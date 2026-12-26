@@ -1,7 +1,8 @@
-"""While the app is closed: the background worker records what is still missing, and reminds him to study once a day."""
+"""While the app is closed: the background worker records what is still missing, right after he has left it and later on, and reminds him to study once a day."""
 import os
 os.environ['PLAYWRIGHT_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS'] = '1'   # the stand-in for Google answers the worker too
 from harness import *
+SWAP['bg.js'] = [('MINUTES = 1.7', 'MINUTES = 0.25')]
 serve(); mic_file('/tmp/mic.wav'); g = Google(); g.speed = 1.8
 ok = lambda name, v: print(('PASS ' if v else 'FAIL ') + name)
 ORIGIN = f'http://127.0.0.1:{PORT}'
@@ -10,11 +11,24 @@ with sync_playwright() as p:
     ctx, page = open_app(p, g, prefs={'profile': {'default_content_setting_values': {'notifications': 1}}}); regs = {}   # as if he had allowed them
     cdp = ctx.new_cdp_session(page); cdp.on('ServiceWorker.workerRegistrationUpdated', lambda e: regs.update({r['scopeURL']: r['registrationId'] for r in e['registrations'] if not r['isDeleted']})); cdp.send('ServiceWorker.enable')
     seed(page, mode='voice', knows=True); page.wait_for_selector('[data-act=go]')
+    allow = lambda c, *more: c.send('Browser.grantPermissions', {'origin': ORIGIN, 'permissions': ['backgroundSync', *more]}); allow(cdp)   # which Chrome allows every site
     section = lambda: page.locator('section', has=page.locator('h2', has_text='כשהאפליקציה סגורה')).inner_text()
-    page.goto(URL + '#/settings'); says(page, 'כשהאפליקציה סגורה'); page.wait_for_timeout(600); ok('an app that is not installed is told how', 'רק לאפליקציה מותקנת' in section())
-    installed = lambda c: c.send('Browser.grantPermissions', {'origin': ORIGIN, 'permissions': ['periodicBackgroundSync', 'notifications']}); installed(cdp)
+    page.goto(URL + '#/settings'); says(page, 'כשהאפליקציה סגורה'); page.wait_for_timeout(600); ok('an app that is not installed is told how', 'צריך להתקין אותה' in section())
+    # he leaves the app, which is not installed, in the middle of the work
+    page.goto(URL); page.wait_for_selector('[data-act=go]'); quiet(page); ok('the worker has not worked yet', not kv(page).get('bg')); n0 = len(tts())
+    hide = "(on)=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>on});document.dispatchEvent(new Event('visibilitychange'))}"
+    page.evaluate(hide, True); page.wait_for_timeout(1500); ok('with nothing left to record it is left alone', not kv(page).get('bg') and len(tts()) == n0)
+    tags = lambda: page.evaluate("navigator.serviceWorker.getRegistrations().then(l=>l.find(x=>x.scope.endsWith('/bg/')).sync.getTags())")
+    page.evaluate("Promise.all(['studio','need'].map(x=>import('/Arabic/js/'+x+'.js'))).then(([{studio:s},n])=>{s.run=()=>{};s.drift=()=>{};n.prepare()})")   # the page itself records nothing from here on
+    page.evaluate(hide, True); page.wait_for_timeout(3000); ok('nor does it interfere while he is in the app', not kv(page).get('bg') and len(tts()) == n0 and tags() == [])
+    # to this browser the page is always in sight, so the worker is told that it is not
+    next(w for w in ctx.service_workers if w.url.endswith('/bg.js')).evaluate('()=>{self.clients.matchAll=async()=>[]}'); page.evaluate(hide, True); until(page, "new Promise(ok=>{const r=indexedDB.open('arabic',1);r.onsuccess=()=>{r.result.transaction('kv').objectStore('kv').get('bg').onsuccess=e=>ok(!!e.target.result?.made)}})", 60000)
+    b = kv(page)['bg']; print('  ', b, len(tts()) - n0); ok('it goes on recording after he has left', b['made'] > 5 and len(tts()) > n0 and not b.get('reminded'))
+    ok('and the app finds the recordings when he is back', page.evaluate("import('/Arabic/js/studio.js').then(m=>m.studio.have.size)") < len(kv(page, 'clips')) and (page.evaluate(hide, False) or page.wait_for_timeout(1500) or page.evaluate("import('/Arabic/js/studio.js').then(m=>m.studio.have.size)")) == len(kv(page, 'clips')))
+    page.reload(); page.goto(URL + '#/settings'); says(page, 'כשהאפליקציה סגורה'); page.wait_for_timeout(900); print('  ', section().replace('\n', ' / ')); ok('the settings say so', 'היום' in section() and 'צריך להתקין אותה' in section())
+    installed = lambda c: allow(c, 'periodicBackgroundSync', 'notifications'); installed(cdp)
     page.goto(URL); page.reload(); page.wait_for_selector('[data-act=go]'); page.goto(URL + '#/settings'); says(page, 'כשהאפליקציה סגורה'); page.wait_for_timeout(1500)
-    tags = page.evaluate("navigator.serviceWorker.getRegistrations().then(l=>l.find(x=>x.scope.endsWith('/bg/')).periodicSync.getTags())"); print('  ', section().replace('\n', ' / ')); ok('once it is, the work is registered', tags == ['study'] and 'מותקנת' not in section())
+    tags = page.evaluate("navigator.serviceWorker.getRegistrations().then(l=>l.find(x=>x.scope.endsWith('/bg/')).periodicSync.getTags())"); print('  ', section().replace('\n', ' / ')); ok('once it is, the work is registered', tags == ['study'] and 'להתקין' not in section())
     page.click('[data-sw=remind]'); page.wait_for_timeout(500); ok('the reminder is off until he turns it on', kv(page)['settings']['remind'] is True); page.screenshot(path='/tmp/bg_set.png')
 
     # the app is closed with most recordings still missing

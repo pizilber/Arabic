@@ -15,7 +15,7 @@ const nameOf = (item) => (item.kind === 'o' ? `o:${item.id}` : item.id), bookOf 
 
 export async function sayParts(parts, signal) {
   const ar = parts.filter((p) => p.lang === 'ar').map((p) => ({ key: arKey({ ar: p.text }), lang: 'ar', text: p.text, size: 'long' }));
-  if (ar.length) studio.want(ar, { front: true });
+  if (ar.length) studio.want(ar, { front: true, quick: true });
   for (const p of parts) {
     if (p.lang === 'he') { await player.he(p.text, { signal, live: true }); continue; }
     const key = arKey({ ar: p.text });

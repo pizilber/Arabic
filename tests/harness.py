@@ -12,8 +12,19 @@ PORT = 8123
 BASE = '/Arabic/'            # the site lives in a sub-folder on GitHub Pages
 URL = f'http://127.0.0.1:{PORT}{BASE}'
 
+# The app leaves half a minute between recordings that can wait. The tests do not
+SWAP = {'js/studio.js': [('gap = 30000', 'gap = 0')]}
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def do_GET(self):
+        name = self.path.split('?')[0][len(BASE):]
+        if name not in SWAP: return super().do_GET()
+        text = (APP / name).read_text('utf-8')
+        for a, b in SWAP[name]:
+            assert a in text, f'{a} is not in {name}'
+            text = text.replace(a, b)
+        body = text.encode(); self.send_response(200); self.send_header('Content-Type', 'text/javascript'); self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
     def translate_path(self, path):
         return super().translate_path('/' + path[len(BASE):]) if path.startswith(BASE) else str(APP / 'outside-the-site')
     def end_headers(self):

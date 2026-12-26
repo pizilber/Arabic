@@ -21,7 +21,8 @@ with sync_playwright() as p:
     txt = page.inner_text('#app'); ok('home shows what is left', '4 מילים עם סיומות' in txt and '8 משפטים חדשים' in txt); print('  ', [l for l in txt.split(chr(10)) if 'דקות' in l])
     # reading
     page.goto(URL + '#/read'); page.wait_for_timeout(300); page.screenshot(path='/tmp/w_read.png')
-    page.goto(URL + '#/read/w1.p1'); page.wait_for_selector('[data-w]'); page.screenshot(path='/tmp/w_p1.png')
+    page.goto(URL + '#/read/w1.p1'); page.wait_for_selector('[data-w]'); page.screenshot(path='/tmp/w_p1.png'); quiet(page)
+    page.evaluate("Promise.all(['studio','content','store'].map(x=>import('/Arabic/js/'+x+'.js'))).then(async([{studio:s},c,m])=>{for(const e of document.querySelectorAll('[data-w]')){const k=c.wordClip(e.dataset.w).key;s.have.delete(k);await m.clips.del(k)}})")   # as on the first days
     n0 = len(g.log); page.locator('[data-w]').nth(3).click(); page.wait_for_timeout(300); page.screenshot(path='/tmp/w_word.png'); page.click('#sheet [data-act=w]'); page.wait_for_timeout(6000)
     new = [b for _, b in g.log[n0:] if 'tts' in b['model']]; ok('one request records the word with its neighbours', len(new) == 1 and new[0]['input'][0]['content'][0]['text'].count('<long pause>') == 9); print('  ', new and new[0]['input'][0]['content'][0]['text'].replace('\n', ' ')[:120])
     page.click('#sheet [data-act=he]'); page.wait_for_timeout(100); page.mouse.click(196, 40); page.wait_for_timeout(200)

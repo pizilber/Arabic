@@ -6,14 +6,17 @@ import { letters } from './content.js';
 import { checkClips, checkWho } from './brain.js';
 import { real } from './real.js';
 
-const LIMIT = { word: 10, long: 8 }, MAX_LETTERS = 420;
-const QUOTA = 10, KEPT = 3; // requests a day until the real number is known, and how many of them are kept for what he needs at once
+// How many texts go into one request: at first, at most, and when he is waiting for it. Google counts requests and not words,
+// so the fuller the better, as long as the daily quota is a small one
+const LIMIT = { word: 10, long: 8 }, MOST = { word: 20, long: 14 }, ASKED = { word: 10, long: 5 }, LETTERS = 420, SMALL = 20;
+const QUOTA = 10, KEPT = 3; // requests a day until the real number is known, and how many of them are kept for what he asks for
+const NIGHT = 13 * 36e5; // the last hours before the quota starts again. In Israel: from 9 in the evening until 10 in the morning
 const PAUSE = ' <long pause>\n';
 
 class Studio extends EventTarget {
   have = new Set();
   queue = { ar: [], he: [] };
-  // What he will need only in the coming weeks. One group at a time, when nothing else waits, from what is left of the daily quota
+  // What he will need only later. One group at a time, when nothing else waits, from what is left of the daily quota
   far = { ar: [], he: [] };
   afloat = { ar: null, he: null }; // the group of far recordings that is being made
   busy = { ar: false, he: false };
@@ -25,7 +28,11 @@ class Studio extends EventTarget {
   coming = new Set(); // and those on their way, in the order of this line
   line = [];
   carrying = false;
-  cap = {}; // requests a day, as far as is known: { n, day }. Learned when Google says that the quota is over
+  cap = {}; // requests a day, as far as is known: { n, over }. Learned when Google says that the quota is over, on the day "over"
+  reach = {}; // how many texts went well in one request, by language and kind
+  eager = 0; // until when nothing is kept, because he asked for everything now
+  gap = 30000; // between two requests that can wait. Google also counts by the minute, and what he asks for has to find room
+  sent = { ar: 0, he: 0 }; // when the last request was sent
   checks = new Set(); // second listenings that are still going on
   deadline = 0; // the background worker has only a few minutes
 
@@ -34,6 +41,8 @@ class Studio extends EventTarget {
     this.got = (await kv.get('real')) ?? {};
     Object.assign(this.hold, await kv.get('hold'));
     this.cap = (await kv.get('cap')) ?? {};
+    this.reach = (await kv.get('reach')) ?? {};
+    this.eager = (await kv.get('eager')) ?? 0;
     // a speaker who was taken out of the app is taken off the phone too
     const gone = real.size ? Object.keys(this.got).filter((key) => !real.has(key)) : [];
     for (const key of gone) { await clips.del(key); this.have.delete(key); delete this.got[key]; }
@@ -59,11 +68,11 @@ class Studio extends EventTarget {
     this.changed();
   }
 
-  // front: jump the line, for something the user is waiting for right now
-  want(list, { front = false } = {}) {
+  // front: jump the line. now: he is waiting for it at this moment. quick: and it takes nothing else along
+  want(list, { front = false, now = front, quick = false } = {}) {
     this.bring(this.missing(list).filter((c) => real.has(c.key)), front);
     for (const lang of ['ar', 'he']) {
-      const add = this.missing(list).filter((c) => c.lang === lang && !real.has(c.key)).map((c) => (front ? { ...c, now: 1 } : c));
+      const add = this.missing(list).filter((c) => c.lang === lang && !real.has(c.key)).map((c) => (now ? { ...c, now: 1, quick } : c));
       if (!add.length) continue;
       const keys = new Set(add.map((c) => c.key));
       const rest = this.queue[lang].filter((c) => !keys.has(c.key));
@@ -106,32 +115,47 @@ class Studio extends EventTarget {
 
   waiting(lang) { return this.queue[lang].length; }
   heldUntil(lang) { return this.hold[lang] > Date.now() ? this.hold[lang] : 0; }
+  // The quota of the day is used up. Shorter holds, after a lost connection or too many requests in one minute, pass by themselves
+  over(lang = 'ar') { return this.hold[lang] > Date.now() + 9e4 ? this.hold[lang] : 0; }
   // Why an Arabic recording will not arrive now. Those of real speakers do not depend on Google.
-  stuck(key) { return real.has(key) ? '' : this.trouble?.kind ?? (this.heldUntil('ar') ? 'quota' : ''); }
+  stuck(key) { return real.has(key) ? '' : this.trouble?.kind ?? (this.over() ? 'quota' : ''); }
 
-  retry() {
+  // all: he wants whatever can be recorded today, also from what is kept for later in the day
+  retry(all = false) {
     this.trouble = null;
     this.hold = { ar: 0, he: 0 };
     kv.set('hold', this.hold);
+    if (all) {
+      this.sent = { ar: 0, he: 0 };
+      kv.set('eager', this.eager = nextReset());
+      for (const c of Object.values(this.cap)) delete c.over;
+      kv.set('cap', this.cap);
+    }
     this.run('ar');
     this.run('he');
     this.changed();
   }
 
-  // Up to ten words or eight sentences. A group with room left takes far ones along, because it is one request anyway,
-  // unless he is waiting for it
+  // The first in line, together with others of its kind. What he will need only later goes along, because it is one request anyway.
+  // What he is waiting for comes sooner without the others, so they stay behind when it is urgent or when there are plenty of requests
   batch(q, far = []) {
-    const size = q[0].size, out = [];
+    const { lang, size, now, quick } = q[0], base = LIMIT[size], most = now ? ASKED[size] : Math.max(base, this.reach[`${lang} ${size}`]?.n ?? 0), out = [];
     let sum = 0;
-    for (const l of [q, far.filter((c) => c.size === size)]) {
-      for (const c of l) {
-        if (c.size !== size) break;
-        sum += letters(c.text);
-        if (out.length && (out.length >= LIMIT[size] || sum > MAX_LETTERS || c.alone || out[0].alone)) return out;
-        out.push(c);
-      }
+    for (const c of now && (quick || this.quota(lang) > SMALL) ? q.filter((x) => x.now) : [...q, ...far]) {
+      if (c.size !== size || (out.length && c.alone)) continue;
+      sum += letters(c.text);
+      if (out.length && (out.length >= most || sum > (LETTERS * Math.max(most, base)) / base)) break;
+      out.push(c);
+      if (c.alone) break;
     }
     return out;
+  }
+  // Groups grow as long as their recordings can be cut into single words: quickly at first, and slowly after a failure
+  async stretch(group, clean) {
+    const { lang, size } = group[0], k = `${lang} ${size}`, n = group.length, was = this.reach[k] ?? { n: LIMIT[size] };
+    if (clean ? n < was.n || was.n >= MOST[size] : n <= LIMIT[size]) return;
+    this.reach[k] = clean ? { ...was, n: Math.min(MOST[size], was.n + (was.slow ? 1 : Math.ceil(was.n / 3))) } : { n: Math.max(LIMIT[size], Math.floor(n * 0.7)), slow: true };
+    await kv.set('reach', this.reach);
   }
   able(lang) { return !!settings.key && (lang === 'he' || !!settings.voice); }
   done(lang, keys) {
@@ -151,8 +175,10 @@ class Studio extends EventTarget {
           break;
         }
         if (this.deadline && Date.now() > this.deadline) break;
-        const q = this.queue[lang], group = this.batch(q, q[0].now ? [] : this.far[lang].filter((c) => !this.afloat[lang]?.has(c.key))), keys = new Set(group.map((c) => c.key));
-        this.now = { lang, n: group.length };
+        const q = this.queue[lang];
+        if (!q[0].now && (await this.early(lang))) continue;
+        const group = this.batch(q, this.far[lang].filter((c) => !this.afloat[lang]?.has(c.key))), keys = new Set(group.map((c) => c.key));
+        this.sent[lang] = Date.now();
         this.changed();
         try {
           await this.alone(lang, group);
@@ -160,7 +186,6 @@ class Studio extends EventTarget {
         } catch (e) {
           await this.failed(lang, group, e);
         }
-        this.now = null;
         this.changed();
       }
     } finally {
@@ -168,6 +193,13 @@ class Studio extends EventTarget {
       this.changed();
     }
     this.drift(lang);
+  }
+
+  // Waits a moment if the last request was sent less than a gap ago
+  async early(lang) {
+    const rest = this.sent[lang] + this.gap - Date.now(), wait = rest > 0 && rest <= this.gap; // more than that: the clock was put back
+    if (wait) await new Promise((ok) => setTimeout(ok, Math.min(rest, 500)));
+    return wait;
   }
 
   // The far ones, as long as the quota has something to spare. Whatever he needs in the meantime does not wait for them
@@ -182,9 +214,11 @@ class Studio extends EventTarget {
           this.timers[`far ${lang}`] = setTimeout(() => this.drift(lang), Math.min(nextReset() - Date.now(), 36e5));
           break;
         }
+        if (await this.early(lang)) continue;
         const group = this.batch(this.far[lang]);
         this.afloat[lang] = new Set(group.map((c) => c.key));
-        await this.alone(`far-${lang}`, group, { only: true });
+        this.sent[lang] = Date.now();
+        await this.alone(`far-${lang}`, group);
         this.done(lang, this.afloat[lang]);
         this.changed();
       }
@@ -223,24 +257,38 @@ class Studio extends EventTarget {
     }
   }
 
-  // How many requests a day there are is only known on the day they run out: Google may say it, otherwise it is what was sent.
-  // It may be more by now, so one more is tried every week
+  // How many requests a day there are is only known on the day they run out: Google may say it, otherwise it is what was sent
   async learn(lang, limit) {
-    const n = (await usage()).n[MODELS[lang][0]] ?? 0;
-    this.cap[lang] = { n: limit >= n && limit <= 1000 ? limit : n, day: Math.floor(Date.now() / 864e5) };
+    const u = await usage(), n = u.n[MODELS[lang][0]] ?? 0;
+    this.cap[lang] = { n: limit >= n && limit <= 1000 ? limit : n, over: u.day };
     await kv.set('cap', this.cap);
   }
+  quota(lang) { return this.cap[lang]?.n ?? QUOTA; }
+  // How many days these Arabic recordings will take
+  toGo(list) {
+    const quota = this.quota('ar'), n = ['word', 'long'].reduce((s, k) => { const r = this.reach[`ar ${k}`]; return s + Math.ceil(list.filter((c) => c.size === k).length / (r?.slow ? r.n : MOST[k])); }, 0);
+    return { left: list.length, quota, days: Math.ceil(n / Math.max(1, quota - KEPT)) };
+  }
+  // Is there a request to spare for what he does not need today? A few are kept while he is in the app, and during the day.
+  // Once he has left it in the evening they would only be lost, so everything goes, until Google says that it is over.
+  // That is also how the app finds out that it has more requests than before
   async spare(lang) {
-    const n = (await usage()).n[MODELS[lang][0]] ?? 0, c = this.cap[lang], weeks = c ? Math.floor((Math.floor(Date.now() / 864e5) - c.day) / 7) : 0;
-    return n < Math.max(1, (c ? c.n + weeks : QUOTA) - KEPT);
+    const u = await usage(), n = u.n[MODELS[lang][0]] ?? 0, known = this.quota(lang), away = this.deadline || globalThis.document?.hidden;
+    if (this.cap[lang]?.over === u.day) return false;
+    return (away && nextReset() - Date.now() < NIGHT) || this.eager > Date.now() || n > known || n < Math.max(1, known - KEPT);
+  }
+  // Is anything missing that could be recorded right now?
+  async more() {
+    for (const lang of ['ar', 'he']) if (this.able(lang) && !this.trouble && !this.over(lang) && (this.queue[lang].length || (this.far[lang].length && (await this.spare(lang))))) return true;
+    return false;
   }
 
   // The app and its background worker take turns, so that nothing is recorded twice
-  async alone(name, group, opt) {
+  async alone(name, group) {
     const work = async () => {
       const have = new Set(await clips.keys()), left = group.filter((c) => c.redo || !have.has(c.key));
       for (const c of group) if (have.has(c.key)) this.have.add(c.key);
-      if (left.length) await this.make(left, opt);
+      if (left.length) await this.make(left);
     };
     return globalThis.navigator?.locks ? navigator.locks.request(`record-${name}`, work) : work();
   }
@@ -249,6 +297,8 @@ class Studio extends EventTarget {
     this.have = new Set(await clips.keys());
     for (const lang of ['ar', 'he']) for (const l of [this.queue, this.far]) l[lang] = l[lang].filter((c) => c.redo || !this.have.has(c.key));
     Object.assign(this.hold, await kv.get('hold'));
+    this.cap = (await kv.get('cap')) ?? this.cap;
+    this.reach = (await kv.get('reach')) ?? this.reach;
     this.changed();
   }
   // Until everything that can be recorded now is recorded and checked
@@ -257,17 +307,19 @@ class Studio extends EventTarget {
   }
 
   // One request for the whole group; if the pauses are unclear, half and half
-  async make(group, opt) {
+  async make(group) {
     const said = (c) => c.say ?? c.text;
-    const { pcm, sr } = await speak(group.map(said).join(PAUSE), group[0].lang, opt);
+    const { pcm, sr } = await speak(group.map(said).join(PAUSE), group[0].lang);
     const cut = splitRecording(pcm, sr, group.map((c) => letters(said(c))));
     if (!cut) {
       note('studio.split', `unclear cut, ${group.length} texts, ${(pcm.length / sr).toFixed(1)} s`);
       if (group.length === 1) throw new ApiError('bad', 'silent or broken recording');
       const mid = Math.ceil(group.length / 2);
-      await this.make(group.slice(0, mid), opt);
-      return this.make(group.slice(mid), opt);
+      await this.stretch(group, false);
+      await this.make(group.slice(0, mid));
+      return this.make(group.slice(mid));
     }
+    await this.stretch(group, true);
     const made = [];
     for (const [i, c] of group.entries()) {
       const x = polish(pcm, sr, cut[i]);

@@ -9,7 +9,7 @@ import { loadReal, people, real } from './real.js';
 import { compare, compareLeft, loadCompare } from './compare.js';
 import { plan, currentDay, currentWeek, dayOpen, dayDone, partDone, stats, state } from './srs.js';
 import { bank, setOwn, ownWords, saveOwn, dueWords, levels } from './bank.js';
-import { background, backgroundState, remindMe } from './back.js';
+import { background, backgroundState, goOn, remindMe } from './back.js';
 import { wordsHome, cards, wordList } from './words.js';
 import { GAMES, game } from './games.js';
 import { loadRoots, rootsHome, rootsStory, unseen, timeToAsk } from './roots.js';
@@ -91,10 +91,11 @@ function howTo() {
 function studioLine(d) {
   if (studio.trouble) return `<div class="note gap-s"><p>${esc(trouble(studio.trouble.kind))}</p><div class="two"><button class="btn small" data-act="retry" style="width:100%">לנסות שוב</button><a class="btn small" href="#/settings" style="width:100%">להגדרות</a></div></div>`;
   if (!d) return '';
-  const all = dayClips(d), left = studio.missing(all).length;
+  // Hebrew that is not recorded yet is said by the phone, so only the Arabic counts here
+  const all = dayClips(d).filter((c) => c.lang === 'ar'), left = studio.missing(all).length;
   if (!left) return '';
-  const total = new Set(all.map((c) => c.key)).size, held = Math.max(studio.heldUntil('ar'), studio.heldUntil('he'));
-  const why = !navigator.onLine ? 'אין חיבור, אז ההקלטה מחכה.' : held > Date.now() + 90000 ? `מכסת ההקלטות להיום נגמרה. ממשיך ${when(held)}.` : 'אפשר להתחיל כבר עכשיו, השאר נוסף תוך כדי.';
+  const total = new Set(all.map((c) => c.key)).size, held = studio.over();
+  const why = !navigator.onLine ? 'אין חיבור, אז ההקלטה מחכה.' : held ? `מכסת ההקלטות להיום נגמרה. ממשיך ${when(held)}.` : 'אפשר להתחיל כבר עכשיו, השאר נוסף תוך כדי.';
   return `<div class="gap-s"><div class="meter"><i style="width:${(100 * (total - left)) / total}%"></i></div><p class="soft">מקליט את ${d.week === days[0].week ? '' : `שבוע ${d.week.week}, `}יום ${d.n}: ${total - left} מתוך ${total}. ${why}</p></div>`;
 }
 
@@ -190,12 +191,11 @@ function path() {
 // ---------- settings ----------
 const HE_VOICES = [['Charon', 'גבר, ענייני'], ['Iapetus', 'גבר, צלול'], ['Achird', 'גבר, ידידותי'], ['Sulafat', 'אישה, חמה'], ['Kore', 'אישה, יציבה'], ['Vindemiatrix', 'אישה, עדינה']];
 function settingsPage() {
-  let devs = [], used = null, space = null, measured = 0, spent = null, bg = null;
+  let devs = [], used = null, space = null, stock = null, measured = 0, spent = null, bg = null;
   const sw = (k, t, s) => `<button class="switch" role="switch" aria-checked="${!!settings[k]}" data-sw="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
   const sel = (k, opts) => `<select data-set="${k}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${settings[k] === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
   const draw = async () => {
-    const now = currentWeek(), all = now.days.flatMap(dayClips), total = new Set(all.map((c) => c.key)).size, left = studio.missing(all).length;
-    const words = [...bank.values()].filter((w) => studio.have.has(arKey(w))).length, ttsN = (used?.n[MODELS.ar[0]] ?? 0), heN = (used?.n[MODELS.he[0]] ?? 0), held = Math.max(studio.heldUntil('ar'), studio.heldUntil('he'));
+    const ttsN = (used?.n[MODELS.ar[0]] ?? 0), heN = (used?.n[MODELS.he[0]] ?? 0);
     app.innerHTML = `<div class="top"><a class="icon" href="#/" aria-label="חזרה" style="color:inherit">${icon('back')}</a><h1 style="flex:1">הגדרות</h1></div>
     <section><h2>קולות</h2><div class="gap">
       <div class="row"><span>הקול הערבי<small dir="auto">${esc(settings.voice?.name ?? 'לא נבחר')}</small></span><button class="btn small" data-act="voice">להחליף</button></div>
@@ -225,11 +225,11 @@ function settingsPage() {
       ${sw('mixRead', 'לשלב בקריאה גם מעברית לערבית', 'משפט שכבר הבנת מהכתוב חוזר בעברית, ואתה אומר אותו בערבית')}
       <p class="soft">החזרות מתוזמנות לפי <a href="https://github.com/open-spaced-repetition/free-spaced-repetition-scheduler" target="_blank" rel="noopener">FSRS</a>, שיטה פתוחה שקיימת גם ב-Anki.</p></div></section>
     <section><h2>הקלטות</h2><div class="gap">
-      <p>${left ? `מוכנות ${total - left} מתוך ${total} הקלטות של שבוע ${now.week}.` : `כל ההקלטות של שבוע ${now.week} מוכנות.`}${held ? ` המכסה נגמרה, ממשיך ${when(held)}.` : ''}</p>
+      ${stock ? ready(stock) : '<p class="soft">סופר…</p>'}
       ${studio.trouble ? `<p class="note">${esc(trouble(studio.trouble.kind))}</p>` : ''}
-      <p>${words} מתוך ${bank.size} המילים במאגר מוקלטות. השאר נוספות מעט בכל יום, כדי שתישאר מכסה לשיעורים.</p>
+      ${stock?.left ? `<button class="btn small" data-act="retry" style="width:100%">${studio.over() ? 'לנסות שוב עכשיו' : 'להקליט עכשיו כל מה שהמכסה מאפשרת'}</button>` : ''}
       <p class="soft">בקשות קול שנשלחו היום: ${ttsN} בערבית, ${heN} בעברית.</p>
-      <div class="two"><button class="btn small" data-act="retry" style="width:100%">לנסות עכשיו</button><button class="btn small" data-act="doubts" style="width:100%">הקלטות לבדיקה</button></div></div></section>
+      <button class="btn small" data-act="doubts" style="width:100%">הקלטות לבדיקה</button></div></section>
     <section><h2>כשהאפליקציה סגורה</h2><div class="gap">
       ${sw('background', 'להכין הקלטות ברקע', 'כמה דקות בכל פעם, כשיש אינטרנט')}
       ${sw('remind', 'להזכיר לי ללמוד', 'ביום שעוד לא למדת בו, בין 9 בבוקר ל-10 בערב. את השעה Chrome קובע')}
@@ -260,7 +260,7 @@ function settingsPage() {
     const a = b.dataset.act;
     if (a === 'voice') { setup.pick = true; location.hash = '#/setup'; }
     if (a === 'setup') location.hash = '#/setup';
-    if (a === 'retry') { studio.retry(); prepare(); toast('ממשיך להקליט.'); }
+    if (a === 'retry') { studio.retry(true); prepare(); toast('מקליט. בינתיים אפשר להשתמש באפליקציה כרגיל.', 4000); }
     if (a === 'doubts') doubts();
     if (a === 'install') { installer.prompt(); installer = null; keep(); }
     if (a === 'claude') claudeKey(refresh);
@@ -295,20 +295,34 @@ function settingsPage() {
     try { devs = await micDevices(); } catch { devs = []; }
     bg = await backgroundState();
     // going over every recording takes a moment, and while recording there is a change every few seconds
-    if (Date.now() - measured > 8000) { measured = Date.now(); space = await room(); space.full = studio.missing(everything()).reduce((s, c) => s + space.guess(real.has(c.key) ? 'real' : c.lang, c.size), space.all); }
+    if (Date.now() - measured > 8000) {
+      measured = Date.now();
+      const all = everything(), missing = studio.missing(all);
+      stock = { all: new Set(all.filter((c) => c.lang === 'ar').map((c) => c.key)).size, ...studio.toGo(missing.filter((c) => c.lang === 'ar' && !real.has(c.key))) };
+      space = await room();
+      space.full = missing.reduce((s, c) => s + space.guess(real.has(c.key) ? 'real' : c.lang, c.size), space.all);
+    }
     if (location.hash === '#/settings' && !/^(INPUT|SELECT)$/.test(document.activeElement?.tagName)) draw();
   };
   refresh();
   studio.addEventListener('change', refresh);
   return () => { studio.removeEventListener('change', refresh); app.oninput = app.onchange = null; };
 }
+// How many of the Arabic recordings are ready, and how long the others will take
+function ready({ all, left, days, quota }) {
+  const held = studio.over();
+  return left ? `<div class="gap-s"><div class="meter"><i style="width:${(100 * (all - left)) / all}%"></i></div><p>מוכנות ${all - left} מתוך ${all} ההקלטות בערבית. ${held ? `המכסה של היום נגמרה, וההקלטה ממשיכה ${when(held)}.` : 'השאר מוקלטות ברקע.'}</p></div>
+    <p class="soft">Google מרשה בערך ${count(quota, 'בקשה אחת', 'בקשות')} ביום, ובכל אחת נכנסות עד 20 מילים או 14 משפטים. לפי זה הכול יהיה מוכן בעוד ${days < 2 ? 'יום בערך' : `כ-${count(days, 'יום אחד', 'ימים')}`}. קודם מוקלט מה שתצטרך בימים הקרובים.</p>`
+    : `<p>כל ${all} ההקלטות בערבית מוכנות: השיעורים, המילים, המשפטים לדוגמה, וכל מילה שאפשר להקיש עליה בטקסט.</p>`;
+}
 // Whether Chrome lets the app work while it is closed, and when it last did
 function closed(bg) {
   if (!bg || (!settings.background && !settings.remind)) return '';
   if (bg.state === 'none') return '<p class="soft">הדפדפן הזה לא מאפשר לאפליקציה לעבוד כשהיא סגורה.</p>';
-  if (bg.state === 'install') return `<p class="soft">Chrome מאפשר את זה רק לאפליקציה מותקנת. בתפריט של Chrome בוחרים "הוספה למסך הבית", ואז "התקנה" ולא "קיצור דרך".</p>${installer ? '<button class="btn small" data-act="install" style="width:100%">להתקין</button>' : ''}`;
   const day = (t) => { const n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return n < 1 ? 'היום' : n === 1 ? 'אתמול' : `לפני ${n} ימים`; };
-  return `<p class="soft">${bg.last?.at ? `פעלה לאחרונה ${day(bg.last.at)} ב-${new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit' }).format(bg.last.at)}${bg.last.made ? `, והכינה ${count(bg.last.made, 'הקלטה אחת', 'הקלטות')}` : ''}.` : 'Chrome עוד לא הפעיל אותה. בפעם הראשונה זה יכול לקחת יום או יומיים.'}</p>`;
+  const last = bg.last?.at ? `פעלה לאחרונה ${day(bg.last.at)} ב-${new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit' }).format(bg.last.at)}${bg.last.made ? `, והכינה ${count(bg.last.made, 'הקלטה אחת', 'הקלטות')}` : ''}.` : '';
+  if (bg.state === 'install') return `<p class="soft">${last} כרגע היא רק ממשיכה להקליט כמה דקות אחרי שיוצאים ממנה. כדי שתתעורר לבד גם אחר כך, ותוכל להזכיר לך, צריך להתקין אותה: בתפריט של Chrome בוחרים "הוספה למסך הבית", ואז "התקנה" ולא "קיצור דרך".</p>${installer ? '<button class="btn small" data-act="install" style="width:100%">להתקין</button>' : ''}`;
+  return `<p class="soft">${last || 'Chrome עוד לא הפעיל אותה. בפעם הראשונה זה יכול לקחת יום או יומיים.'}</p>`;
 }
 // What the app takes on the phone, by kind, and what it will take when everything that exists so far is recorded
 function taken({ by, all, other, full, safe }) {
@@ -396,7 +410,10 @@ async function update() {
 }
 document.addEventListener('visibilitychange', update);
 // the background worker may have recorded in the meantime
-document.addEventListener('visibilitychange', () => { if (booted && !document.hidden) studio.sync().then(() => { if (!inSession()) prepare(); }); });
+document.addEventListener('visibilitychange', () => {
+  if (!booted) return;
+  if (!document.hidden) studio.sync().then(() => { if (!inSession()) prepare(); }); else studio.more().then((more) => { if (more) goOn(); });
+});
 
 addEventListener('hashchange', route);
 addEventListener('popstate', () => { if (inSession()) route(); });

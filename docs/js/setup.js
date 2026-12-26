@@ -110,10 +110,10 @@ export function setup(app, done) {
       const first = dayClips(currentDay() ?? days.at(-1)).slice(0, 8), key = first[0].key;
       b.disabled = true;
       b.textContent = 'מקליט…';
-      studio.want(first, { front: true });
-      await player.until(() => studio.have.has(key) || studio.trouble || studio.heldUntil('ar'), 90000);
+      studio.want(first, { front: true, now: false }); // in one full request
+      await player.until(() => studio.have.has(key) || studio.trouble || studio.over(), 90000);
       if (studio.have.has(key)) player.clip(key, { rate: settings.rate });
-      else toast(studio.trouble ? trouble(studio.trouble.kind) : studio.heldUntil('ar') ? `נגמרה מכסת ההקלטות להיום. ממשיך ${when(studio.heldUntil('ar'))}.` : 'ההקלטה מתעכבת. נסה שוב עוד רגע.', 6000);
+      else toast(studio.trouble ? trouble(studio.trouble.kind) : studio.over() ? `נגמרה מכסת ההקלטות להיום. ממשיך ${when(studio.over())}.` : 'ההקלטה מתעכבת. נסה שוב עוד רגע.', 6000);
       if (here()) draw();
     }
     if (act === 'sample') {

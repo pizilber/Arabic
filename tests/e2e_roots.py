@@ -1,14 +1,18 @@
-"""The roots tab: stories to read, words to hear, a relative to add, and the reminder to ask for more."""
+"""The roots tab: stories to read, words to hear, a relative to add, and the reminder to ask for more.
+Holds for any set of stories, also after new ones have come: the clock stands on the day after the last ones."""
+import datetime
 from harness import *
 serve(); mic_file('/tmp/mic.wav'); g = Google(); g.speed = 1.6
 ok = lambda name, v: print(('PASS ' if v else 'FAIL ') + name)
 DATA = json.loads((APP / 'data/roots.json').read_text('utf-8')); S = {s['id']: s for s in DATA['s']}
+ORDER = sorted(DATA['s'], key=lambda s: s['at'], reverse=True); FIRST = ORDER[0]   # the newest first, and those of one day as in the file
+SHIFT = int((datetime.datetime.fromisoformat(DATA['at'] + 'T12:00:00+00:00').timestamp() + 86400 - time.time()) * 1000)
 get = lambda page, js: page.evaluate("async()=>{const b=await import('/Arabic/js/bank.js'),{progress,settings,saveProgress}=await import('/Arabic/js/store.js'),c=await import('/Arabic/js/content.js'),r=await import('/Arabic/js/srs.js'),o=await import('/Arabic/js/roots.js'),{studio}=await import('/Arabic/js/studio.js');return " + js + '}')
 DONE = """async()=>{const [m,c,{today}]=await Promise.all(['store','content','srs'].map(x=>import('/Arabic/js/'+x+'.js'))),d=c.days[0],at=Date.now();
  for(const x of [...d.s,...d.drill])m.progress.items[x.id]={b:4,due:today()+90,n:1,ok:1,h:[2],last:at};m.progress.parts[d.part.id]={at,score:2};m.progress.days[d.id]={start:today()};await m.saveProgress()}"""
 LATER = "()=>{const n=window.now??=Date.now;Date.now=()=>n()+25*864e5}"
 with sync_playwright() as p:
-    ctx, page = open_app(p, g); seed(page, mode='voice', knows=True)
+    ctx, page = open_app(p, g); ctx.add_init_script(f'{{const n=Date.now;Date.now=()=>n()+({SHIFT})}}'); seed(page, mode='voice', knows=True)
     page.wait_for_selector('[data-act=go]')
     dot = lambda: page.query_selector('nav a.new') is not None
 
@@ -17,16 +21,17 @@ with sync_playwright() as p:
     page.click('a[href="#/settings"]'); says(page, 'הגדרות'); ok('the first tab stays marked, with a way back', page.inner_text('nav [aria-current]') == 'היום'); page.click('.top a[href="#/"]'); page.wait_for_selector('.home .sign')
     ok('a dot says that there are new stories', dot())
     page.click('nav a[href="#/roots"]'); page.wait_for_selector('a.sign'); page.wait_for_timeout(150)
-    ok('the first story', 'نِسي' in page.inner_text('a.sign') and S['nasi']['h'] in page.inner_text('a.sign')); ok('no dot after a visit', not dot())
+    ok('the first story', FIRST['h'] in page.inner_text('a.sign') and page.get_attribute('a.sign', 'href') == '#/roots/' + FIRST['id']); ok('no dot after a visit', not dot())
     ok('every story is in the list', page.evaluate("document.querySelectorAll('.fold a.row').length") == len(S) and page.evaluate("new Set([...document.querySelectorAll('.fold a.row')].map(a=>a.hash)).size") == len(S))
     page.click('.fold summary'); page.wait_for_timeout(100); ok('a kind opens', page.is_visible('.fold[open] a[href="#/roots/shita"]')); page.screenshot(path='/tmp/rt_tab.png')
 
     # ---------- a story ----------
     before = get(page, "JSON.stringify([progress.words,progress.say,progress.want,progress.items])")
-    page.click('a.btn.main'); page.wait_for_selector('.tale'); t = page.inner_text('.tale')
-    ok('the text, with words of the bank inside', 'נַשַּׁני אלהים' in t and 'عِمِل' in t and len(page.query_selector_all('.tale button')) == 3)
-    ok('and the next one', page.get_attribute('section.gap a.btn', 'href') == '#/roots/kahraba')
-    ok('it counts as read', get(page, 'Object.keys(progress.roots.read)') == ['nasi']); ok('and changes nothing in the reviews', get(page, "JSON.stringify([progress.words,progress.say,progress.want,progress.items])") == before)
+    page.click('a.btn.main'); page.wait_for_selector('.tale')
+    ok('the text, with words of the bank inside', len(page.query_selector_all('.tale p')) >= len(FIRST['p']) and len(page.query_selector_all('.tale button')) == sum(t.count('{') for t in FIRST['p']))
+    ok('and the next one', page.get_attribute('section.gap a.btn', 'href') == '#/roots/' + ORDER[1]['id'])
+    ok('it counts as read', get(page, 'Object.keys(progress.roots.read)') == [FIRST['id']])
+    page.goto(URL + '#/roots/nasi'); says(page, S['nasi']['h']); t = page.inner_text('.tale'); ok('the pointing of a verse, and of a word', 'נַשַּׁני אלהים' in t and 'عِمِل' in t and len(page.query_selector_all('.tale button')) == 3); ok('and changes nothing in the reviews', get(page, "JSON.stringify([progress.words,progress.say,progress.want,progress.items])") == before)
     page.evaluate("import('/Arabic/js/player.js').then(({player:p})=>{window.P=[];const o=p.clip.bind(p);p.clip=(k,...a)=>{P.push(k);return o(k,...a)}})")
     page.click('.tale button >> nth=0'); until(page, "window.P?.includes('ar:نسي')", 60000); ok('a tap plays the word', True)
     page.wait_for_timeout(300); page.screenshot(path='/tmp/rt_story.png')
@@ -44,7 +49,8 @@ with sync_playwright() as p:
 
     # ---------- known words first ----------
     get(page, "(b.grade('مدينة',3),b.grade('شو',3),saveProgress())"); page.goto(URL + '#/roots'); page.reload(); page.wait_for_selector('a.sign')
-    ok('stories on words he has met come first', [a.get_attribute('href') for a in page.query_selector_all('a.sign,section:first-of-type a.row')][:3] == ['#/roots/shu', '#/roots/madina', '#/roots/kahraba'])
+    rest = [s for s in ORDER if s['id'] not in (FIRST['id'], 'nasi', 'sayyara')]; met = [s for s in rest if {'مدينة', 'شو'} & set(s['w'])]; after = [s for s in rest if s not in met]
+    ok('stories on words he has met come first', len(met) > 1 and [a.get_attribute('href') for a in page.query_selector_all('a.sign,section:first-of-type a.row')] == ['#/roots/' + s['id'] for s in met + after][:5])
     page.goto(URL + '#/words/cards'); page.wait_for_selector('[data-act=open]'); page.click('[data-act=open]'); ok('nothing of this on the cards', 'סיפור' not in page.inner_text('#app') and not page.query_selector('.tell'))
 
     # ---------- asking for more ----------

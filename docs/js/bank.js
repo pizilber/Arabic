@@ -226,20 +226,19 @@ export function forSession(n = settings.earWords, both = false) {
 export function bankClips(t = today()) {
   const fresh = freshWords(Math.max(6, settings.newWords * 2)), old = dueWords(t + 1).slice(0, 40), close = [...old.slice(0, 12), ...fresh.slice(0, 4)], ex = (l) => l.map(example).filter(Boolean);
   const say = [...dueWords(t + 1, true).slice(0, 12), ...freshSay(settings.newSay * 2)].map(flip);
-  return [...[...old, ...fresh, ...say, ...ex(fresh), ...ex(old.slice(0, 12))].map((x) => itemClips(x)[0]), ...[...say, ...close, ...ex(close)].map((x) => itemClips(x)[1])];
+  return [...[...old, ...fresh, ...say, ...ex([...fresh, ...old, ...say.map((x) => x.w)])].map((x) => itemClips(x)[0]), ...[...say, ...close, ...ex(close)].map((x) => itemClips(x)[1])];
 }
-// Every recording that the bank can ask for, by the day on which each word is expected
-export function allBankClips(t = today()) {
+// Every recording that the bank can ask for, each with the number of days until its word is expected.
+// He may also look up a word before its day, most of all one that he has begun with, and then he hears its sentence too
+export function bankAhead(t = today()) {
   const day = new Map(), soon = (w, d) => { if (!(day.get(w) <= d)) day.set(w, d); }, out = [];
   for (const say of [false, true]) {
     for (const [id, m] of Object.entries(book(say))) if (bank.has(id)) soon(bank.get(id), m.due - t);
     (say ? freshSay(5000) : freshWords(5000)).forEach((w, i) => soon(w, 1 + Math.floor(i / Math.max(1, say ? settings.newSay : settings.newWords))));
   }
-  const all = [...bank.values()].sort((a, b) => (day.get(a) ?? 999) - (day.get(b) ?? 999));
-  // words together and sentences together, because one request takes only one kind
-  for (let i = 0; i < all.length; i += 40) {
-    const l = all.slice(i, i + 40);
-    out.push(...l.flatMap((w) => [...itemClips(w), ...(hint(w) ? itemClips(flip(w)) : [])]), ...l.map(sentence).filter(Boolean).flatMap((x) => itemClips(x)));
+  for (const w of bank.values()) {
+    const begun = level(w.id) || level(w.id, true), d = begun ? (day.get(w) ?? 0) / 7 : day.get(w) ?? 999;
+    for (const x of [w, hint(w) && flip(w), example(w)]) if (x) for (const c of itemClips(x)) out.push([d, c]);
   }
   return out;
 }

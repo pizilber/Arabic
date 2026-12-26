@@ -86,4 +86,5 @@ export function wordClip(token) {
   const t = bare(token);
   return { key: 'ar:' + t, lang: 'ar', text: t, size: 'word' };
 }
+export const wordClips = (lines) => lines.flatMap((x) => [...x.ar.matchAll(WORD)].map((m) => wordClip(m[0]))).filter((c) => c.text.length > 1);
 export const meaning = (token) => gloss[bare(token)] ?? '';

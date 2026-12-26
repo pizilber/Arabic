@@ -79,7 +79,7 @@ async function patient(fn, tries = 3) {
 }
 
 // ---------- usage counter, so the daily quota is visible ----------
-const ptDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format();
+const ptDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(Date.now());
 // Always read from the phone, because the background worker counts here too
 export async function usage() {
   const u = await kv.get('usage');
@@ -160,13 +160,12 @@ async function ladder(name, attempts, read, opt) {
   throw last;
 }
 
-// only: the first model alone. Hebrew that can wait must not use up the quota of the Arabic voice
-export async function speak(text, lang, { signal, only = false } = {}) {
+export async function speak(text, lang, { signal } = {}) {
   const voice = lang === 'ar' ? settings.voice?.id : settings.heVoice;
   if (!voice) throw new ApiError('missing', 'no voice chosen');
   const style = lang === 'ar' ? settings.style : '';
   let last;
-  for (const model of (await pick(MODELS[lang])).slice(0, only ? 1 : 9)) {
+  for (const model of await pick(MODELS[lang])) {
     const t0 = Date.now();
     try {
       const out = await ladder(`tts.${lang}`, speechAttempts(model, text, voice, style), (j) => {
@@ -181,7 +180,8 @@ export async function speak(text, lang, { signal, only = false } = {}) {
     } catch (e) {
       note('tts.fail', `${model} ${e.kind ?? e.name} ${e.message}`);
       last = e;
-      if (!['day', 'minute', 'missing'].includes(e.kind) || lang === 'ar') throw e;
+      // the next model is for the day on which Google retires this one. Hebrew must not use up the daily quota of the Arabic voice
+      if (e.kind !== 'missing') throw e;
     }
   }
   throw last;

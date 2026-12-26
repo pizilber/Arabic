@@ -1,25 +1,34 @@
 // What has to be recorded, in the order in which he will need it. The app and its background worker both go by this list.
 import { settings, progress, kv, note } from './store.js';
-import { days, talks, byId, dayClips, talkClips, wordClip, loadWeek, loadTalk, WORD } from './content.js';
+import { days, talks, byId, dayClips, talkClips, itemClips, wordClip, wordClips, loadWeek, loadTalk, WORD } from './content.js';
 import { currentDay, partDone } from './srs.js';
-import { bankClips, allBankClips, loadBank, started } from './bank.js';
+import { bankClips, bankAhead, loadBank, started, card } from './bank.js';
 import { studio } from './studio.js';
 import { count } from './ui.js';
 
-// The lessons, with the words of today between the first one and the rest
-function lessons() {
-  const at = days.indexOf(currentDay() ?? days.at(-1)), next = days.slice(at), parts = talks.flatMap((t) => t.p).filter((p) => !partDone(p)), out = [];
-  for (let first = true; next.length || parts.length; first = false) {
-    out.push(...next.splice(0, 1).flatMap(dayClips), ...parts.splice(0, 1).flatMap(talkClips));
-    if (first && started()) out.push(...bankClips());
-  }
-  return [...out, ...days.slice(0, at).flatMap(dayClips)];
-}
-// Lessons first. The words of the coming weeks follow, out of what is left of the daily quota
-export function prepare() { if (settings.ready) studio.plan(lessons(), allBankClips()); }
+const NEAR = 2; // days
+let relatives = []; // words that only the stories about roots bring
 
-// All the recordings that the lessons and the words can ask for
-export const everything = () => [...days.flatMap(dayClips), ...talks.flatMap((t) => t.p).flatMap(talkClips), ...allBankClips()];
+// Everything that can be heard in the app, in the order in which he is likely to ask for it. Each recording with the number of days until then
+function ahead() {
+  const out = [], on = (day, clips) => { for (const c of clips) out.push([day, c]); }, later = (day) => Math.max(NEAR, day);
+  const parts = talks.flatMap((t) => t.p), at = Math.max(0, days.indexOf(currentDay() ?? days.at(-1))), next = parts.findIndex((p) => !partDone(p));
+  // a lesson, and then its single words, which he can tap while reading. What is behind him he may still read again
+  const lesson = (n, clips, lines) => { on(n < 0 ? NEAR + 0.4 : n < NEAR ? n : n + 0.2, clips); on(later(n) + 0.3, wordClips(lines)); };
+  days.forEach((d, i) => lesson(i - at, dayClips(d), [...d.s, ...d.part.s]));
+  parts.forEach((p, i) => lesson(next < 0 ? -1 : i - next, talkClips(p), p.s));
+  if (started()) on(0.5, bankClips());
+  for (const [day, c] of bankAhead()) out.push([later(day), c]);
+  on(NEAR + 0.3, relatives);
+  return out.sort(([a], [b]) => a - b);
+}
+// The next two days come first. All the rest follows out of what the daily quota can spare
+export function prepare() {
+  if (!settings.ready) return;
+  const all = ahead(), part = (near) => all.filter(([day]) => day < NEAR === near).map(([, c]) => c);
+  studio.plan(part(true), part(false));
+}
+export const everything = () => ahead().map(([, c]) => c);
 
 // What no lesson and no word uses: a sentence that was replaced, a correction or an explanation that was said once.
 // keep: says of a recording that something else still needs it
@@ -35,7 +44,14 @@ export async function tidy(keep, today = new Date().toDateString()) {
 export async function loadCourse() {
   await loadWeek(1);
   await loadTalk(1).catch((e) => note('talk', e.message));
-  try { await loadWeek(2); await loadTalk(2); return { whole: talks.length === 2, joined: await loadBank() }; } catch (e) { note('course', e.message); return { whole: false, joined: false }; }
+  const roots = fetch('data/roots.json').then((r) => r.json()).catch(() => ({ s: [] }));
+  try {
+    await loadWeek(2);
+    await loadTalk(2);
+    const joined = await loadBank();
+    relatives = (await roots).s.flatMap((s) => s.add ?? []).map(([a, he]) => itemClips({ ...card(a, he), kind: 'v' })[0]);
+    return { whole: talks.length === 2, joined };
+  } catch (e) { note('course', e.message); return { whole: false, joined: false }; }
 }
 // "5 משפטים חדשים, 12 חזרות"
 const STEP = {

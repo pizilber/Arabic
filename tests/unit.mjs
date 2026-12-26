@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const at = (p) => new URL(p, import.meta.url), bytes = (p) => { const b = readFileSync(at(p)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 globalThis.fetch = async (u) => ({ json: async () => JSON.parse(readFileSync(at('../docs/' + u), 'utf8')) });
+// an empty storage
+const answer = () => { const r = {}; setTimeout(() => r.onsuccess?.()); return r; }, shelf = { get: answer, put: answer, getAllKeys: answer };
+globalThis.indexedDB = { open: () => Object.assign(answer(), { result: { transaction: () => { const x = { objectStore: () => shelf }; setTimeout(() => x.oncomplete?.()); return x; } } }) };
 
 const { Vad } = await import('../docs/js/vad.js');
 const wav = await import('../docs/js/wav.js');
@@ -196,7 +199,7 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
     // particles that no one would say on their own, and literary words, are asked from Arabic only
     for (const w of b.bank.values()) if (w.one || w.lit) b.know(w.id, 20); assert.ok(b.freshSay(5000).every((w) => !w.one && !w.lit)); assert.ok([...b.bank.values()].some((w) => w.one) && [...b.bank.values()].some((w) => w.lit));
     // every question can be spoken, and is recorded with its explanation
-    const keys = new Set(b.allBankClips().map((c) => c.key)); for (const w of b.bank.values()) { const { ask } = b.flip(w); assert.ok(!/[\u0600-\u06FF]/.test(ask) && b.senses(w.he).length, w.id); assert.ok(keys.has(`he:${ask}`) && keys.has(content.arKey(w)), ask); }
+    const keys = new Set(b.bankAhead().map(([, c]) => c.key)); for (const w of b.bank.values()) { const { ask } = b.flip(w); assert.ok(!/[\u0600-\u06FF]/.test(ask) && b.senses(w.he).length, w.id); assert.ok(keys.has(`he:${ask}`) && keys.has(content.arKey(w)), ask); }
     b.setOwn([]); Date.now = real;
   },
   async 'he marks himself with a word'() {
@@ -225,6 +228,30 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
       for (const [a, he] of s.add ?? []) assert.ok(!b.bank.has(b.card(a, he).id), `${s.id} ${a}`);
     }
     assert.ok(j.s.filter((s) => s.t < 5).length * 2 >= j.s.length, 'at least half on the Hebrew side');
+  },
+  async 'whatever can be heard is planned, by the day on which he will need it'() {
+    const need = await import('../docs/js/need.js'), b = await import('../docs/js/bank.js'), { studio } = await import('../docs/js/studio.js'), { settings } = await import('../docs/js/store.js');
+    const { days, talks, weeks, byId, dayClips, talkClips, itemClips, wordClip, WORD } = content, t = srs.today();
+    for (const l of [weeks, days, talks]) l.length = 0;
+    byId.clear(); Object.assign(progress, { items: {}, parts: {}, days: {}, words: {}, say: {}, want: {}, wantSay: {} });
+    assert.equal((await need.loadCourse()).whole, true);
+    // two days are behind him, and he has begun with some words, one of which comes back only in a month
+    for (const d of days.slice(0, 2)) { progress.days[d.id] = { start: t - 1 }; progress.parts[d.part.id] = { at: Date.now() - 864e5, score: 2 }; for (const x of [...d.s, ...d.drill]) progress.items[x.id] = { b: 3, due: t + 9, n: 1, ok: 1, h: [2], last: Date.now() - 864e5 }; }
+    const own = [...b.bank.values()].filter((w) => w.ex && b.example(w)?.kind === 'x'), [later, never] = [own[3], own.at(-1)];
+    for (const w of [...own.slice(0, 3), later]) b.grade(w.id, 3, t - 1);
+    progress.words[later.id].due = t + 14;
+    let soon, far;
+    const plan = studio.plan; studio.plan = (...l) => { [soon, far] = l.map((x) => x.map((c) => c.key)); };
+    settings.ready = false; need.prepare(); assert.equal(soon, undefined); settings.ready = true; need.prepare(); studio.plan = plan;
+    const all = new Set([...soon, ...far]), parts = talks.flatMap((x) => x.p), key = (x) => itemClips(x)[0].key, tokens = (l) => l.flatMap((x) => x.ar.match(WORD)).map((w) => wordClip(w).key);
+    for (const c of [...dayClips(days[2]), ...dayClips(days[3]), ...talkClips(parts[0]), ...talkClips(parts[1]), ...b.bankClips()]) assert.ok(soon.includes(c.key), c.key);
+    for (const x of byId.values()) if (x.ar) assert.ok(all.has(key(x)), x.ar);
+    for (const l of [...days.flatMap((d) => [d.s, d.part.s]), ...parts.map((p) => p.s)]) for (const k of tokens(l)) assert.ok(all.has(k), k);
+    for (const w of b.bank.values()) { assert.ok(all.has(key(w)), w.ar); if (b.example(w)) assert.ok(all.has(key(b.example(w))), w.ex); }
+    for (const [a, he] of JSON.parse(readFileSync(at('../docs/data/roots.json'), 'utf8')).s.flatMap((x) => x.add ?? [])) assert.ok(all.has(key({ ...b.card(a, he), kind: 'v' })), a);
+    const only = (l) => l.filter((k) => !soon.includes(k)), first = (l) => Math.min(...only(l).map((k) => far.indexOf(k))), order = [[key(b.example(later))], dayClips(days[4]).map((c) => c.key), dayClips(days[6]).map((c) => c.key), dayClips(days[9]).map((c) => c.key)].map(first);
+    assert.deepEqual(order, [...order].sort((x, y) => x - y)); assert.ok(first(tokens(days[2].s)) < order[2]); assert.ok(first([key(b.example(never))]) > order[2]);
+    assert.equal(new Set(need.everything().map((c) => c.key)).size, all.size);
   },
 };
 let bad = 0;

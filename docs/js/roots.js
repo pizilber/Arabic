@@ -6,6 +6,7 @@ import { bank, level, started, senses, card, addOwn, sooner } from './bank.js';
 import { playItem } from './reader.js';
 import { studio } from './studio.js';
 import { real } from './real.js';
+import { prepare } from './need.js';
 import { wordRow, wordSheet } from './words.js';
 import { $, esc, ar, arIn, mixed, icon, fold, sheet, closeSheet, toast, count } from './ui.js';
 
@@ -85,7 +86,7 @@ export function rootsStory(app, id) {
     ctl = new AbortController();
     const clip = itemClips(w)[0];
     // what the story still lacks is recorded in the same request, so the next taps are instant
-    if (!studio.have.has(clip.key) && !real.has(clip.key) && !studio.heldUntil('ar')) studio.want([clip, ...studio.missing(others.map((x) => itemClips(x)[0])).filter((c) => c.key !== clip.key && !real.has(c.key)).slice(0, 9)], { front: true });
+    if (!studio.have.has(clip.key) && !real.has(clip.key) && !studio.over()) studio.want([clip, ...studio.missing(others.map((x) => itemClips(x)[0])).filter((c) => c.key !== clip.key && !real.has(c.key)).slice(0, 9)], { front: true });
     playItem(clip, { signal: ctl.signal }).catch(() => {});
   };
   const word = (w) => `<button type="button" data-say="${esc(w)}" lang="ar" dir="rtl">${esc(bank.get(w).ar)}</button>`;
@@ -114,6 +115,7 @@ export function rootsStory(app, id) {
       await addOwn([c], 'learn');
       sooner(c.id);
       await saveProgress();
+      prepare();
       toast('נוספה. היא ראשונה בתור של המילים החדשות.');
       draw();
     }

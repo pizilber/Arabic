@@ -9,6 +9,7 @@ import { studio, dropReal } from './studio.js';
 import { real } from './real.js';
 import { origin, voiceOf } from './origin.js';
 import { bank, idOf, level, LEVELS, sooner, card, addOwn, wordsIn, started } from './bank.js';
+import { prepare } from './need.js';
 import { wordRow, wordSheet, literary } from './words.js';
 
 // 1: understood from the text alone. 0.5: he had also played the sound. 0: not yet
@@ -52,7 +53,7 @@ const halt = () => { running?.abort(); running = null; };
 // Plays Arabic; records it first if it is not on the phone yet
 export async function playItem(clip, { rate = 1, signal } = {}) {
   if (!studio.have.has(clip.key)) {
-    const mine = real.has(clip.key), held = !mine && studio.heldUntil('ar');
+    const mine = real.has(clip.key), held = !mine && studio.over();
     if (held) { toast(`נגמרה מכסת ההקלטות להיום. ממשיך ${when(held)}.`); return false; }
     if (!navigator.onLine) { toast(trouble('net')); return false; }
     toast(mine ? 'טוען…' : 'מקליט…', 15000);
@@ -197,7 +198,7 @@ function word(el, item, heard) {
   async (a) => {
     if (a === 'w') {
       const list = neighbours(t, item), { key } = list[0];
-      if (!studio.have.has(key) && (real.has(key) || !studio.heldUntil('ar'))) studio.want(list, { front: true });
+      if (!studio.have.has(key) && (real.has(key) || !studio.over())) studio.want(list, { front: true });
       playItem(list[0]);
     }
     if (a === 's') { heard(item); playItem(itemClips(item)[0]); }
@@ -205,7 +206,7 @@ function word(el, item, heard) {
     if (a === 'learn') {
       const own = id ? null : card(t, meaning(t).replace(/\s*\([^)]*\)/g, '').split('. ')[0]);
       if (own?.he) await addOwn([own], 'learn');
-      if (id || own.he) { sooner(id ?? own.id); await saveProgress(); toast(known ? 'היא תחזור היום בכרטיסים.' : 'היא ראשונה בתור של המילים החדשות.'); }
+      if (id || own.he) { sooner(id ?? own.id); await saveProgress(); prepare(); toast(known ? 'היא תחזור היום בכרטיסים.' : 'היא ראשונה בתור של המילים החדשות.'); }
       closeSheet();
     }
   }, () => el.classList.remove('on'));

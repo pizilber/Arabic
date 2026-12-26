@@ -6,6 +6,7 @@ import { bank, LEVELS, level, levels, started, bankClips, dueWords, freshWords, 
 import { playItem, soundsWrong } from './reader.js';
 import { studio } from './studio.js';
 import { real } from './real.js';
+import { prepare } from './need.js';
 import { origin } from './origin.js';
 import { GAMES } from './games.js';
 import { storiesOf } from './roots.js';
@@ -48,7 +49,7 @@ export function wordsHome(app, listen) {
     if (a === 'load') loadList(draw);
     if (a === 'ear') listen(forSession(14, true));
   };
-  studio.want(bankClips(), { front: true });
+  studio.want(bankClips(), { front: true, now: false });
   draw();
 }
 
@@ -230,6 +231,7 @@ function addWord(changed) {
     if (!known) await addOwn([w], 'learn');
     sooner(w.id);
     await saveProgress();
+    prepare();
     closeSheet();
     toast(known ? 'המילה כבר במאגר. היא תבוא היום.' : 'נוספה. היא ראשונה בתור של המילים החדשות.');
     changed?.();
@@ -249,7 +251,7 @@ export function loadList(changed) {
       closeSheet();
       const r = await addOwn(list, a);
       toast(`נטענו ${count(r.all, 'מילה אחת', 'מילים')}.`);
-      studio.changed();
+      prepare();
       changed?.();
     });
   };

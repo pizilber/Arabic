@@ -49,7 +49,7 @@ export function compare(app) {
           say(v === 'real' ? 'טוען…' : 'Google מקליט…');
           await player.until(() => studio.have.has(key) || studio.stuck(key), 40000, signal);
           const why = studio.stuck(key);
-          if (!studio.have.has(key)) { say(why === 'quota' ? `נגמרה מכסת ההקלטות של Google. ממשיך ${when(studio.heldUntil('ar'))}.` : why ? trouble(why) : 'ההקלטה מתעכבת. נסה שוב עוד רגע.'); break; }
+          if (!studio.have.has(key)) { say(why === 'quota' ? `נגמרה מכסת ההקלטות של Google. ממשיך ${when(studio.over())}.` : why ? trouble(why) : 'ההקלטה מתעכבת. נסה שוב עוד רגע.'); break; }
         }
         say(v === 'real' ? real.get(key)?.he ?? 'דובר אמיתי' : 'Google');
         await player.clip(key, { rate: slow ? 0.7 : 1, signal });
