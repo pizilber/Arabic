@@ -4,15 +4,15 @@ serve(); mic_file('/tmp/mic.wav'); g = Google()
 ok = lambda name, v: print(('PASS ' if v else 'FAIL ') + name)
 # all that is planned counts as recorded, and whatever else is asked for is written down
 WATCH = '''async()=>{const [{studio:s},need,{player}]=await Promise.all(['studio','need','player'].map(x=>import('/Arabic/js/'+x+'.js')));
-  for(const l of [s.queue,s.far])l.ar=l.he=[];const lack=window.LACK=new Map(),heard=window.HEARD=new Set(),miss=(k)=>{if(!s.have.has(k)&&k.startsWith('ar:'))lack.set(k,location.hash)};
+  for(const l of [s.queue,s.far])l.ar=l.he=[];const lack=window.LACK=new Map(),heard=window.HEARD=new Set(),miss=(k)=>{if(!s.have.has(k)&&/^(ar|real):/.test(k))lack.set(k,location.hash)};
   window.PLAN=()=>{for(const c of need.everything())s.have.add(c.key)};PLAN();
   s.bring=()=>{};s.run=()=>{};s.drift=()=>{};s.want=(l)=>{for(const c of l){miss(c.key);s.have.add(c.key)}};player.clip=async(k)=>{heard.add(k);miss(k)};player.he=async()=>{};
   window.tick=(n=0)=>new Promise(ok=>setTimeout(ok,n));window.press=async(css,root=document)=>{let n=0;for(const e of [...root.querySelectorAll(css)]){e.click();n++;await tick()}return n};
   window.go=async(h)=>{location.hash=h;await tick(60)};return need.everything().length}'''
 # he has been through the whole course, and has begun with every word
 VETERAN = '''async()=>{const [c,m,b,{today}]=await Promise.all(['content','store','bank','srs'].map(x=>import('/Arabic/js/'+x+'.js'))),t=today(),at=Date.now()-3*864e5;
-  for(const d of c.days){m.progress.days[d.id]={at,score:2};m.progress.parts[d.part.id]={at,score:2};for(const x of [...d.s,...d.drill,...d.part.s])m.progress.items[x.id]={b:4,due:t+3,n:2,ok:2,h:[2,2],last:at}}
-  for(const p of c.talks.flatMap(x=>x.p)){m.progress.parts[p.id]={at,score:2};for(const x of p.s)m.progress.items[x.id]={b:4,due:t+3,n:2,ok:2,h:[2,2],last:at}}
+  for(const d of c.days){m.progress.days[d.id]={at,score:2};m.progress.parts[d.part.id]={at,score:2};for(const x of [...d.s,...d.drill,...d.part.s])m.progress.items[x.id]={b:4,due:t+3,n:2,ok:2,h:[2,2],last:at,from:t-3}}
+  m.progress.span=99;for(const p of c.talks.flatMap(x=>x.p))m.progress.reads[p.id]=1;
   [...b.bank.values()].forEach((w,i)=>{b.grade(w.id,3,t-40);b.grade(w.id,4,t-20);if(i%3===0)b.grade(w.id,3,t-1,true);for(const l of [m.progress.words,m.progress.say])if(l[w.id])l[w.id].due=t});await m.saveProgress()}'''
 TEXTS = '''async()=>{const c=await import('/Arabic/js/content.js');let n=0;
   for(const id of [...c.days.flatMap(d=>[d.id,d.part.id]),...c.talks.flatMap(t=>t.p).map(p=>p.id)]){await go('#/read/'+id);await press('#app [data-act=one]');await press('#app [data-act=play]');
@@ -24,7 +24,7 @@ STORIES = '''async()=>{const r=await (await fetch('data/roots.json')).json();let
 GAMES = '''async()=>{const {GAMES}=await import('/Arabic/js/games.js');for(const x of GAMES){await go('#/words/'+x.id);await tick(300)}await go('#/path');return press('#app [data-play]')}'''
 with sync_playwright() as p:
     for name, begin in (('new', None), ('veteran', VETERAN)):
-        ctx, page = open_app(p, g); seed(page, talk=True, mode='voice', knows=True); page.wait_for_selector('[data-act=go]'); quiet(page)
+        ctx, page = open_app(p, g); seed(page, mode='voice', knows=True); page.wait_for_selector('[data-act=go]'); quiet(page)
         if begin: page.evaluate(begin); page.reload(); page.wait_for_selector('nav a'); quiet(page)
         print(name, 'planned', page.evaluate(WATCH)); lack = lambda: page.evaluate('[...LACK]')
         n = page.evaluate(TEXTS); ok(f'{name}: {n} words and all sentences in the texts', n > 700 and not lack()); print('  ', lack()[:5])

@@ -1,5 +1,5 @@
 // Makes the recordings: groups texts into few requests, cuts them, checks them, keeps them on the phone.
-import { clips, kv, note, settings, saveSettings } from './store.js';
+import { clips, kv, note, settings } from './store.js';
 import { speak, usage, nextReset, MODELS, ApiError } from './gemini.js';
 import { splitRecording, polish, encodeWav } from './wav.js';
 import { letters } from './content.js';
@@ -43,11 +43,12 @@ class Studio extends EventTarget {
     this.cap = (await kv.get('cap')) ?? {};
     this.reach = (await kv.get('reach')) ?? {};
     this.eager = (await kv.get('eager')) ?? 0;
-    // a speaker who was taken out of the app is taken off the phone too
-    const gone = real.size ? Object.keys(this.got).filter((key) => !real.has(key)) : [];
+    // A speaker who was taken out of the app is taken off the phone too. Up to version 15 speakers were also heard in the lessons, in the
+    // place of Google, and their recordings were kept under ar: like all others. Google now records those texts itself
+    const gone = Object.keys(this.got).filter((key) => key.startsWith('ar:') || (real.size && !real.has(key)));
     for (const key of gone) { await clips.del(key); this.have.delete(key); delete this.got[key]; }
     if (gone.length) await kv.set('real', this.got);
-    // a real speaker replaces an older recording of the same words, which stays in use until then
+    // a recording that was replaced by a better one stays in use until that one is here
     const old = await Promise.all([...real].filter(([key, r]) => this.have.has(key) && this.got[key] !== r.f).map(([key]) => clips.get(key)));
     this.bring(old.filter(Boolean));
   }
@@ -110,7 +111,7 @@ class Studio extends EventTarget {
     this.carrying = false;
     await kv.set('real', this.got);
     this.changed();
-    if (lost.length) this.want(lost); // not in the app after all: Google records it
+    if (lost.length) this.want(lost.map((c) => (c.size === 'word' ? { ...c, key: `ar:${c.text}` } : c))); // not in the app after all: Google records it
   }
 
   waiting(lang) { return this.queue[lang].length; }
@@ -387,18 +388,9 @@ class Studio extends EventTarget {
 
   // New voice: Arabic starts over
   async forget(lang) {
-    for (const k of await clips.keys()) if ((k.startsWith(lang + ':') || (lang === 'ar' && k.startsWith('cmp:'))) && !this.got[k]) { await clips.del(k); this.have.delete(k); }
+    for (const k of await clips.keys()) if (k.startsWith(`${lang}:`) || (lang === 'ar' && k.startsWith('cmp:'))) { await clips.del(k); this.have.delete(k); }
     this.queue[lang] = [];
     this.changed();
   }
-}
-// He prefers Google's voice for these words
-export async function dropReal(key) {
-  await saveSettings({ skipReal: [...settings.skipReal, key] });
-  real.delete(key);
-  delete studio.got[key];
-  await kv.set('real', studio.got);
-  await clips.del(key);
-  studio.have.delete(key);
 }
 export const studio = new Studio();

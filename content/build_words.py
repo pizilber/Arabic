@@ -4,19 +4,22 @@ words_course.txt  המילים של השיעורים ושל הריאיונות, 
 words_small.txt   מילות שאלה, קישור ויחס
 words_new.txt     מילים נפוצות שלא מופיעות בקורס, עם משפט לדוגמה
 meanings.txt      פירושים בעברית שיש להם יותר ממילה אחת בערבית, בשביל השאלות מעברית לערבית
-בכולן, בעמודה של ההקלטה: תחילת המזהה של הקלטה מתוך voices_src.json, או ~ כשאין הקלטה וצריך לשלוח ל-Google עם ניקוד.
+בכולן, בעמודה של ההקלטה: תחילת המזהה של הקלטה מתוך voices_src.json, או ~ למילה שנכתבת כמו מילה אחרת במאגר ונבדלת ממנה רק בניקוד.
+מהעמודה הזאת נקבע המזהה של המילה, ולפיו נשמר מה שכבר ידוע עליה. לכן היא לא משתנה, גם אם את הכרטיסים מקליט Google.
+מה נשלח ל-Google לכל מילה, עם ניקוד או בלי, נקבע ב-say.py.
 הרצה: python3 content/build_words.py [-v]   (עם -v נכתב גם מה שויך לכל מילה)"""
 import json, pathlib, re, sys
+import say
+from say import bare
 
 HERE = pathlib.Path(__file__).parent
 DATA = HERE.parent / 'docs' / 'data'
-bare = lambda s: re.sub(r'[\u064B-\u0652\u0670]', '', s)
 TOKEN = r'[\u0621-\u064A\u064B-\u0652\u0670]+'
 norm = lambda s: re.sub('[أإآ]', 'ا', bare(s)).replace('ى', 'ي').replace('ة', 'ه')
 
 # צורות שאפשר לשייך ליותר ממילה אחת, או שהסקריפט טועה בהן. ריק: אין להן כרטיס
 FIXED = {
-    'مرة': 'مرة', 'بتعمل': 'عمل', 'نعمل': 'عمل', 'أعمل': 'عمل', 'العمل': 'عَمَل', 'ترجع': 'رجع', 'ارجع': 'رجع', 'رجع': 'رجع', 'يرجع': 'رجع', 'أرجع': 'رجع',
+    'مرة': 'مرة', 'بتعمل': 'عمل', 'بتعملوا': 'عمل', 'نعمل': 'عمل', 'أعمل': 'عمل', 'العمل': 'عَمَل', 'ترجع': 'رجع', 'ارجع': 'رجع', 'رجع': 'رجع', 'يرجع': 'رجع', 'أرجع': 'رجع',
     'بدل': 'بدل', 'المحل': 'محل', 'توصل': 'وصل', 'يوصلوش': 'وصل', 'يوصلوا': 'وصل', 'يحملوهم': 'حمل', 'بقلك': 'قال', 'بتقلي': 'قال', 'بيقلي': 'قال', 'بقلو': 'قال', 'قلتلك': 'قال', 'قلتلو': 'قال',
     'حلو': 'حلو', 'عم': 'عم', 'مش': 'مش', 'مين': 'مين', 'ما': '', 'وما': '', 'لما': '', 'الدالول': '', 'أول': 'أول', 'هوني': 'هون',
 }
@@ -33,9 +36,9 @@ def rows(name):
 
 
 def voices():
-    """המפתח של כל הקלטה של מילה, לפי עשר האותיות הראשונות של הקובץ."""
+    """הטקסט של כל הקלטה של מילה, לפי עשר האותיות הראשונות של הקובץ."""
     src = json.loads((HERE / 'voices_src.json').read_text('utf-8'))['clips']
-    return {c['id'][2:]: (c.get('key') or 'ar:' + c.get('t', bare(c['ar'])))[3:] for c in src if c['id'].startswith('w-')}
+    return {c['id'][2:]: c.get('t', bare(c['ar'])) for c in src if c['id'].startswith('w-')}
 
 
 def meanings():
@@ -86,20 +89,20 @@ def forms(w):
 
 def main():
     keys, words, ids = voices(), [], set()
-    for name, l in (('words_course.txt', 0), ('words_small.txt', 2), ('words_new.txt', 1)):
-        for c in rows(name):
+    for file, l in (('words_course.txt', 0), ('words_small.txt', 2), ('words_new.txt', 1)):
+        for c in rows(file):
             c += [''] * (8 - len(c))
             lit = c[6] if l != 1 else ''
             ar, he, x, pic = c[:4]
             rec = c[4 if l == 1 else 5]
-            t = '' if not rec else ar if rec == '~' else keys[rec[:10]]
-            w = {'id': '', 'ar': ar, 'he': he, 'x': x, 'p': pic, 'v': bool(re.match('ي', x)) and not bare(ar).startswith('ي'), 'hint': '' if l == 1 else c[4]}
+            name = '' if not rec else ar if rec == '~' else keys[rec[:10]]
+            w = {'id': name or bare(ar), 'ar': ar, 'he': he, 'x': x, 'p': pic, 'v': bool(re.match('ي', x)) and not bare(ar).startswith('ي'), 'hint': '' if l == 1 else c[4]}
+            t = say.word(ar, w['v'] or w['id'] != bare(ar)).get('t', '')
             if t and t != bare(ar): w['t'] = t
             if l: w['l'] = l
             if lit: w['lit'] = lit
             if bare(ar) in ONE and l == 2: w['one'] = 1
             if l == 1: w |= {'ex': c[5], 'exhe': c[6], **({'src': c[7]} if c[7] else {})}
-            w['id'] = w.get('t') or bare(ar)
             assert w['id'] not in ids, w['id']
             ids.add(w['id'])
             words.append(w)

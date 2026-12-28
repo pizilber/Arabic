@@ -1,11 +1,11 @@
 // Reading: tap a word for its meaning and sound. What he already understands comes back in Hebrew, for him to say in Arabic.
 // Also the "this recording sounds wrong" sheet.
 import { settings, saveSettings, progress, saveProgress, clips } from './store.js';
-import { weeks, days, talks, byId, arKey, wordClip, meaning, itemClips, bare, WORD } from './content.js';
+import { weeks, days, talks, byId, arKey, wordClip, meaning, itemClips, bare, short, SHORT, WORD } from './content.js';
 import { currentWeek, partDone, today } from './srs.js';
 import { $, esc, ar, icon, fold, mixed, tappable, sheet, closeSheet, toast, trouble, when, count } from './ui.js';
 import { player } from './player.js';
-import { studio, dropReal } from './studio.js';
+import { studio } from './studio.js';
 import { real } from './real.js';
 import { origin, voiceOf } from './origin.js';
 import { bank, idOf, level, LEVELS, sooner, card, addOwn, wordsIn, started } from './bank.js';
@@ -22,11 +22,12 @@ const LONG = 9; // words. A longer sentence is too much to say from memory
 // one half on one day and the other half on the next. What he can already say comes half as often. i: its place on the page
 export function asked(x, i, understood = mark(x.id) > 0, t = today()) {
   const k = t + i;
-  return settings.mixRead && understood && (x.ar.match(WORD) ?? []).length <= LONG && k % 2 === 1 && (told(x.id) !== 1 || k % 4 === 1);
+  return settings.mixRead && understood && x.len <= LONG && k % 2 === 1 && (told(x.id) !== 1 || k % 4 === 1);
 }
 const dot = (v) => `<i class="dot ${{ 1: 'y', 0.5: 'h', 0: 'n' }[v] ?? ''}"></i>`;
 
-const name = (p) => `${p.whole ? 'חלק' : 'קטע'} ${p.n}`;
+const talking = (p) => !!p.of.who; // a real interview
+const name = (p) => `${talking(p) ? 'חלק' : 'קטע'} ${p.n}`;
 
 export function readIndex(app) {
   const part = (p) => `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${p.id}"><span>${name(p)}<small>${esc(p.q)}</small></span>${dot(mark(p.id))}</a>`;
@@ -35,7 +36,7 @@ export function readIndex(app) {
     return `<a class="row" style="color:inherit;font-weight:400;text-decoration:none" href="#/read/${d.id}"><span>יום ${d.n}: ${esc(d.he)}<small>${y ? `${y} מתוך ${m.length} מובנים בקריאה${h ? `, ${h} מהם בעזרת השמיעה` : ''}${o ? `. ${count(o, 'משפט אחד', 'משפטים')} אמרת בערבית` : ''}` : `${m.length} משפטים`}</small></span>${dot(y === m.length ? (h ? 0.5 : 1) : m.includes(0) ? 0 : undefined)}</a>`;
   };
   // this week and the interview he is in are open, the others are one line each
-  const now = currentWeek(), talk = talks.find((t) => t.p.some((p) => !partDone(p))) ?? talks.at(-1), rows = (l, f) => `<div class="rows">${l.map(f).join('')}</div>`;
+  const now = currentWeek(), talk = talks.find((t) => t.p.some((p) => !(mark(p.id) > 0 || partDone(p)))) ?? talks.at(-1), rows = (l, f) => `<div class="rows">${l.map(f).join('')}</div>`;
   const others = [
     ...weeks.filter((w) => w !== now).map((w) => fold(`שבוע ${w.week}: ${w.he}`, `<div class="in"><h3>הסיפור: ${esc(w.story.he)}</h3>${rows(w.story.p, part)}<h3>המשפטים</h3>${rows(w.days, day)}</div>`)),
     ...talks.filter((t) => t !== talk).map((t) => fold(`ריאיון אמיתי: ${t.he}`, `<div class="in"><p class="soft">${esc(t.about)}</p>${rows(t.p, part)}</div>`)),
@@ -78,12 +79,12 @@ export function readPage(app, id) {
 
   const draw = () => {
     app.innerHTML = `<div class="top"><a class="icon" href="#/read" aria-label="חזרה לקריאה" style="color:inherit">${icon('back')}</a>
-      <h1 style="flex:1">${p ? `${p.whole ? 'ריאיון, ' : ''}${name(p)}` : esc(d.he)}</h1></div>
+      <h1 style="flex:1">${p ? `${talking(p) ? 'ריאיון, ' : ''}${name(p)}` : esc(d.he)}</h1></div>
       <div class="bar" style="margin-bottom:12px"><button class="btn small" data-act="play">${icon('play')} השמעה</button>
         <button class="btn small" data-act="vowels" aria-pressed="${settings.vowels}">${settings.vowels ? 'בלי ניקוד' : 'עם ניקוד'}</button>
         ${p ? `<button class="btn small" data-act="all" aria-pressed="${all}">${all ? 'בלי פירוש' : 'עם פירוש'}</button>` : ''}</div>
       ${unknown()}
-      ${p ? `<p class="src" style="margin-bottom:6px">${esc(origin(p))}</p>${story()}` : d.s.map(line).join('')}
+      ${p ? `<p class="src" style="margin-bottom:6px">${esc(origin(p))}</p>${story()}` : [['המשפטים הקצרים', short(d)], ['משפטים ארוכים יותר', d.s.filter((x) => x.len > SHORT)]].map(([t, l]) => `<h2 class="part">${t}</h2>${l.map(line).join('')}`).join('')}
       ${p ? question() : ''}
       ${nxt ? `<p style="margin-top:22px"><a class="btn" href="#/read/${nxt.id}">${p ? `ל${name(nxt)}` : `ל${nxt.week === d.week ? '' : `שבוע ${nxt.week.week}, `}יום ${nxt.n}`}</a></p>` : ''}`;
   };
@@ -178,11 +179,11 @@ export function readPage(app, id) {
 
 // The other words of the passage are recorded in the same request, so the next taps are instant
 function neighbours(token, item) {
-  const first = wordClip(token);
+  const first = wordClip(token, item);
   if (real.has(first.key)) return [first]; // comes with the app
   const lines = (item.part ?? item.day).s, seen = new Set([first.text]), out = [];
   for (const t of [...item.ar.matchAll(WORD), ...lines.flatMap((x) => [...x.ar.matchAll(WORD)])].map((m) => m[0])) {
-    const c = wordClip(t);
+    const c = wordClip(t, item);
     if (!seen.has(c.text) && c.text.length > 1) { seen.add(c.text); out.push(c); }
   }
   return [first, ...studio.missing(out).filter((c) => !real.has(c.key)).slice(0, 9)];
@@ -191,7 +192,7 @@ function neighbours(token, item) {
 function word(el, item, heard) {
   const t = el.dataset.w, id = idOf(t), known = id && progress.words[id];
   el.classList.add('on');
-  sheet(`<p class="src">הקול: ${esc(voiceOf({ ar: t }))}</p><div class="word" lang="ar" dir="rtl">${esc(t)}</div><p style="font-size:20px">${mixed(meaning(t) || 'אין פירוש שמור למילה הזאת.')}</p>${literary(bank.get(id))}
+  sheet(`<p class="src">הקול: ${esc(voiceOf({ k: wordClip(t, item).key }))}</p><div class="word" lang="ar" dir="rtl">${esc(t)}</div><p style="font-size:20px">${mixed(meaning(t) || 'אין פירוש שמור למילה הזאת.')}</p>${literary(bank.get(id))}
     <div class="two"><button class="btn" data-act="w">${icon('play')} המילה</button><button class="btn" data-act="s">${icon('play')} המשפט</button></div>
     <button class="btn small" data-act="learn" style="width:100%">${icon('cards')} ${known ? `${LEVELS[level(id)]}. לחזור עליה היום` : 'ללמוד את המילה'}</button>
     <div id="more"><button class="btn quiet" data-act="he">פירוש המשפט</button></div>`,
@@ -217,14 +218,6 @@ export async function soundsWrong(item) {
   if (!item || item.kind === 'p') { toast('אפשר לתקן משפט בודד במסך הקריאה.'); return; }
   const key = arKey(item), old = await clips.get(key);
   if (!old) return;
-  if (old.real) {
-    sheet(`<h2>זו הקלטה של ${esc(real.get(key)?.he ?? 'דובר אמיתי')}</h2>${ar(item.ar)}<p>אם היא לא ברורה, Google יכול להקליט את המשפט במקומה.</p>
-      <div class="two"><button class="btn" data-act="old">${icon('play')} להשמיע שוב</button><button class="btn main" data-act="google">לעבור ל-Google</button></div>`, async (a) => {
-      if (a === 'old') player.blob(old.wav, { rate: settings.rate });
-      if (a === 'google') { closeSheet(); await dropReal(key); playItem(itemClips(item)[0]).catch(() => {}); }
-    });
-    return;
-  }
   let take = null;
   const box = sheet(`<h2>ההקלטה נשמעת לא נכון?</h2>${ar(item.ar)}
     <label class="field"><span>הטקסט שנשלח להקלטה</span><input type="text" lang="ar" dir="rtl" id="say" value="${esc(old.say)}" style="font-size:22px"></label>

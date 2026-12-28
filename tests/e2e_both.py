@@ -55,13 +55,13 @@ with sync_playwright() as p:
     page.click('#sheet [data-act=in]'); ok('and in the other', 'חוזרת בעוד 8 ימים' not in page.inner_text('#sheet')); page.click('#sheet [data-act=soon]'); page.wait_for_timeout(200); ok('asked for today in one direction only', get(page, "[!!progress.want['m:إيش'],!!progress.wantSay['شو']]") == [True, False])
 
     # ---------- reading ----------
-    page.goto(URL + '#/read/w1.d1'); page.wait_for_selector('[data-w]'); ok('new sentences are only read', not page.query_selector('[data-act=show]') and len(page.query_selector_all('[data-act=open]')) == 8)
+    page.goto(URL + '#/read/w1.d1'); page.wait_for_selector('[data-w]'); n0 = len(WEEK['days'][0]['s']); ok('new sentences are only read', not page.query_selector('[data-act=show]') and len(page.query_selector_all('[data-act=open]')) == n0)
     get(page, "(async()=>{for(const x of c.days[0].s)progress.reads[x.id]=1;await m.saveProgress()})()"); page.goto(URL + '#/read'); page.wait_for_selector('h1'); page.goto(URL + '#/read/w1.d1'); page.wait_for_selector('[data-act=show]')
-    n = len(page.query_selector_all('[data-act=show]')); ok(f'sentences he understood come back in Hebrew, but not the whole page ({n} of 8)', 3 <= n <= 4)
+    n = len(page.query_selector_all('[data-act=show]')); ok(f'sentences he understood come back in Hebrew, but not the whole page ({n} of {n0})', n0 // 2 - 1 <= n <= n0 // 2 + 1)
     i = page.get_attribute('[data-act=show]', 'data-id'); line = lambda: page.evaluate("i=>document.querySelector(`[data-id='${i}']`).closest('.line').innerText", i)
     ok('without the Arabic', not re.search(AR, line())); page.screenshot(path='/tmp/b_read0.png'); page.click('[data-act=show]'); page.wait_for_timeout(300); ok('which comes on request, with its sound', re.search(AR, line()) and 'ידעתי לומר' in line())
     page.click(f'[data-act=ty][data-id="{i}"]'); page.wait_for_timeout(200); page.screenshot(path='/tmp/b_read.png'); ok('and is marked apart', get(page, f"[progress.tells['{i}'],progress.reads['{i}']]") == [1, 1])
-    ok('next day the other half, and what he can say half as often', get(page, "(()=>{const l=c.days[0].s,t=r.today(),q=(d)=>l.filter((x,i)=>rd.asked(x,i,true,t+d)).map(x=>x.id),a=q(0),z=q(1);return !a.some(i=>z.includes(i))&&a.length+z.length===l.length&&[0,1,2,3].filter(d=>q(d).includes('" + i + "')).length===1})()"))
+    ok('next day the other half, and what he can say half as often', get(page, "(()=>{const l=c.days[0].s,t=r.today(),q=(d)=>l.filter((x,i)=>rd.asked(x,i,true,t+d)).map(x=>x.id),I='" + i + "',a=q(0),z=q(1),both=new Set([...a,...z,I]);return !a.some(i=>z.includes(i))&&both.size===l.length&&[0,1,2,3].filter(d=>q(d).includes('" + i + "')).length===1})()"))
     page.goto(URL + '#/read'); says(page, 'משפט אחד אמרת בערבית')
     ok('on the road page as well', (page.goto(URL + '#/path'), 'משפט אחד ידעת גם לומר בערבית' in page.inner_text('#app') and 'מילים, לומר: 0 ידועות, 1 מוכרות' in page.inner_text('#app'))[1])
     get(page, "(async()=>{progress.reads['w1.p1']=1;await m.saveProgress()})()"); page.goto(URL + '#/read/w1.p1'); page.wait_for_selector('.turn'); page.wait_for_timeout(300); page.screenshot(path='/tmp/b_story.png')

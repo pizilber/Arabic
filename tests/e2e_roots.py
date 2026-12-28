@@ -10,6 +10,7 @@ SHIFT = int((datetime.datetime.fromisoformat(DATA['at'] + 'T12:00:00+00:00').tim
 get = lambda page, js: page.evaluate("async()=>{const b=await import('/Arabic/js/bank.js'),{progress,settings,saveProgress}=await import('/Arabic/js/store.js'),c=await import('/Arabic/js/content.js'),r=await import('/Arabic/js/srs.js'),o=await import('/Arabic/js/roots.js'),{studio}=await import('/Arabic/js/studio.js');return " + js + '}')
 DONE = """async()=>{const [m,c,{today}]=await Promise.all(['store','content','srs'].map(x=>import('/Arabic/js/'+x+'.js'))),d=c.days[0],at=Date.now();
  for(const x of [...d.s,...d.drill])m.progress.items[x.id]={b:4,due:today()+90,n:1,ok:1,h:[2],last:at};m.progress.parts[d.part.id]={at,score:2};m.progress.days[d.id]={start:today()};await m.saveProgress()}"""
+NEW = 32 + len(json.loads((APP / 'data/words.json').read_text('utf-8'))['w']) - DATA['words']   # those he adds here, and words that have come to the app since the last stories
 LATER = "()=>{const n=window.now??=Date.now;Date.now=()=>n()+25*864e5}"
 with sync_playwright() as p:
     ctx, page = open_app(p, g); ctx.add_init_script(f'{{const n=Date.now;Date.now=()=>n()+({SHIFT})}}'); seed(page, mode='voice', knows=True)
@@ -33,7 +34,7 @@ with sync_playwright() as p:
     ok('it counts as read', get(page, 'Object.keys(progress.roots.read)') == [FIRST['id']])
     page.goto(URL + '#/roots/nasi'); says(page, S['nasi']['h']); t = page.inner_text('.tale'); ok('the pointing of a verse, and of a word', 'נַשַּׁני אלהים' in t and 'عِمِل' in t and len(page.query_selector_all('.tale button')) == 3); ok('and changes nothing in the reviews', get(page, "JSON.stringify([progress.words,progress.say,progress.want,progress.items])") == before)
     page.evaluate("import('/Arabic/js/player.js').then(({player:p})=>{window.P=[];const o=p.clip.bind(p);p.clip=(k,...a)=>{P.push(k);return o(k,...a)}})")
-    page.click('.tale button >> nth=0'); until(page, "window.P?.includes('ar:نسي')", 60000); ok('a tap plays the word', True)
+    page.click('.tale button >> nth=0'); until(page, "Promise.all(['bank','content'].map(x=>import('/Arabic/js/'+x+'.js'))).then(([b,c])=>!!window.P?.includes(c.arKey(b.bank.get('نسي'))))", 60000); ok('a tap plays the word', True)
     page.wait_for_timeout(300); page.screenshot(path='/tmp/rt_story.png')
 
     # ---------- a relative that is not in the bank ----------
@@ -57,11 +58,11 @@ with sync_playwright() as p:
     page.goto(URL + '#/roots'); page.wait_for_selector('a.sign'); ok('no reminder in the beginning', not page.query_selector('.note'))
     words = [('كلمة' + a + z, f'מילה {i}') for i, (a, z) in enumerate((a, z) for z in 'بت' for a in 'بتجحخدرزسشصضطعف')] + [('كلمتي', 'מילה 30')]
     page.evaluate("async l=>{const b=await import('/Arabic/js/bank.js');await b.addOwn(l.map(([a,h])=>b.card(a,h)),'learn')}", [list(w) for w in words])
-    ok('32 new words are counted', get(page, 'o.newWords()') == 32); ok('but not so soon after the last stories', get(page, 'o.timeToAsk()') == 0)
-    page.evaluate(DONE); page.reload(); page.wait_for_selector('nav'); ok('the count survives a restart', get(page, 'o.newWords()') == 32)
+    ok(f'{NEW} new words are counted', get(page, 'o.newWords()') == NEW); ok('but not so soon after the last stories', get(page, 'o.timeToAsk()') == 0)
+    page.evaluate(DONE); page.reload(); page.wait_for_selector('nav'); ok('the count survives a restart', get(page, 'o.newWords()') == NEW)
     page.evaluate(LATER); page.goto(URL + '#/'); page.wait_for_selector('.home .sign'); page.wait_for_timeout(200)
-    ok('not before the lesson of the day', get(page, 'o.timeToAsk()') == 32 and page.query_selector('[data-act=go]') and 'שורשים' not in page.inner_text('#app'))
-    page.goto(URL + '#/roots'); page.wait_for_selector('.note'); ok('the tab says so', '32 מילים' in page.inner_text('.note')); page.screenshot(path='/tmp/rt_ask.png')
+    ok('not before the lesson of the day', get(page, 'o.timeToAsk()') == NEW and page.query_selector('[data-act=go]') and 'שורשים' not in page.inner_text('#app'))
+    page.goto(URL + '#/roots'); page.wait_for_selector('.note'); ok('the tab says so', f'{NEW} מילים' in page.inner_text('.note')); page.screenshot(path='/tmp/rt_ask.png')
     page.click('.note [data-act=ask]'); page.wait_for_selector('#sheet [data-act=copy]'); page.screenshot(path='/tmp/rt_req.png'); page.click('#sheet [data-act=copy]'); says(page, 'הבקשה הועתקה')
     text = page.evaluate('navigator.clipboard.readText()')
     ok('the request carries his own words only', text.count(' = מילה') == 31 and 'content/roots.txt' in text and 'نسيان' not in text and 'قهوة' not in text); ok('and the reminder rests', not page.query_selector('.note'))
@@ -70,7 +71,7 @@ with sync_playwright() as p:
     # ---------- after the lesson ----------
     get(page, "(progress.roots.asked=0,progress.words={},progress.say={},saveProgress())")
     ctx.add_init_script('{const n=Date.now;Date.now=()=>n()+25*864e5}'); page.goto(URL + '#/'); page.reload(); page.wait_for_selector('nav a'); page.evaluate(DONE); page.reload(); says(page, 'להיום סיימת'); page.wait_for_timeout(300)
-    ok('one line on the first screen, when the day is done', 'נוספו 32 מילים' in page.inner_text('#app')); page.screenshot(path='/tmp/rt_done.png', full_page=True)
+    ok('one line on the first screen, when the day is done', f'נוספו {NEW} מילים' in page.inner_text('#app')); page.screenshot(path='/tmp/rt_done.png', full_page=True)
 
     # ---------- everything read, and no connection ----------
     page.goto(URL + '#/roots'); page.reload(); page.wait_for_selector('nav'); get(page, f"(progress.roots.read={json.dumps({i: 1 for i in S})},saveProgress())"); page.goto(URL + '#/path'); page.goto(URL + '#/roots'); says(page, 'קראת את כל הסיפורים'); ok('all of them read', page.query_selector('.btn.main[data-act=ask]')); page.screenshot(path='/tmp/rt_all.png')

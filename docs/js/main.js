@@ -1,5 +1,5 @@
 import { settings, progress, loadState, saveSettings, saveProgress, exportProgress, importProgress, readLog, note, clips, room } from './store.js';
-import { weeks, days, talks, byId, dayClips, arKey, itemClips } from './content.js';
+import { weeks, days, byId, dayClips, arKey, itemClips } from './content.js';
 import { prepare, everything, tidy, loadCourse, planText } from './need.js';
 import { usage, MODELS } from './gemini.js';
 import { claude, claudeUse } from './claude.js';
@@ -7,7 +7,7 @@ import { tryClaude } from './brain.js';
 import { studio } from './studio.js';
 import { loadReal, people, real } from './real.js';
 import { compare, compareLeft, loadCompare } from './compare.js';
-import { plan, currentDay, currentWeek, dayOpen, dayDone, partDone, stats, state } from './srs.js';
+import { plan, currentDay, currentWeek, dayOpen, dayDone, stats, state, awake, rung, setSpan, SPANS } from './srs.js';
 import { bank, setOwn, ownWords, saveOwn, dueWords, levels } from './bank.js';
 import { background, backgroundState, goOn, remindMe } from './back.js';
 import { wordsHome, cards, wordList } from './words.js';
@@ -31,15 +31,16 @@ const dayName = (d) => (d.n === 1 && d !== days[0] ? `שבוע ${d.week.week}` :
 
 // ---------- today ----------
 const canPlay = (it) => (it.kind === 'p' ? it.s : [it]).every((x) => studio.have.has(arKey(x)));
+// Another round, also when nothing is due: what was not clear, otherwise anything he has heard
+const more = (st) => (st.weak.length ? st.weak : Object.keys(progress.items).map((i) => byId.get(i)).filter((x) => x?.kind === 's' && awake(x)).sort(() => Math.random() - 0.5)).slice(0, 12);
 
 function home() {
   let early = false;
   const draw = () => {
-    const p = plan({ early }), d = p.day ?? currentDay(), waiting = dueWords().length, ready = p.steps.flatMap((s) => s.items).filter(canPlay).length, st = stats(), more = timeToAsk();
+    const p = plan({ early }), d = p.day ?? currentDay(), waiting = dueWords().length, ready = p.steps.flatMap((s) => s.items).filter(canPlay).length, st = stats(), ask = timeToAsk();
     app.className = 'home';
     const done = !p.steps.length;
-    const only = p.steps.length === 1 && p.steps[0].type === 'talk' ? p.steps[0].part : null;
-    const face = only ? ['مُقابَلِة', only.of.about, `ריאיון אמיתי, חלק ${only.n} מתוך ${only.of.p.length}`] : !d ? ['مبروك', `שבוע ${weeks.at(-1).week} הושלם`, 'מה שלמדת ימשיך לחזור בימים הבאים'] : done ? ['خَلَص لليوم', 'להיום סיימת', `${dayName(d)} נפתח מחר`] : p.day ? [d.ar, d.he, `יום ${d.n} מתוך ${d.week.days.length}, שבוע ${d.week.week}`] : ['مُراجَعَة', 'חזרה', `${dayName(d)} נפתח מחר`];
+    const face = !d ? ['مبروك', `שבוע ${weeks.at(-1).week} הושלם`, 'מה שלמדת ימשיך לחזור בימים הבאים'] : done ? ['خَلَص لليوم', 'להיום סיימת', `${dayName(d)} נפתח מחר`] : p.day ? [d.ar, d.he, `יום ${d.n} מתוך ${d.week.days.length}, שבוע ${d.week.week}`] : ['مُراجَعَة', 'חזרה', `${dayName(d)} נפתח מחר`];
     app.innerHTML = `<div class="top"><h1 style="flex:1">ערבית</h1><a class="btn small quiet" href="#/ask" style="width:auto">${icon('ask')} שאלה</a><a class="icon" href="#/settings" aria-label="הגדרות" style="color:var(--kiln)">${icon('gear')}</a></div>
       <div class="sign"><div class="ar" lang="ar" dir="rtl">${esc(face[0])}</div><p class="he">${esc(face[1])}</p>${face[2] ? `<small>${esc(face[2])}</small>` : ''}</div>
       <div class="gap">
@@ -48,11 +49,11 @@ function home() {
         <button class="btn main" data-act="go" ${ready ? '' : 'disabled'}>${icon('ear')} ${ready ? 'להתחיל להקשיב' : 'מכין הקלטות…'}</button>`}
       ${studioLine(p.day ?? d)}
       ${p.waiting ? `<button class="btn" data-act="early">להתחיל את ${dayName(p.waiting)} כבר עכשיו</button>` : ''}
-      ${st.seen && done ? `<button class="btn" data-act="more">${st.weak.length ? 'לחזור על מה שלא היה ברור' : 'עוד סיבוב על מה שלמדתי'}</button>` : ''}
+      ${done && more(st).length ? `<button class="btn" data-act="more">${st.weak.length ? 'לחזור על מה שלא היה ברור' : 'עוד סיבוב על מה שלמדתי'}</button>` : ''}
       ${done && waiting ? `<a class="btn" href="#/words/cards">${icon('cards')} ${count(waiting, 'מילה אחת מחכה', 'מילים מחכות')} לחזרה</a>` : ''}
       ${compareLeft() ? `<a class="btn" href="#/compare">${icon('ear')} דובר אמיתי מול Google</a>` : ''}
       <a class="btn" href="#/read${d?.part ? `/${d.part.id}` : ''}">${icon('book')} ${d ? `לקרוא את קטע ${d.part.n}` : 'קריאה'}</a>
-      ${done && more ? `<p class="soft">מאז הסיפורים האחרונים בשורשים נוספו ${more} מילים. <a href="#/roots">לבקש סיפורים חדשים</a></p>` : ''}
+      ${done && ask ? `<p class="soft">מאז הסיפורים האחרונים בשורשים נוספו ${ask} מילים. <a href="#/roots">לבקש סיפורים חדשים</a></p>` : ''}
       <button class="btn quiet" data-act="how">איך זה עובד</button>
       ${installer ? '<button class="btn quiet" data-act="install">להוסיף למסך הבית</button>' : ''}</div>`;
   };
@@ -63,10 +64,7 @@ function home() {
     if (a === 'voice' || a === 'quiet') { await saveSettings({ mode: a }); draw(); }
     if (a === 'go') play(plan({ early }));
     if (a === 'early') { early = true; draw(); }
-    if (a === 'more') {
-      const st = stats(), items = (st.weak.length ? st.weak : Object.keys(progress.items).map((i) => byId.get(i)).filter((x) => x?.kind === 's').sort(() => Math.random() - 0.5)).slice(0, 12);
-      play({ day: null, steps: [{ type: 'review', items }], minutes: 4 });
-    }
+    if (a === 'more') play({ day: null, steps: [{ type: 'review', items: more(stats()) }], minutes: 4 });
     if (a === 'how') howTo();
     if (a === 'install') { installer.prompt(); installer = null; draw(); }
     if (a === 'retry') studio.retry();
@@ -81,8 +79,10 @@ function howTo() {
     <p><b>עונה בקול:</b> שומעים משפט, ואחרי הצליל אומרים בעברית מה הבנת. אם פספסת משהו תשמע מה, ואז פירוש, לאט ורגיל. מה שלא היה ברור חוזר בסוף ובימים הבאים.</p>
     <p>במקום תשובה אפשר להגיד: "שוב פעם", "לאט", "מה הפירוש", "הלאה" או "עצור", ולשאול כל שאלה על מה ששמעת.</p>
     <p>אם הסימון לא נכון, תגיד "צדקתי" או "טעיתי" אחרי הצליל הבא. אחרי "טעיתי" תשמע את הפירוש, והמשפט יחזור בסוף.</p>
+    <p><b>אורך המשפטים:</b> מתחילים ממשפטים של שתיים ושלוש מילים. כשרובם ברורים לך, מתווספת עוד מילה. במסלול רואים באיזה אורך אתה עכשיו, ואפשר גם לשנות אותו.</p>
     <p><b>מילים:</b> לפני המשפטים באות כמה מילים מהמאגר. מילה שהתפספסה בתוך משפט תחכה לך בכרטיסים של היום.</p>
     <p><b>מעברית לערבית:</b> במילים ובקריאה חלק מהשאלות באות בעברית, ואתה אומר אותן בערבית. כשיש יותר ממילה אחת מספיקה אחת, ותראה את כולן. מה שאתה מבין ומה שאתה יודע לומר נספרים בנפרד.</p>
+    <p><b>קריאה:</b> הסיפור, המשפטים וריאיונות עם דוברים אמיתיים, לקרוא ולשמוע ביחד.</p>
     <p><b>שורשים:</b> סיפורים קצרים על המילים מהמאגר: מאיפה הגיעו, ומי קרובי המשפחה שלהן בעברית. הם לקריאה בלבד, ולא משפיעים על החזרות.</p>
     <p><b>רק מקשיב:</b> משפט, רגע לחשוב, פירוש ושוב המשפט. בלי מיקרופון. אפשר לסמן "הבנתי" או "עוד לא".</p>
     <p><b>כפתורי האוזנייה:</b> עצירה והמשך עובדים כרגיל, "הבא" מדלג ו"הקודם" משמיע שוב.</p><button class="btn" data-act="close">הבנתי</button>`);
@@ -100,7 +100,7 @@ function studioLine(d) {
 }
 
 function play(p) {
-  p.steps = p.steps.map((s) => ({ ...s, items: s.items.filter((it) => canPlay(it) || ['new', 'story', 'talk'].includes(s.type)) })).filter((s) => s.items.length);
+  p.steps = p.steps.map((s) => ({ ...s, items: s.items.filter((it) => canPlay(it) || ['new', 'grow', 'story'].includes(s.type)) })).filter((s) => s.items.length);
   history.pushState({ play: 1 }, '', '#/play');
   swap(() => {
     begin(p, () => { if (location.hash === '#/play') history.back(); else route(); prepare(); });
@@ -171,21 +171,29 @@ function path() {
   const st = stats(), on = new Set(progress.log.map((l) => l.d)), min = progress.log.reduce((n, l) => n + l.min, 0), now = currentWeek();
   const link = 'class="row" style="color:inherit;font-weight:400;text-decoration:none"';
   const day = (d) => `<a ${link} href="#/read/${d.id}"><span>יום ${d.n}: ${esc(d.he)}${dayDone(d) || dayOpen(d) || d === currentDay() ? '' : '<small>נפתח בהמשך</small>'}</span><i class="dot ${dayDone(d) ? 'y' : d.s.some((x) => state(x.id)) ? 'h' : ''}"></i></a>`;
-  const part = (p) => `<a ${link} href="#/read/${p.id}"><span>חלק ${p.n}: ${count(p.s.length, 'משפט אחד', 'משפטים')}</span><i class="dot ${partDone(p) ? 'y' : ''}"></i></a>`;
   // what he is doing now is open, the rest is one line each
-  const box = (title, list, row, open, done, hint = '') => (open ? `<section><h2>${esc(title)}</h2>${hint}<div class="rows">${list.map(row).join('')}</div></section>` : fold(title, `<div class="rows">${list.map(row).join('')}</div>`, done));
-  const talk = talks.find((t) => t.p.some((p) => !partDone(p))) ?? talks.at(-1);
+  const box = (title, list, open, done) => { const rows = `<div class="rows">${list.map(day).join('')}</div>`; return open ? `<section><h2>${esc(title)}</h2>${rows}</section>` : fold(title, rows, done); };
   app.innerHTML = `<h1>המסלול</h1>
     <section class="gap-s" style="margin-top:14px">${st.heard ? `<p>בשמיעה: שמעת ${count(st.seen, 'משפט אחד', 'משפטים')} מתוך ${st.total}. ${st.firstTime} מהם הבנת כבר בשמיעה ראשונה, ואת ${st.now} אתה מבין היום.</p><p class="soft">${count(on.size, 'יום לימוד אחד', 'ימי לימוד')}, ${count(min, 'דקה', 'דקות')} בסך הכול.</p>` : '<p>אחרי ההאזנה הראשונה תראה כאן כמה משפטים אתה מבין, ומה עוד צריך חזרה.</p>'}${readSoFar()}${wordsSoFar('להבין', levels())}${wordsSoFar('לומר', levels(true))}</section>
+    ${howLong()}
     ${st.weak.length ? `<section><h2>צריך עוד חזרה</h2><div class="rows">${st.weak.slice(0, 12).map((x) => `<div class="row"><span>${ar(x.ar)}<small>${esc(x.he)}</small></span><button class="icon" data-play="${x.id}" aria-label="השמעה">${icon('play')}</button><button class="icon" data-fix="${x.id}" aria-label="ההקלטה נשמעת לא נכון">${icon('flag')}</button></div>`).join('')}</div></section>` : ''}
-    <section>${weeks.map((w) => box(`שבוע ${w.week}: ${w.he}`, w.days, day, w === now, w.days.every(dayDone))).join('')}</section>
-    <section>${talks.map((t) => box(`ריאיון אמיתי: ${t.he}`, t.p, part, t === talk, t.p.every(partDone), '<p class="soft">חלק אחד בכל יום, לצד השיעור.</p>')).join('')}</section>
+    <section>${weeks.map((w) => box(`שבוע ${w.week}: ${w.he}`, w.days, w === now, w.days.every(dayDone))).join('')}</section>
     <section><h2>השבועות הבאים</h2><div class="rows">${AHEAD.filter(([n]) => n > weeks.at(-1).week).map(([n, h, a]) => `<div class="row"><span>שבוע ${n}: ${esc(h)}<small lang="ar" dir="rtl" style="font-size:20px;text-align:right">${esc(a)}</small></span></div>`).join('')}</div></section>`;
-  app.onclick = (e) => {
-    const p = e.target.closest('[data-play]'), f = e.target.closest('[data-fix]');
+  app.onclick = async (e) => {
+    const p = e.target.closest('[data-play]'), f = e.target.closest('[data-fix]'), n = +e.target.closest('[data-span]')?.dataset.span;
     if (p) playItem(itemClips(byId.get(p.dataset.play))[0]);
     if (f) soundsWrong(byId.get(f.dataset.fix));
+    if (n && n !== progress.span) { await setSpan(n); prepare(); const y = scrollY; path(); scrollTo(0, y); }
   };
+}
+// How many words a sentence may have by now, and how far he is from the next length
+function howLong() {
+  const { met, clear, next } = rung(), all = (n) => n === SPANS.at(-1);
+  const now = all(progress.span) ? 'עכשיו באים משפטים בכל אורך, וגם קטעים מהסיפור.' : `עכשיו באים משפטים של עד ${progress.span} מילים. ${met ? `מתוך ${count(met, 'משפט אחד', 'משפטים')} באורך הזה ששמעת, ${clear === 1 ? 'אחד ברור' : `${clear} ברורים`} לך.` : ''}`;
+  const then = next && `כשרובם יהיו ברורים ${all(next) ? 'יבואו גם הארוכים ביותר, וקטעים מהסיפור' : `יתווספו משפטים של ${next} מילים`}. ${settings.mode === 'voice' ? '' : 'כשרק מקשיבים, זה נקבע לפי הסימון "הבנתי". '}אפשר גם לבחור כאן אורך אחר.`;
+  return `<section class="gap-s"><h2>כמה מילים במשפט</h2>
+    <div class="seg" role="group" aria-label="עד כמה מילים במשפט">${SPANS.map((n) => `<button data-span="${n}" aria-pressed="${n === progress.span}">${all(n) ? 'הכול' : n}</button>`).join('')}</div>
+    <p>${now}</p>${then ? `<p class="soft">${then}</p>` : ''}</section>`;
 }
 
 // ---------- settings ----------
@@ -199,6 +207,7 @@ function settingsPage() {
     app.innerHTML = `<div class="top"><a class="icon" href="#/" aria-label="חזרה" style="color:inherit">${icon('back')}</a><h1 style="flex:1">הגדרות</h1></div>
     <section><h2>קולות</h2><div class="gap">
       <div class="row"><span>הקול הערבי<small dir="auto">${esc(settings.voice?.name ?? 'לא נבחר')}</small></span><button class="btn small" data-act="voice">להחליף</button></div>
+      <p class="soft">בכל המילים והמשפטים שלומדים נשמע רק הקול הזה. דוברים אמיתיים שומעים רק בקטעי הקריאה.</p>
       <label class="field"><span>מהירות הערבית: <output>${settings.rate}</output></span><input type="range" data-num="rate" min="0.7" max="1.2" step="0.05" value="${settings.rate}"></label>
       <label class="field"><span>מהירות החזרה האיטית: <output>${settings.slow}</output></span><input type="range" data-num="slow" min="0.5" max="0.9" step="0.05" value="${settings.slow}"></label>
       <label class="field"><span>הקול העברי</span>${sel('heVoice', HE_VOICES)}</label>

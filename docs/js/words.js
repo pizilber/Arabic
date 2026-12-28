@@ -5,7 +5,6 @@ import { today } from './srs.js';
 import { bank, LEVELS, level, levels, started, bankClips, dueWords, freshWords, freshSay, newLeft, round, forSession, choices, grade, know, sooner, example, metUses, inSentences, readList, card, addOwn, dropOwn, ways, lead, near, differ, hint } from './bank.js';
 import { playItem, soundsWrong } from './reader.js';
 import { studio } from './studio.js';
-import { real } from './real.js';
 import { prepare } from './need.js';
 import { origin } from './origin.js';
 import { GAMES } from './games.js';
@@ -23,7 +22,7 @@ export function otherWays(w) {
   const more = ways(w).filter((x) => x !== w).slice(0, 3), note = differ(w), close = near(w);
   return `${more.length ? `<div class="ways"><span class="soft">אומרים גם</span>${more.map((x) => `<button data-way="${esc(x.id)}" aria-label="לשמוע">${icon('play')}${arIn(x.ar)}</button>`).join('')}</div>` : ''}${note ? `<p class="soft">${mixed(note)}</p>` : ''}${close.length ? `<p class="soft">קרובות: ${close.map((x) => `${arIn(x.ar)} (${esc(x.he)})`).join(', ')}</p>` : ''}`;
 }
-const audible = (x) => studio.have.has(arKey(x)) || real.has(arKey(x));
+const audible = (x) => studio.have.has(arKey(x));
 
 // ---------- the tab ----------
 export function wordsHome(app, listen) {

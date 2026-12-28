@@ -156,15 +156,18 @@ def quiet(page):
     page.evaluate("import('/Arabic/js/studio.js').then(({studio:s})=>{for(const l of [s.queue,s.far])l.ar=l.he=[]})")
     until(page, "import('/Arabic/js/studio.js').then(({studio:s})=>!s.busy.ar&&!s.busy.he&&!s.afloat.ar&&!s.afloat.he&&!s.coming.size)", 60000); page.wait_for_timeout(1200)
 
+def record(page, *ids):
+    """These sentences and passages now, whenever their turn would come."""
+    page.evaluate("ids=>Promise.all(['studio','content'].map(x=>import('/Arabic/js/'+x+'.js'))).then(([{studio:s},c])=>s.want(ids.map(i=>c.byId.get(i)).flatMap(x=>x.kind==='p'?c.partClips(x):c.longClips(x)),{front:true}))", list(ids))
+    until(page, "import('/Arabic/js/studio.js').then(m=>!m.studio.waiting('ar')&&!m.studio.waiting('he'))", 90000)
+
 def leave(page):
     """The X in the middle of a lesson: no question, straight back."""
     page.click('[data-k=stop]'); page.wait_for_selector('nav:not([hidden])', timeout=5000); page.wait_for_timeout(200)
 
-def seed(page, talk=False, **over):
-    """talk: leave the parts of the real interview still to be heard. Other tests count without them."""
+def seed(page, **over):
     s = {'key': 'test-key-123', 'voice': {'id': 'en-us-kira-3', 'name': 'Kira'}, 'style': 'A native Palestinian woman.', 'ready': True, 'mode': 'voice', **over}
-    page.evaluate('''async ([s,talk])=>{const m=await import('/Arabic/js/store.js');await m.saveSettings(s);
-      if(!talk){for(const t of ['t1','t2'])for(const i of [1,2,3,4,5])m.progress.parts[t+'.p'+i]={at:Date.now()-9*864e5,score:2};await m.saveProgress()}}''', [s, talk])
+    page.evaluate("s=>import('/Arabic/js/store.js').then(m=>m.saveSettings(s))", s)
     page.goto(URL); page.reload()
 
 TRACE = '''async ()=>{const m=await import('/Arabic/js/play.js');const s=m.session;window.T=[];const t0=performance.now();let last='';

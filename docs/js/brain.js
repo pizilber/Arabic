@@ -52,7 +52,7 @@ He heard an Arabic item without seeing it, and then he spoke in Hebrew. You get 
 - unclear: the two transcripts disagree on the very detail that decides the score, such as whose, who, a number, or yes and no. Not allowed with a single transcript, or when he has already been asked to repeat
 
 For an answer, "score":
-- 2: the meaning is right. Paraphrases, other word order, a missing filler word or a near synonym still count
+- 2: the meaning is right. Paraphrases, other word order, a missing filler word or a near synonym still count. So does any other reading that the Arabic words allow by themselves: a short sentence often leaves open whether it is "you" or "she", a man or a woman, a question or a statement
 - 1: the main idea is there, but a fact is missing or wrong: who, whose, when, how many, yes or no
 - 0: the meaning is wrong, or only an unrelated word was caught
 For any other kind the score is 0.

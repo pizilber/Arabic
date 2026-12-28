@@ -7,7 +7,7 @@ import { VERSION } from './version.js';
 import { $, esc, ar, icon, toast, trouble, when, count } from './ui.js';
 
 let items = [];
-const mine = (x) => 'ar:' + x.t, google = (x) => 'cmp:' + x.t;
+const mine = (x) => 'real:' + x.t, google = (x) => 'cmp:' + x.t;
 const MARK = ['לא נשמע נכון', 'קצת אחר', 'אותו דבר'];
 const GROUPS = { s: 'במשפטים', e: 'בביטויים', w: 'במילים בודדות' };
 

@@ -11,11 +11,12 @@ with sync_playwright() as p:
             if page.evaluate('document.documentElement.scrollWidth>innerWidth'): print('FAIL overflow', tag, h)
         page.goto(URL + '#/'); page.wait_for_selector('[data-act=go]')
         # longest sentence on the tile
-        until(page, "import('/Arabic/js/studio.js').then(m=>!m.studio.waiting('ar')&&!m.studio.waiting('he'))", 90000)
+        record(page, 'w1.d5.s2', 'w1.d3.s7')
         page.evaluate("""async()=>{const b=await import('/Arabic/js/play.js'),c=await import('/Arabic/js/content.js');history.pushState({},'','#/play');document.getElementById('nav').hidden=true;b.begin({steps:[{type:'new',day:null,items:[c.byId.get('w1.d5.s2'),c.byId.get('w1.d3.s7')]}]},()=>{location.hash='#/'})}""")
         page.evaluate(TRACE); g.judge = lambda b: dict(heard='חבר שלי אמר לי שאני צריך לעבוד בטלוויזיה כי יש לי קול טוב', kind='answer', score=1, say='זה רדיו ולא טלוויזיה, והוא שמע את הקול שלך.')
         until(page, "T.at(-1).includes('shown')", 30000); page.wait_for_timeout(400); page.screenshot(path=f'/tmp/l_{tag}s.png')
         ok(f'{tag}: keys visible, tile text scrolls inside', page.evaluate("(()=>{const k=document.querySelector('#keys').getBoundingClientRect(),s=document.querySelector('.sign').getBoundingClientRect(),t=document.querySelector('#status').getBoundingClientRect();return k.bottom<=innerHeight&&s.bottom<=t.top+1&&t.bottom<=k.top+1})()"))
+        ok(f'{tag}: the flag stands at the edge, beside the status', page.evaluate("document.querySelector('.flag').getBoundingClientRect().left<40"))
         leave(page)
         if tag == 'dark':
             page.goto(URL + '#/'); page.reload(); page.wait_for_timeout(1500)

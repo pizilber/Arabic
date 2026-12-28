@@ -3,6 +3,7 @@ import os
 os.environ['PLAYWRIGHT_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS'] = '1'   # the stand-in for Google answers the worker too
 from harness import *
 SWAP['bg.js'] = [('MINUTES = 1.7', 'MINUTES = 0.25')]
+SWAP['js/studio.js'].append(('NIGHT = 13 * 36e5', 'NIGHT = 25 * 36e5'))   # the last hours before the quota starts again, at any time of the day
 serve(); mic_file('/tmp/mic.wav'); g = Google(); g.speed = 1.8
 ok = lambda name, v: print(('PASS ' if v else 'FAIL ') + name)
 ORIGIN = f'http://127.0.0.1:{PORT}'
@@ -48,7 +49,7 @@ with sync_playwright() as p:
     worker = next(w for w in ctx.service_workers if w.url.endswith('/bg.js')); worker.evaluate("()=>{Date.prototype.getHours=()=>12;const r=self.registration,f=r.showNotification.bind(r);self.SHOWN=[];r.showNotification=(t,o)=>{SHOWN.push([t,o.body,o.tag]);return f(t,o)}}"); shown = lambda: worker.evaluate('SHOWN')
     n0, c0 = len(tts()), len(kv(watch, 'clips')); b = wake(); n1 = len(tts()); print('  ', b, n0, n1, c0, len(kv(watch, 'clips')))
     ok('recordings are made while the app is closed', b and b['made'] > 5 and n1 > n0 and len(kv(watch, 'clips')) >= c0 + b['made'])
-    note = shown(); print('  ', note); ok('a reminder says what is waiting', len(note) == 1 and note[0][0] == 'השיעור בערבית מחכה' and '8 משפטים חדשים' in note[0][1] and note[0][2] == 'study')
+    note = shown(); print('  ', note); ok('a reminder says what is waiting', len(note) == 1 and note[0][0] == 'השיעור בערבית מחכה' and '10 משפטים קצרים' in note[0][1] and note[0][2] == 'study')
     ok('nothing is lost or changed in his progress', not kv(watch)['progress']['items'])
     # the same day again: no second reminder
     day = b['reminded']; b = wake(); print('  ', b); ok('one reminder a day', len(shown()) == 1 and b['reminded'] == day)

@@ -47,19 +47,19 @@ with sync_playwright() as p:
     page.fill('#find', ''); page.click('[data-act=add]'); page.fill('#na', 'عصير'); page.fill('#nh', 'מיץ'); page.click('#nw button'); says(page, 'ראשונה בתור'); ok('a word of his own is next', get(page, "b.freshWords()[0].id") == 'm:عصير')
 
     # ---------- from a sentence to the cards ----------
-    page.goto(URL + '#/read/w1.d1'); page.wait_for_selector('[data-w]'); page.click('[data-w]:nth-of-type(2)'); page.click('#sheet [data-act=learn]'); page.wait_for_timeout(300)
+    page.goto(URL + '#/read/w1.d1'); page.wait_for_selector('[data-w]'); page.click('[data-w]'); page.click('#sheet [data-act=learn]'); page.wait_for_timeout(300)
     ok('a word tapped while reading joins the queue', get(page, 'Object.keys(progress.want).length') >= 2)
 
     # ---------- backup ----------
     page.goto(URL + '#/settings'); page.wait_for_selector('[data-act=export]')
     with page.expect_download() as d: page.click('[data-act=export]')
-    b = json.loads(pathlib.Path(d.value.path()).read_text('utf-8')); ok('the backup holds his words', len(b['words']) == 5 and len(b['progress']['words']) >= 10)
+    b = json.loads(pathlib.Path(d.value.path()).read_text('utf-8')); ok(f"the backup holds his words ({len(b['words'])}, {len(b['progress']['words'])})", len(b['words']) == 5 and len(b['progress']['words']) >= 10)
     get(page, 'b.setOwn([])'); ok('they can be lost', not get(page, "b.bank.has('m:طاولة')"))
     with page.expect_file_chooser() as fc: page.click('[data-act=import]')
     fc.value.set_files(d.value.path()); says(page, 'ההתקדמות נטענה'); ok('and brought back', get(page, "b.bank.has('m:طاولة')"))
 
     # ---------- games ----------
-    page.goto(URL + '#/words/catch'); says(page, 'ייפתח אחרי השיעור הראשון')
+    page.goto(URL + '#/words/catch'); says(page, 'ייפתח אחרי השיעור הבא')
     page.goto(URL + '#/words'); ready()
     get(page, "(async()=>{for(const d of c.days.slice(0,3))for(const x of d.s){r.record(x.id,2);for(const i of b.wordsIn(x))if(!progress.words[i])b.grade(i,3)}await (await import('/Arabic/js/store.js')).saveProgress()})()")
     due = lambda: get(page, 'Object.fromEntries(Object.entries(progress.words).map(([k,v])=>[k,v.due]))')

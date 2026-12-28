@@ -1,8 +1,8 @@
 // The word bank: the words of the lessons, common new words and his own lists. How well he knows each word, and what to study now.
 // There are two directions, each with its own schedule: from Arabic he understands, and from Hebrew he says it in Arabic ("say").
 import { kv, progress, saveProgress, settings } from './store.js';
-import { bare, WORD, byId, days, talks, arKey, heKey, itemClips } from './content.js';
-import { today, state, currentDay, partDone } from './srs.js';
+import { bare, WORD, words, byId, days, talks, arKey, heKey, itemClips } from './content.js';
+import { today, state, currentDay, partDone, within } from './srs.js';
 import { next, gaps } from './memory.js';
 import { studio } from './studio.js';
 
@@ -104,20 +104,23 @@ const sayable = (w) => !w.one && !w.lit;
 export const idOf = (token) => forms[bare(token)] ?? mine.get(bare(token)) ?? null;
 export const wordsIn = (x) => [...new Set([...x.ar.matchAll(WORD)].map((m) => idOf(m[0])).filter((id) => bank.has(id)))];
 
-// Sentences of the course in which a word appears, the short ones first
+// Sentences of the course in which a word appears, the short ones first. Not those of the interviews, which are only for reading
 export function usesOf(id) {
   if (!uses) {
     uses = new Map();
-    for (const x of byId.values()) if (x.kind === 's' || x.kind === 'l') for (const i of wordsIn(x)) uses.has(i) ? uses.get(i).push(x) : uses.set(i, [x]);
+    for (const x of byId.values()) if (x.kind === 's' || (x.kind === 'l' && !x.k)) for (const i of wordsIn(x)) uses.has(i) ? uses.get(i).push(x) : uses.set(i, [x]);
     for (const l of uses.values()) l.sort((a, b) => a.ar.length - b.ar.length);
   }
   return uses.get(id) ?? [];
 }
-const met = (x) => (x.kind === 'l' || !x.day ? partDone(x.part) || !!state(x.id) : !!state(x.id));
-// A sentence to remember the word by: one he has already met, or the one that comes with the word.
-// Sentences that are still ahead are not shown, because there he is to understand them by himself
-const sentence = (w) => (w.ex ? { id: `${w.id}:ex`, kind: 'x', ar: w.ex, he: w.exhe, src: w.src } : null);
-export const example = (w) => usesOf(w.id).find(met) ?? sentence(w);
+const met = (x) => (x.kind === 'l' ? partDone(x.part) || progress.reads[x.part.id] > 0 : !!state(x.id));
+// A sentence to remember the word by: one he has already met, or the one that comes with the word, if possible one that is not too long
+// for him by now. Sentences that are still ahead are not shown, because there he is to understand them by himself
+const sentence = (w) => (w.ex ? [{ id: `${w.id}:ex`, kind: 'x', ar: w.ex, he: w.exhe, src: w.src, len: words(w.ex) }] : []);
+export function example(w) {
+  const l = [...usesOf(w.id).filter(met), ...sentence(w)];
+  return l.find(within) ?? l[0] ?? null;
+}
 export const metUses = (id) => usesOf(id).filter(met);
 // In how many of the sentences he has heard with this word did he understand
 export function inSentences(id) {
@@ -177,17 +180,19 @@ export function dueWords(t = today(), say = false) {
 // How many new words are still open for today. Words that he already knew do not count
 export const newLeft = (t = today(), say = false) => Math.max(0, (say ? settings.newSay : settings.newWords) - Object.values(book(say)).filter((m) => m.first === t && !m.easy).length);
 
-// New words, in the order in which they help: missed in a sentence, today's lesson, earlier lessons, his own list, common words, small words
+// New words, in the order in which they help: missed in a sentence, today's lesson from its short sentences on, earlier lessons and what
+// he has read, his own list, common words, and small words. The interviews that he has not read yet wait until the lessons are over
 export function freshWords(max = 500) {
   const out = new Set(), late = new Set();
   const add = (id) => { const w = bank.get(id); if (w && !progress.words[id]) (w.l === 2 && !progress.want[id] ? late : out).add(id); };
   Object.keys(progress.want).forEach(add);
-  const now = currentDay(), at = now ? days.indexOf(now) + 1 : days.length, part = talks.flatMap((t) => t.p).find((p) => !partDone(p));
-  if (now) [...now.s, ...now.part.s].forEach((x) => wordsIn(x).forEach(add));
-  if (part) part.s.forEach((x) => wordsIn(x).forEach(add));
-  for (const x of [...days.slice(0, at).flatMap((d) => [...d.s, ...d.part.s]), ...talks.flatMap((t) => t.p).filter(partDone).flatMap((p) => p.s)]) wordsIn(x).forEach(add);
+  const now = currentDay(), at = now ? days.indexOf(now) + 1 : days.length, told = talks.flatMap((t) => t.p);
+  const from = (parts) => parts.flatMap((p) => p.s).forEach((x) => wordsIn(x).forEach(add));
+  if (now) from([now, now.part]);
+  from([...days.slice(0, at).flatMap((d) => [d, d.part]), ...told.filter((p) => partDone(p) || progress.reads[p.id] > 0)]);
   for (const w of own) add(w.id);
   for (const w of bank.values()) if (w.l === 1) add(w.id);
+  if (!now) from(told);
   return [...out, ...late].slice(0, max).map((id) => bank.get(id));
 }
 // Words he understands well and has never said, those that are used most in the course first

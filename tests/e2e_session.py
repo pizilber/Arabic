@@ -20,7 +20,7 @@ with sync_playwright() as p:
     while time.time() - t0 < 520:
         page.wait_for_timeout(250)
         tr = page.evaluate('T'); last = tr[-1] if tr else ''
-        for name, pat in dict(play='play | w1.d1.w1 ', listen='listen | w1.d1.w1 ', wrong='פספסת', reply='reply', sent='tell | w1.d1.s4', story='listen | w1.p1', line='line').items():
+        for name, pat in dict(play='play | w1.d1.w1 ', listen='listen | w1.d1.w1 ', wrong='פספסת', reply='reply', two='tell | w1.d1.s9', three='tell | w1.d1.s14').items():
             if name not in shots and pat in last: page.wait_for_timeout(350); page.screenshot(path=f'/tmp/v_{name}.png'); shots[name] = 1
         if 'done' in last: break
     print('\n'.join(tr)); page.wait_for_timeout(300); page.screenshot(path='/tmp/v_done.png', full_page=True)

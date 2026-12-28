@@ -39,5 +39,5 @@ with sync_playwright() as p:
     # ---------- a literary word ----------
     page.goto(URL + '#/words/all'); page.fill('#find', 'הכנה'); page.click('[data-word]'); t = page.inner_text('#sheet'); ok('a literary word says what is said every day', 'מילה ספרותית' in t and 'تَحْضير' in t); page.wait_for_timeout(300); page.screenshot(path='/tmp/lit.png')
     page.keyboard.press('Escape'); page.fill('#find', 'שולחן'); page.wait_for_timeout(100)
-    page.fill('#find', 'תאומים'); page.click('[data-word]'); t = page.inner_text('#sheet'); ok('a spoken word does not', 'ספרותית' not in t and 'تَوم' in t and 'Google' not in t); page.wait_for_timeout(300); page.screenshot(path='/tmp/tom.png')
+    page.fill('#find', 'תאומים'); page.click('[data-word]'); t = page.inner_text('#sheet'); ok('a spoken word does not', 'ספרותית' not in t and 'تَوم' in t and 'הקול: Google' in t); page.wait_for_timeout(300); page.screenshot(path='/tmp/tom.png')
     ok('no errors', not page.errors) or print(page.errors); ctx.close()

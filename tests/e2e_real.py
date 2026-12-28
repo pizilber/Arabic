@@ -1,44 +1,49 @@
-"""Real speakers: used wherever a recording exists, and compared with Google side by side."""
+"""Real speakers are heard where he reads, and in the comparison with Google. Whatever he learns by ear is said by Google, also on a phone that comes from version 15."""
 from harness import *
 serve(); mic_file('/tmp/mic.wav', lead=1.2, tail=1.4); g = Google(); g.speed = 1.8; fails = []
 def ok(name, v):
     print(('PASS ' if v else 'FAIL ') + name)
     if not v: fails.append(name)
-REAL = json.loads((APP / 'data/voices.json').read_text('utf-8'))['clips']; COMP = json.loads((APP / 'data/compare.json').read_text('utf-8'))
+VOICES = json.loads((APP / 'data/voices.json').read_text('utf-8')); REAL = VOICES['clips']; COMP = json.loads((APP / 'data/compare.json').read_text('utf-8'))
 SPY = """async ()=>{const {player}=await import('/Arabic/js/player.js');window.K=[];const f=player.clip.bind(player);player.clip=(k,o)=>{K.push(k);return f(k,o)}}"""
 bare = lambda s: re.sub(r'[\u064B-\u0652\u0670]', '', s)
 said = lambda: [t.strip() for path, b in g.log if b and 'tts' in b.get('model', '') for t in b['input'][0]['content'][0]['text'].split('<long pause>')]
+B = WEEK['days'][0]['drill'][0]['b']; BASE = B.get('t') or bare(B['ar'])   # the word behind the forms of the first drill, as Google gets it
+IDLE = "import('/Arabic/js/studio.js').then(m=>!m.studio.queue.ar.length&&!m.studio.queue.he.length&&!m.studio.coming.size&&!m.studio.busy.ar&&!m.studio.busy.he)"
+# what version 15 left behind: recordings of speakers under ar:, next to one by Google, and one word for which he had already chosen Google
+OLD = """async ()=>{const m=await import('/Arabic/js/store.js'),put=(t,f)=>m.clips.set('ar:'+t,{key:'ar:'+t,lang:'ar',text:t,say:t,size:'word',at:1,...(f?{real:f}:{}),wav:new Blob(['x'])});
+ await put('حابب','s-1.mp3?1');await put('شغل','s-2.mp3?1');await put('جامعة','s-3.mp3?1');await put('شغلي');await m.clips.set('talk:t1.p1',{key:'talk:t1.p1',lang:'ar',text:'t1.p1',size:'long',at:1,real:'t1-1.mp3?1',wav:new Blob(['x'])});
+ await m.kv.set('real',{'ar:حابب':'s-1.mp3?1','ar:شغل':'s-2.mp3?1','ar:جامعة':'s-3.mp3?1','talk:t1.p1':'t1-1.mp3?1'});await m.saveSettings({skipReal:['ar:تمام']})}"""
 with sync_playwright() as p:
-    ctx, page = open_app(p, g); seed(page, mode='voice', knows=True)
-    # a phone that already has Google's recording of a word a real speaker has said
-    page.evaluate("import('/Arabic/js/store.js').then(m=>m.clips.set('ar:حابب',{key:'ar:حابب',lang:'ar',text:'حابب',say:'حابب',size:'word',wav:new Blob(['x'])}))"); page.reload()
-    until(page, "!document.body.innerText.includes('מקליט את יום')&&!!document.querySelector('[data-act=go]:not([disabled])')", 120000)
-    until(page, "import('/Arabic/js/studio.js').then(m=>!m.studio.queue.ar.length&&!m.studio.coming.size)", 120000)
-    c = kv(page, 'clips'); mine = {k for k, v in c.items() if v.get('real')}
-    ok(f'recordings of real speakers are on the phone ({len(mine)})', len(mine) >= 10 and all('ar:' + bare(x) in mine for x in ('شُغُل', 'حابِب', 'جامْعَة'))); print(sorted(mine))
-    ok('and replace an older one by Google', c['ar:حابب']['real'] and c['ar:حابب']['wav'] > 1000)
-    ok('Google is not asked for them', not any('ar:' + t in REAL for t in said()))
+    ctx, page = open_app(p, g); seed(page, mode='voice', knows=True); page.wait_for_selector('.sign'); quiet(page); page.evaluate("import('/Arabic/js/store.js').then(m=>Promise.all([m.clips.clear(),m.kv.del('real')]))"); n0 = len(said()); page.evaluate(OLD); page.reload()
+    until(page, "!!document.querySelector('[data-act=go]:not([disabled])')", 120000); until(page, IDLE, 240000); C = kv(page, 'clips'); got = kv(page)['real']
+    ok('no speaker is left among the recordings of the lessons', not any(v.get('real') for k, v in C.items() if k.startswith('ar:')) and all(k.startswith('real:') for k in got) and 'talk:t1.p1' not in C)
+    ok('Google has recorded those words instead, and not once more what it had', C['ar:' + BASE]['wav'] > 1000 and BASE in said()[n0:] and C['ar:شغلي']['at'] == 1)
+    ok(f'the speakers are kept apart, for reading ({len(got)})', len(got) > 100 and all(C[k].get('real') for k in got) and got['real:أنا'] == REAL['real:أنا']['f']); ok('a word for which he had chosen Google stays with Google', 'real:تمام' in REAL and 'real:تمام' not in got)
     # the drill opens with the bare word; after a miss it comes before the form
     page.evaluate(SPY); g.judge = lambda b: dict(heard='משהו אחר', kind='answer', score=0, say='לא.')
-    page.click('[data-act=go]'); page.evaluate(TRACE); until(page, "K.filter(k=>k==='ar:شغلي').length>1", 40000); K = page.evaluate('K'); a = [k for k in K if k.startswith('ar:')]
-    ok('the drill opens with the word itself, by a real speaker', a[:2] == ['ar:شغل', 'ar:شغلي']); ok('and repeats it after a miss', a[2:4] == ['ar:شغل', 'ar:شغلي'])
+    page.click('[data-act=go]'); page.evaluate(TRACE); until(page, "K.filter(k=>k==='ar:شغلي').length>1", 40000); K = page.evaluate('K'); a = [k for k in K if not k.startswith('he:')]
+    ok('the drill opens with the word itself', a[:2] == ['ar:' + BASE, 'ar:شغلي']); ok('and repeats it after a miss', a[2:4] == ['ar:' + BASE, 'ar:شغلي'])
     leave(page)
-    # reading: a tapped word
-    n = len(g.log); page.goto(URL + '#/read/w1.d3'); page.wait_for_selector('[data-w]'); w = page.locator('[data-w]').filter(has_text=re.compile('^حابب$')).first; w.click(); says(page, 'דובר מלוד'); page.evaluate('K.length=0'); page.click('#sheet [data-act=w]'); until(page, "K.includes('ar:حابب')"); page.wait_for_timeout(700)
-    ok('a tapped word says who speaks, and needs no request', len(g.log) == n); page.screenshot(path='/tmp/r_word.png'); page.keyboard.press('Escape')
+    # learning a word: the sheet of the bank, and the games
+    page.goto(URL + '#/words/all'); page.fill('#find', 'אוניברסיטה'); page.click('[data-word="جامعة"]'); ok('a word of the bank is said by Google', 'הקול: Google' in page.inner_text('#sheet .src')); page.evaluate('K.length=0'); page.click('#sheet [data-act=say]'); until(page, 'K.length>0'); ok('also when it is played', page.evaluate("import('/Arabic/js/content.js').then(async c=>K[0]===c.arKey((await import('/Arabic/js/bank.js')).bank.get('جامعة'))&&!K[0].startsWith('real:'))")); page.keyboard.press('Escape')
+    # reading: a word that is tapped among the sentences of the lessons, and in a passage
+    n = len(g.log); page.goto(URL + '#/read/w1.d3'); page.wait_for_selector('[data-w]'); page.locator('[data-w]').filter(has_text=re.compile('^حابب$')).first.click(); ok('among the sentences of the lessons a word is said by Google', 'הקול: Google' in page.inner_text('#sheet .src')); page.keyboard.press('Escape'); page.mouse.click(196, 30); page.wait_for_timeout(300)
+    page.goto(URL + '#/read/w1.p1'); page.wait_for_selector('.text [data-w]'); page.locator('[data-w]').filter(has_text=re.compile('^أنا$')).first.click(); says(page, f"הקול: {VOICES['people'][REAL['real:أنا']['p']]['he']}"); page.evaluate('K.length=0'); page.click('#sheet [data-act=w]'); until(page, "K.includes('real:أنا')"); page.wait_for_timeout(700)
+    ok('in a passage by a speaker, with his town, and without a request', len(g.log) == n); page.screenshot(path='/tmp/r_word.png'); page.evaluate('K.length=0'); page.click('#sheet [data-act=s]'); until(page, 'K.length>0'); ok('its sentence by Google', page.evaluate('K[0]').startswith('ar:')); page.keyboard.press('Escape'); page.mouse.click(196, 30); page.wait_for_timeout(300)
     # one that is not on the phone yet plays even when Google's daily quota is used up
-    page.evaluate("import('/Arabic/js/studio.js').then(m=>{m.studio.hold.ar=Date.now()+36e5})"); page.goto(URL + '#/read/w1.p1'); page.wait_for_selector('.sent [data-w], [data-w]'); page.wait_for_timeout(300)
-    page.evaluate("Promise.all(['real','studio','content','store'].map(x=>import('/Arabic/js/'+x+'.js'))).then(async([r,{studio:s},c,m])=>{const k=[...document.querySelectorAll('[data-w]')].map(e=>c.wordClip(e.dataset.w).key).find(k=>r.real.has(k));s.have.delete(k);await m.clips.del(k)})")
-    k = page.evaluate("Promise.all(['real','studio','content'].map(x=>import('/Arabic/js/'+x+'.js'))).then(([r,s,c])=>[...document.querySelectorAll('[data-w]')].findIndex(e=>{const k=c.wordClip(e.dataset.w).key;return r.real.has(k)&&!s.studio.have.has(k)}))"); n = len(g.log); page.evaluate('K.length=0')
-    key = page.evaluate(f"import('/Arabic/js/content.js').then(c=>c.wordClip(document.querySelectorAll('[data-w]')[{k}].dataset.w).key)"); page.locator('[data-w]').nth(k).click(); page.wait_for_selector('#sheet [data-act=w]'); page.click('#sheet [data-act=w]'); until(page, f"K.includes({json.dumps(key, ensure_ascii=False)})", 5000)
+    page.evaluate("import('/Arabic/js/studio.js').then(m=>{m.studio.hold.ar=Date.now()+36e5})"); page.goto(URL + '#/read/w1.p1'); page.wait_for_selector('.text [data-w]'); page.wait_for_timeout(300)
+    page.evaluate("Promise.all(['real','studio','content','store'].map(x=>import('/Arabic/js/'+x+'.js'))).then(async([r,{studio:s},c,m])=>{const k=[...document.querySelectorAll('[data-w]')].map(e=>c.wordClip(e.dataset.w,{kind:'l'}).key).find(k=>r.real.has(k));s.have.delete(k);await m.clips.del(k)})")
+    k = page.evaluate("Promise.all(['real','studio','content'].map(x=>import('/Arabic/js/'+x+'.js'))).then(([r,s,c])=>[...document.querySelectorAll('[data-w]')].findIndex(e=>{const k=c.wordClip(e.dataset.w,{kind:'l'}).key;return r.real.has(k)&&!s.studio.have.has(k)}))"); n = len(g.log); page.evaluate('K.length=0')
+    key = page.evaluate(f"import('/Arabic/js/content.js').then(c=>c.wordClip(document.querySelectorAll('[data-w]')[{k}].dataset.w,{{kind:'l'}}).key)"); page.locator('[data-w]').nth(k).click(); page.wait_for_selector('#sheet [data-act=w]'); page.click('#sheet [data-act=w]'); until(page, f"K.includes({json.dumps(key, ensure_ascii=False)})", 5000)
     ok(f'a word that is not on the phone yet plays without Google ({key})', k >= 0 and len(g.log) == n); page.keyboard.press('Escape'); page.evaluate("import('/Arabic/js/studio.js').then(m=>{m.studio.hold.ar=0})")
-    # a sentence by a real speaker, and changing one's mind about it
-    page.evaluate("""async ()=>{const [{real},c,{studio},{soundsWrong}]=await Promise.all(['real','content','studio','reader'].map(x=>import('/Arabic/js/'+x+'.js')));const it=c.days[0].s[2],k=c.arKey(it);real.set(k,{...real.get('ar:حابب')});studio.have.delete(k);studio.want([{key:k,lang:'ar',text:'x',size:'long'}]);await new Promise(r=>setTimeout(r,900));window.KEY=k;soundsWrong(it)}"""); says(page, 'זו הקלטה של דובר מלוד'); page.screenshot(path='/tmp/r_flag.png'); page.click('#sheet [data-act=google]')
-    until(page, "import('/Arabic/js/store.js').then(m=>m.clips.get(KEY)).then(c=>!!c&&!c.real)", 30000); ok('he can switch one sentence to Google', page.evaluate("import('/Arabic/js/store.js').then(m=>m.settings.skipReal.includes(KEY))"))
+    # a file that is missing on the site: Google records the word, and no speaker is promised for it
+    page.goto(URL + '#/words'); ctx.route('**/voices/*', lambda r: r.fulfill(status=404)); page.evaluate("Promise.all(['studio','content','store','real'].map(x=>import('/Arabic/js/'+x+'.js'))).then(async([{studio:s},c,m,r])=>{for(const k of ['real:حابب','ar:حابب']){s.have.delete(k);delete s.got[k];await m.clips.del(k)}s.want([c.wordClip('حابب',{kind:'l'})],{front:true})})")
+    until(page, "import('/Arabic/js/studio.js').then(m=>m.studio.have.has('ar:حابب'))", 30000); ok('without the file of the speaker it is a word like any other', page.evaluate("Promise.all(['content','real'].map(x=>import('/Arabic/js/'+x+'.js'))).then(([c,r])=>c.wordClip('حابب',{kind:'l'}).key==='ar:حابب'&&!r.real.has('real:حابب'))")); ctx.unroute('**/voices/*')
     # the comparison
     page.goto(URL + '#/'); page.wait_for_selector('a[href="#/compare"]'); page.click('a[href="#/compare"]'); page.wait_for_selector('[data-v=real]'); until(page, f"import('/Arabic/js/studio.js').then(m=>{json.dumps(['cmp:' + x['t'] for x in COMP], ensure_ascii=False)}.every(k=>m.studio.have.has(k)))", 90000)
     ok('Google records the same texts, without a stop in the middle', all(re.sub(r'\.+ ', '، ', x['t']) in said() for x in COMP) and not any(re.search(r'\.+ ', t) for t in said() if t.startswith(('حكى مع', 'خليها')))); page.evaluate('K.length=0'); page.click('[data-v=real]'); until(page, "document.querySelector('#cs').textContent.startsWith('דובר')", 5000, 40); page.screenshot(path='/tmp/r_cmp.png'); until(page, "document.querySelector('#cs').textContent===''", 8000, 40); page.click('[data-v=google]'); until(page, "K.length===2&&document.querySelector('#cs').textContent===''", 9000, 40)
-    ok('each voice on its own', page.evaluate('K') == ['ar:' + COMP[0]['t'], 'cmp:' + COMP[0]['t']]); page.evaluate('K.length=0'); page.click('[data-m="2"]'); until(page, 'K.length===2', 9000); ok('the next one plays both, the real one first', page.evaluate('K') == ['ar:' + COMP[1]['t'], 'cmp:' + COMP[1]['t']])
+    ok('each voice on its own', page.evaluate('K') == ['real:' + COMP[0]['t'], 'cmp:' + COMP[0]['t']]); page.evaluate('K.length=0'); page.click('[data-m="2"]'); until(page, 'K.length===2', 9000); ok('the next one plays both, the real one first', page.evaluate('K') == ['real:' + COMP[1]['t'], 'cmp:' + COMP[1]['t']])
     page.click('[data-act=prev]'); page.wait_for_timeout(100); ok('back to the previous one, with its mark', '1 מתוך' in page.inner_text('#app') and page.get_attribute('[data-m="2"]', 'aria-pressed') == 'true')
     # his own words: kept while typing, also when the sound is switched to slow or the mark comes at once
     page.fill('#vn', 'בסוף נשמע "מראו"'); page.click('[data-act=slow]'); page.wait_for_timeout(150); a = page.input_value('#vn'); page.click('[data-act=slow]'); page.click('[data-m="1"]'); page.wait_for_timeout(150); ok('a note is kept', a == 'בסוף נשמע "מראו"' and page.input_value('#vn') == '' and kv(page)['progress']['voiceNotes'] == {COMP[0]['t']: a}); page.click('[data-act=prev]'); page.wait_for_timeout(150); page.screenshot(path='/tmp/r_note.png', full_page=True); page.click('[data-m="1"]'); page.wait_for_timeout(150); page.click('[data-act=prev]'); page.wait_for_timeout(100); page.click('[data-m="1"]'); page.wait_for_timeout(100)

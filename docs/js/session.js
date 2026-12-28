@@ -4,9 +4,8 @@ import { phrases, arKey } from './content.js';
 import { player, sleep } from './player.js';
 import { mic } from './mic.js';
 import { studio } from './studio.js';
-import { real } from './real.js';
 import { judge, explain, hear } from './brain.js';
-import { record, openDay, today, currentWeek } from './srs.js';
+import { record, openDay, today, currentWeek, within, climb } from './srs.js';
 import { command, knew } from './intent.js';
 import { grade, example, missedIn, listened, ways } from './bank.js';
 
@@ -108,33 +107,27 @@ export class Session extends EventTarget {
       }
     }
     try {
-      const one = (type) => this.plan.steps.find((s) => s.type === type), story = one('story'), talk = one('talk');
-      const main = this.plan.steps.filter((s) => s !== story && s !== talk);
+      const story = this.plan.steps.find((s) => s.type === 'story'), main = this.plan.steps.filter((s) => s !== story);
       let said = false;
       if (this.view.voice && !settings.knows && main.length) { await this.announce(phrases.how); if (this.alive) saveSettings({ knows: true }); }
       for (const s of main) {
         if (s.day) await openDay(s.day);
-        await this.announce(s.type === 'drill' ? s.day.intro : s.type === 'new' ? (said || main.length > 1 ? phrases.new : '') : s.type === 'words' ? this.intro(s.items) : phrases.review);
+        await this.announce(s.type === 'drill' ? s.day.intro : s.type === 'new' ? (said || main.length > 1 ? phrases.new : '') : s.type === 'words' ? this.intro(s.items) : phrases[s.type]);
         said = true;
         if (s.type === 'drill') await this.bare(s.items);
         await this.run(s.items, s.type);
       }
       await this.again([...this.scores.keys()], 8);
       if (this.alive && story) {
-        await openDay(story.day);
         await this.announce(phrases.story);
-        await this.run(story.items.slice(0, 1), 'story');
+        await this.run(story.items, 'story');
       }
-      if (this.alive && talk) {
-        // each sentence of the interview on its own, then the whole part as it was spoken
-        const lines = talk.items.filter((x) => x !== talk.part);
-        await this.announce(talk.part.intro);
-        await this.run(lines, 'talk');
-        await this.again(lines, 3);
-        if (lines.length) await this.announce(phrases.whole);
-        if (this.alive) await this.run([talk.part], 'talk');
+      if (this.alive) {
+        this.finished = true;
+        this.longer = climb();
+        if (this.longer) await this.announce(phrases.longer);
+        await this.announce(phrases.done);
       }
-      if (this.alive) { this.finished = true; await this.announce(phrases.done); }
     } finally {
       await this.end();
     }
@@ -207,6 +200,7 @@ export class Session extends EventTarget {
     player.controls({ title: this.title, sub: 'ערבית' });
     const s = [...this.scores].filter(([, v]) => v !== null);
     if (this.scores.size) {
+      this.longer ??= climb(); // he stopped in the middle, and what he has understood counts all the same
       progress.log.push({ d: today(), at: this.began, min: Math.max(1, Math.round((Date.now() - this.began) / 60000)), n: this.scores.size, ok: s.filter(([, v]) => v >= 1.5).length, of: s.length });
       progress.log = progress.log.slice(-400);
       await saveProgress();
@@ -236,16 +230,15 @@ export class Session extends EventTarget {
     while (c === 'resumed' || c === 'again' || c === 'slow');
   }
 
-  // Seven forms of one word: first the word itself, by a real speaker
+  // Seven forms of one word: first the word itself
   async bare(items) {
     const b = items[0].base;
-    if (!this.alive || !b || !real.has(arKey(b)) || items.some((x) => x.base?.ar !== b.ar)) return;
+    if (!this.alive || !b || !studio.have.has(arKey(b)) || items.some((x) => x.base?.ar !== b.ar)) return;
     await this.step(async (sig) => { await player.clip(arKey(b), { rate: settings.rate, signal: sig }); await sleep(500, sig); });
   }
 
   async hear(item, rate, signal) {
     if (item.kind !== 'p') return player.clip(arKey(item), { rate: rate * settings.rate, signal });
-    if (item.whole && studio.have.has(item.whole)) return player.clip(item.whole, { rate: rate * settings.rate, signal });
     for (const [i, x] of item.s.entries()) {
       this.set({ line: i });
       await player.clip(arKey(x), { rate: rate * settings.rate, signal });
@@ -256,7 +249,7 @@ export class Session extends EventTarget {
   }
 
   async tell(item, type, res, sig) {
-    const good = res.score >= 1.5, scored = res.score !== null, fresh = type === 'new' || type === 'talk', slow = settings.slow;
+    const good = res.score >= 1.5, scored = res.score !== null, fresh = type === 'new' || type === 'grow', slow = settings.slow;
     this.set({ phase: 'tell', shown: true, result: res });
     if (scored) await player.cue(good ? 'good' : res.score === 1 ? 'part' : 'miss', sig);
     if (item.kind === 'p') {
@@ -284,13 +277,13 @@ export class Session extends EventTarget {
     if (item.f && (fresh || scored)) {
       for (const f of item.f) {
         await sleep(200, sig);
-        await player.clip(arKey(f), { rate: f.k ? 0.85 : 1, signal: sig }); // cut out of fluent speech: a little slower on its own
+        await player.clip(arKey(f), { signal: sig });
         await player.he(f.he, { signal: sig });
       }
       await sleep(250, sig);
     }
-    // after a miss the bare word comes first, by a real speaker, so that the ending stands out
-    if (!good && item.base && real.has(arKey(item.base))) {
+    // after a miss the bare word comes first, so that the ending stands out
+    if (!good && item.base && studio.have.has(arKey(item.base))) {
       await player.clip(arKey(item.base), { rate: settings.rate, signal: sig });
       await sleep(250, sig);
     }
@@ -305,7 +298,7 @@ export class Session extends EventTarget {
     if (res.say) await player.he(res.say, { signal: sig, live: true });
     await player.he(item.he, { signal: sig });
     await clip(arKey(item), settings.slow);
-    if (x && studio.have.has(arKey(x)) && (res.score !== null || !progress.words[item.id])) {
+    if (x && within(x) && studio.have.has(arKey(x)) && (res.score !== null || !progress.words[item.id])) {
       await clip(arKey(x));
       await player.he(x.he, { signal: sig });
     }

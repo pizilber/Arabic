@@ -3,7 +3,7 @@ import { settings } from './store.js';
 import { real } from './real.js';
 import { arKey } from './content.js';
 
-// x: an item, or { ar } for any other text
+// x: an item, { ar } for any other text, or { k } for a recording by its key
 export function voiceOf(x) {
   const r = real.get(arKey(x));
   return r ? r.he : `Google${settings.voice?.name ? `, ${settings.voice.name}` : ''}`;

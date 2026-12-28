@@ -49,7 +49,7 @@ with sync_playwright() as p:
     c = Claude(); ctx, page = open_app(p, g); ctx.route('https://api.anthropic.com/**', c); seed(page, mode='voice', knows=True)
     until(page, "!document.body.innerText.includes('מקליט את יום')&&!!document.querySelector('[data-act=go]:not([disabled])')", 90000)
     text = lambda: page.inner_text('#app')
-    quiet(page)
+    record(page, 'w1.d1.s1', 'w1.d1.s2'); quiet(page)
 
     m, T = play(page, ['w1.d1.s1'], [R]); ok('without a key Gemini judges', g.judged == 1 and not c.seen and 'Gemini מחליט אם הבנת' in text())
     page.click('[data-act=claude]'); page.wait_for_timeout(200); page.screenshot(path='/tmp/c_sheet.png')
@@ -61,7 +61,7 @@ with sync_playwright() as p:
     m, T = play(page, ['w1.d1.s1', 'w1.d1.s2'], [A('הוא בן עשרים ושבע', 'answer', 1, 'הוא מדבר על עצמו, וגם אומר את השם.'), A('מה זה עמרי', 'question'), NO, R, R])
     ok('Claude judges and explains, Gemini does neither', g.judged == 0 and not any(b.get('model') == 'gemini-3.8-flash' for _, b in g.log if b) and len(c.seen) == 5 and m == {'w1.d1.s1': [1, 2], 'w1.d1.s2': [2]})
     ok('its words reach him', any('וגם אומר את השם' in x for x in T) and any('reply' in x for x in T))
-    ok('it gets the transcript and the meaning, never a recording', 'Transcript 1: "הוא בן עשרים ושבע"' in c.seen[0]['messages'][0]['content'] and WEEK['days'][0]['s'][0]['he'] in c.seen[0]['messages'][0]['content'] and not any('audio' in json.dumps(b['messages']) for b in c.seen))
+    ok('it gets the transcript and the meaning, never a recording', 'Transcript 1: "הוא בן עשרים ושבע"' in c.seen[0]['messages'][0]['content'] and next(x['he'] for x in WEEK['days'][0]['s'] if x['id'] == 'w1.d1.s1') in c.seen[0]['messages'][0]['content'] and not any('audio' in json.dumps(b['messages']) for b in c.seen))
     ok('the settings show use and cost', '6 בקשות, בערך 0.02 דולר' in text() or print(text()[:900])); page.locator('text=בדיקת התשובות').scroll_into_view_if_needed(); page.screenshot(path='/tmp/c_used.png')
 
     page.click('[data-sw=claudeFast]'); m, T = play(page, ['w1.d1.s1'], [A('מה זה עמרי', 'question'), R]); ok('quick checking uses the small model, questions the large one', c.models() == ['haiku-5-5', 'sonnet-5-6', 'haiku-5-5']); page.click('[data-sw=claudeFast]')

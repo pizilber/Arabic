@@ -48,16 +48,19 @@ const DEFAULTS = {
   rate: 1, slow: 0.75, think: 'normal', mic: '', clean: false, awake: true, vowels: false, ready: false, knows: false, claudeKey: '', claudeFast: false, skipReal: [], newWords: 6, newSay: 4, earWords: 8, pairs: 'ear', mixRead: true, knowsSay: false,
   background: true, remind: false, tidy: false, tidyDays: 60,
 };
-const EMPTY = { items: {}, reads: {}, days: {}, parts: {}, log: [], asks: [], voices: {}, voiceNotes: {}, words: {}, want: {}, say: {}, wantSay: {}, tells: {}, best: {}, roots: { read: {} } };
+const EMPTY = { items: {}, span: 3, since: 0, reads: {}, days: {}, parts: {}, log: [], asks: [], voices: {}, voiceNotes: {}, words: {}, want: {}, say: {}, wantSay: {}, tells: {}, best: {}, roots: { read: {} } };
+// span: how many words a sentence may have by now, since: when he last chose that himself (srs.js).
 // words and say: how well he knows each word, from Arabic and to Arabic. reads and tells: the same for sentences on the page.
 // roots: the stories he has read, the last ones he saw (seen), how many words of his own there were then (base, own), and when he last asked for more
 
 export const settings = { ...DEFAULTS };
 export const progress = structuredClone(EMPTY);
 
+// Until version 15 long sentences came from the first day on. What he heard then does not say how long they may be now
+const take = (saved) => Object.assign(progress, structuredClone(EMPTY), saved?.items && !saved.span ? { since: Date.now() } : {}, saved);
 export async function loadState() {
   Object.assign(settings, DEFAULTS, await kv.get('settings'));
-  Object.assign(progress, structuredClone(EMPTY), await kv.get('progress'));
+  take(await kv.get('progress'));
 }
 export function saveSettings(patch = {}) {
   Object.assign(settings, patch);
@@ -72,7 +75,7 @@ export function exportProgress(words) {
 export async function importProgress(text) {
   const d = JSON.parse(text);
   if (d.app !== 'arabic' || !d.progress?.items) throw new Error('bad file');
-  Object.assign(progress, structuredClone(EMPTY), d.progress);
+  take(d.progress);
   await saveProgress();
   await kv.set('bank', d.words ?? []);
   return d.words ?? [];

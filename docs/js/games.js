@@ -1,14 +1,13 @@
 // Games with the words of the bank. A mistake brings the word back sooner. A success changes nothing in the schedule, because picking one of four is easier than remembering.
 import { settings, saveSettings, progress, saveProgress } from './store.js';
 import { bare, WORD, byId, arKey, itemClips } from './content.js';
-import { today, state } from './srs.js';
+import { today, state, within } from './srs.js';
 import { bank, idOf, wordsIn, freshWords, example, sooner, senses, lead, hint } from './bank.js';
 import { distance } from './brain.js';
 import { playItem } from './reader.js';
 import { wordRow, wordSheet } from './words.js';
 import { player } from './player.js';
 import { studio } from './studio.js';
-import { real } from './real.js';
 import { $, esc, ar, arIn, icon, star, count } from './ui.js';
 
 export const GAMES = [
@@ -19,10 +18,10 @@ export const GAMES = [
   { id: 'minute', icon: 'clock', he: 'דקה אחת', what: 'נכון או לא? כמה שיותר', play: minute },
   { id: 'gap', icon: 'gap', he: 'מילה חסרה', what: 'קוראים ומשלימים', play: gap },
 ];
-const ROUNDS = 10;
+const ROUNDS = 10, SOON = 'המשחק הזה נבנה ממשפטים שכבר שמעת, ושאינם ארוכים מדי. הוא ייפתח אחרי השיעור הבא.';
 
 const shuffle = (l) => l.map((x) => [Math.random(), x]).sort(([a], [b]) => a - b).map(([, x]) => x);
-const ready = (x) => studio.have.has(arKey(x)) || real.has(arKey(x));
+const ready = (x) => studio.have.has(arKey(x));
 const small = (w) => w.l === 2;
 
 // Words he has met, the shaky ones first. When there are not enough yet, also the next new ones
@@ -31,10 +30,10 @@ function pool(test, least = 16) {
   const met = Object.keys(progress.words).map((id) => bank.get(id)).filter((w) => w && !small(w) && test(w)).map((w) => [shaky(w), w]).sort(([a], [b]) => a - b).map(([, w]) => w);
   return met.length >= least ? met : [...met, ...freshWords().filter((w) => test(w) && !small(w)).slice(0, least - met.length)];
 }
-// Sentences he has already studied, so that a game never gives away a new one
+// Sentences he has already studied, so that a game never gives away a new one, and none that is still too long for him
 function sentences(test = () => true) {
-  const own = Object.keys(progress.words).map((id) => bank.get(id)).filter((w) => w?.ex).map(example).filter((x) => x?.kind === 'x' && ready(x));
-  return shuffle([...[...byId.values()].filter((x) => x.kind === 's' && state(x.id) && ready(x)), ...own].filter(test));
+  const own = Object.keys(progress.words).map((id) => bank.get(id)).filter((w) => w?.ex).map(example).filter((x) => x?.kind === 'x');
+  return shuffle([...[...byId.values()].filter((x) => x.kind === 's' && state(x.id)), ...own].filter((x) => within(x) && ready(x) && test(x)));
 }
 // Wrong answers for a word: the same kind of word, some of them close in sound
 function others(w, n, not = new Set()) {
@@ -143,7 +142,7 @@ const target = (x) => wordsIn(x).map((i) => bank.get(i)).filter((w) => !small(w)
 
 function catchWord(on) {
   const list = sentences((x) => target(x));
-  if (list.length < 5) return void on.empty('המשחק הזה נבנה מהמשפטים שכבר למדת. הוא ייפתח אחרי השיעור הראשון.');
+  if (list.length < 5) return void on.empty(SOON);
   return quiz(on, list.map((x) => () => {
     const w = target(x);
     return { word: w, sound: x, last: x, ask: `${star}<h2>איזו מילה הייתה במשפט?</h2>`, options: shuffle([w, ...others(w, 3, new Set(wordsIn(x)))]).map((o) => ({ html: esc(o.he), right: o === w })), after: marked(x, w.id) };
@@ -152,7 +151,7 @@ function catchWord(on) {
 
 function gap(on) {
   const list = sentences((x) => target(x) && [...x.ar.matchAll(WORD)].length > 2);
-  if (list.length < 5) return void on.empty('המשחק הזה נבנה מהמשפטים שכבר למדת. הוא ייפתח אחרי השיעור הראשון.');
+  if (list.length < 5) return void on.empty(SOON);
   const all = [...byId.values()].filter((x) => x.kind === 's' || x.kind === 'l').flatMap((x) => [...x.ar.matchAll(WORD)].map((m) => bare(m[0])));
   return quiz(on, list.map((x) => () => {
     const w = target(x), m = [...x.ar.matchAll(WORD)].find((k) => idOf(k[0]) === w.id), said = bare(m[0]), opts = new Set([said]), ids = new Set(wordsIn(x));
@@ -165,7 +164,7 @@ function gap(on) {
 // ---------- building a sentence ----------
 function build(on) {
   const words = (x) => [...x.ar.matchAll(WORD)].map((m) => bare(m[0])), list = sentences((x) => words(x).length > 2 && words(x).length < 9).slice(0, 8);
-  if (list.length < 4) return void on.empty('המשחק הזה נבנה מהמשפטים שכבר למדת. הוא ייפתח אחרי השיעור הראשון.');
+  if (list.length < 4) return void on.empty(SOON);
   const all = shuffle([...byId.values()].filter((x) => x.kind === 's').flatMap(words));
   // every second sentence is asked in Hebrew, and heard only when it is done
   let i = -1, first = 0, x, want, tiles, put, tries, done, say, order;

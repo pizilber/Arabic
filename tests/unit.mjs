@@ -86,48 +86,83 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
       ['credit', 429, err('rate_limit_error', 'You have reached your API usage limits: x', { error_code: 'enforced_spend_limit_reached' })], ['minute', 429, err('rate_limit_error', 'x')], ['missing', 404, err('not_found_error', 'model: x')],
       ['blocked', 403, err('permission_error', 'x')], ['busy', 529, err('overloaded_error', 'Overloaded')], ['busy', 500, null], ['bad', 400, err('invalid_request_error', 'output_config: x')]]) assert.equal(readError(st, b).kind, k, `${st} ${JSON.stringify(b)}`);
   },
-  async 'two weeks of study'() {
-    const real = Date.now;
-    let now = new Date(2026, 11, 23, 21, 0).getTime();
+  async 'two weeks of study, from short sentences to long ones'() {
+    const real = Date.now, long = content.days.flatMap((d) => d.s).filter((x) => x.len > content.SHORT);
+    let now = new Date(2026, 11, 23, 21, 0).getTime(), p;
     Date.now = () => now;
-    const study = (p, score) => { for (const s of p.steps) { if (s.day) progress.days[s.day.id] ??= { start: srs.today() }; for (const it of s.items) it.kind === 'p' ? (progress.parts[it.id] = { at: now, score: 2 }) : srs.record(it.id, score(it)); } };
-    const shape = (p) => p.steps.map((s) => `${s.type}:${s.items.length}`).join(' ');
-    let p = srs.plan();
-    assert.equal(shape(p), 'drill:7 new:8 story:1');
-    study(p, (it) => (it.id.endsWith('s3') ? 0 : it.id.endsWith('s4') ? 1.5 : 2));
+    const study = (p, score = () => 2) => { for (const s of p.steps) { if (s.day) progress.days[s.day.id] ??= { start: srs.today() }; for (const it of s.items) it.kind === 'p' ? (progress.parts[it.id] = { at: now, score: 2 }) : srs.record(it.id, score(it)); } return srs.climb(); };
+    const shape = (p) => p.steps.map((s) => `${s.type}:${s.items.length}`).join(' '), of = (p, type) => p.steps.find((s) => s.type === type)?.items ?? [];
+    p = srs.plan(); assert.equal(shape(p), 'drill:7 new:10'); assert.deepEqual(of(p, 'new').map((x) => x.len), [2, 2, 2, 2, 2, 3, 3, 3, 3, 3]);
+    const [, , missed, twice] = of(p, 'new');
+    assert.equal(study(p, (it) => (it === missed ? 0 : it === twice ? 1.5 : 2)), 0);    // ten sentences do not say enough yet
     p = srs.plan(); assert.equal(shape(p), ''); assert.equal(p.waiting.n, 2);          // rest until tomorrow
-    assert.equal(shape(srs.plan({ early: true })), 'drill:7 new:8 story:1');           // unless he wants more
+    assert.equal(shape(srs.plan({ early: true })), 'drill:7 new:10');                  // unless he wants more
     now += 5 * 36e5; assert.equal(srs.plan().day, null);                               // 2 in the morning is still today
-    now += 7 * 36e5; p = srs.plan(); assert.equal(p.day.n, 2); assert.equal(shape(p), 'review:2 drill:7 new:8 story:1');
-    study(p, () => 2);
-    now += 864e5; p = srs.plan(); assert.equal(p.day.n, 3); assert.ok(p.steps.find((s) => s.type === 'review').items.length <= 14);
-    study(p, () => 2);
-    for (let d = 4; d <= 5; d++) { now += 864e5; p = srs.plan(); assert.equal(p.day.n, d); study(p, () => 2); }
-    // the second week begins like any other day: not on the same evening, unless he wants to
-    p = srs.plan(); assert.equal(p.waiting, w2.days[0]); assert.equal(srs.currentWeek(), w2);
-    let st = srs.stats(); assert.equal(st.seen, 40); assert.equal(st.firstTime, 38); assert.equal(st.total, 80);
-    for (const d of w2.days) { now += 864e5; p = srs.plan(); assert.equal(p.day, d); assert.ok(shape(p).endsWith('drill:7 new:8 story:1'), shape(p)); assert.ok((p.steps.find((s) => s.type === 'review')?.items.length ?? 0) <= 14); study(p, () => 2); }
-    assert.equal(srs.currentDay(), null); assert.equal(srs.currentWeek(), w2);
-    now += 3 * 864e5; p = srs.plan(); assert.ok(p.steps.every((s) => s.type === 'review') && p.steps.length === 1);
-    st = srs.stats(); assert.equal(st.seen, 80);
+    now += 7 * 36e5; p = srs.plan(); assert.equal(p.day.n, 2); assert.equal(shape(p), 'review:2 drill:7 new:10');
+    assert.deepEqual(srs.rung(), { met: 10, clear: 8, next: 4, up: false }); assert.equal(study(p), 4); assert.equal(srs.plan({ early: true }).day.n, 3);
+    // from now on a few longer ones a day, always of days that he has finished before, and one word longer when the last ones are clear
+    const spans = [4], heard = new Set();
+    for (let d = 3; d <= 10; d++) {
+      now += 864e5; p = srs.plan(); assert.equal(p.day, content.days[d - 1]); assert.equal(of(p, 'new').length, 10); assert.equal(of(p, 'story').length, 0); assert.ok(of(p, 'review').length <= 18);
+      const more = of(p, 'grow'); assert.equal(more.length, srs.GROW); assert.ok(more.every((x) => x.len > 3 && x.len <= progress.span && content.days.indexOf(x.day) < d - 1 && !heard.has(x))); assert.deepEqual(more.map((x) => x.len), more.map((x) => x.len).sort());
+      more.forEach((x) => heard.add(x)); if (d === 3) assert.ok(more.every((x) => x.len === 4));
+      const up = study(p); if (up) { assert.ok(of(p, 'grow').some((x) => x.len === spans.at(-1))); spans.push(up); }
+      { const again = srs.plan(); assert.ok(again.steps.every((s) => s.type === 'review'), shape(again)); }
+    }
+    assert.ok(spans.length >= 2 && spans.every((n, i) => n === srs.SPANS[i + 1]), spans.join()); assert.equal(srs.currentDay(), null); assert.equal(srs.currentWeek(), w2);
+    // the lessons are over: more of the longer ones a day, until none is left, and at last the story, one passage a day
+    for (let i = 0, told = 0; i < 40; i++) {
+      now += 864e5; p = srs.plan(); assert.ok(of(p, 'grow').length <= 2 * srs.GROW); told += of(p, 'story').length;
+      if (of(p, 'story').length) assert.ok(progress.span === 99 && of(p, 'story').length === 1 && p.steps.at(-1).type === 'story');
+      study(p); if (i === 39) assert.equal(told, 10);
+    }
+    assert.equal(progress.span, 99); assert.ok(long.every((x) => srs.state(x.id))); assert.deepEqual(srs.ripe(), []);
+    const st = srs.stats(); assert.equal(st.seen, st.total); assert.equal(st.firstTime, st.total - 2); assert.equal(st.weak.length, 0);
     Date.now = real;
   },
-  async 'one part of an interview a day, and then the next interview'() {
-    const real = Date.now, [t1, t2] = [await content.loadTalk(1), await content.loadTalk(2)];
-    let now = new Date(2027, 0, 20, 21, 0).getTime();
-    Date.now = () => now;
-    for (const p of [...t1.p, ...t2.p]) {
-      assert.equal(srs.talkPart(), p); progress.parts[p.id] = { at: now, score: 2 };
-      assert.equal(srs.talkPart(), null); now += 864e5;
+  async 'how long the sentences are follows from what is clear to him, or from what he chooses'() {
+    const all = content.days.flatMap((d) => d.s), reset = () => Object.assign(progress, { items: {}, parts: {}, days: {}, span: 3, since: 0 }), hear = (l, score) => l.forEach((x, i) => srs.record(x.id, score(i)));
+    const three = all.filter((x) => x.len <= 3), four = all.filter((x) => x.len === 4), nine = all.find((x) => x.len > 7);
+    // three out of ten are not clear yet: he stays, until they are, and hearing them again counts
+    reset(); hear(three.slice(0, 20), (i) => (i % 10 < 3 ? 0 : 2)); assert.equal(srs.climb(), 0); assert.equal(progress.span, 3);
+    for (let k = 0; k < 2; k++) hear(three.slice(0, 20).filter((_, i) => i % 10 < 3), () => 2); assert.equal(srs.climb(), 4); assert.equal(srs.climb(), 0);
+    // what he heard without answering says nothing
+    reset(); hear(three, () => null); assert.equal(srs.climb(), 0); assert.equal(srs.rung().met, 0);
+    // a long sentence from before waits, with its record, until its length has come
+    reset(); srs.record(nine.id, 0, Date.now() - 3 * 864e5); assert.ok(!srs.due(['s']).some(srs.within)); assert.deepEqual(srs.plan().steps.map((s) => s.type), ['drill', 'new']); assert.equal(srs.stats().weak.length, 0);
+    await srs.setSpan(99).catch(() => {}); assert.equal(srs.plan().steps[0].items[0], nine); assert.equal(srs.stats().weak[0], nine);
+    // the long ones that he heard before version 16, which did not write down the day, do not come back all at once: a few a day, as if they were new
+    reset(); progress.span = 5; for (const d of content.days.slice(0, 3)) for (const x of d.s) { srs.record(x.id, 0, Date.now() - 5 * 864e5); if (x.len > 3) delete progress.items[x.id].from; }
+    const step = (type) => srs.plan().steps.find((s) => s.type === type)?.items ?? [], back = step('grow'); assert.equal(back.length, srs.GROW); assert.ok(back.every((x) => x.len > 3 && x.len <= 5)); assert.ok(step('review').length >= 12); assert.ok([...step('review'), ...srs.stats().weak].every((x) => x.len <= 3));
+    back.forEach((x) => srs.record(x.id, 0)); assert.deepEqual(srs.ripe(), []); assert.ok(back.every((x) => srs.due(['s'], srs.today() + 1).filter(srs.awake).includes(x) && srs.stats().weak.includes(x)));
+    // his own choice holds. Only what he hears after it can change it
+    reset(); hear([...three, ...four], () => 2); progress.span = 4; assert.equal(srs.rung().up, true);
+    await new Promise((ok) => setTimeout(ok, 5)); srs.setSpan(3); assert.deepEqual(srs.rung(), { met: 0, clear: 0, next: 4, up: false });
+    await new Promise((ok) => setTimeout(ok, 5)); hear(three.slice(0, 12), () => 2); assert.equal(srs.climb(), 4);
+    reset();
+  },
+  async 'interviews are only for reading, each sentence as it was spoken'() {
+    const talks = [await content.loadTalk(1), await content.loadTalk(2)], { real: voices } = await import('../docs/js/real.js'), clips = JSON.parse(readFileSync(at('../docs/data/voices.json'))).clips;
+    assert.ok(Object.keys(clips).every((k) => /^(real|talk|cut):/.test(k)));
+    for (const p of talks.flatMap((t) => t.p)) {
+      for (const [i, c] of content.talkClips(p).entries()) assert.ok(c.key.startsWith('real:') && clips[c.key] && content.arKey(p.s[i]) === c.key, c.key);
+      for (const x of p.s) { assert.equal(x.kind, 'l'); assert.ok(!srs.due(['s', 'w'], 1e9).includes(x)); }
+      for (const x of [p, ...p.s]) for (const m of [x.a ?? x.he, ...(x.a ?? x.he).split(',')]) assert.equal(command(m), null, m);
     }
-    assert.equal(srs.talkPart(), null); Date.now = real;
-    for (const t of [t1, t2]) for (const p of t.p) for (const x of [p, ...p.s]) for (const m of [x.a ?? x.he, ...(x.a ?? x.he).split(',')]) assert.equal(command(m), null, m);
+    // the same word: Google in the lessons, and a speaker, if there is one, for a word that is tapped in a passage
+    const line = { kind: 'l' }, sentence = { kind: 's' };
+    voices.set('real:شغل', { f: 'x.mp3', he: 'דובר' }); assert.equal(content.wordClip('شُغُل', line).key, 'real:شغل'); assert.equal(content.wordClip('شُغُل', sentence).key, 'ar:شغل'); assert.equal(content.arKey({ ar: 'شُغُل' }), 'ar:شغل');
+    voices.clear(); assert.equal(content.wordClip('شُغُل', line).key, 'ar:شغل');
   },
   async 'every recording the course needs is well formed'() {
-    for (const d of content.days) for (const c of content.dayClips(d)) { assert.ok(c.text && c.key === `${c.lang}:${c.text}`); if (c.lang === 'ar') assert.ok(!/[\u05D0-\u05EA]/.test(c.text), c.text); else assert.ok(!/[\u0600-\u06FF]/.test(c.text), c.text); }
+    const every = content.days.flatMap((d) => [content.dayClips(d), ...d.s.map(content.longClips), content.partClips(d.part)]).flat();
+    for (const c of every) { assert.ok(c.text && c.key === `${c.lang}:${c.text}`); if (c.lang === 'ar') assert.ok(!/[\u05D0-\u05EA]/.test(c.text), c.text); else assert.ok(!/[\u0600-\u06FF]/.test(c.text), c.text); }
     // a verb is checked for the person it is about, and is recorded again with all its vowels
-    const verbs = w2.days.flatMap((d) => content.dayClips(d)).filter((c) => c.who);
-    assert.ok(verbs.length > 40 && verbs.every((c) => c.size === 'word' && ['I', 'you', 'he', 'we'].includes(c.who) && content.bare(c.full) !== c.full)); assert.ok(!w1.days.some((d) => content.dayClips(d).some((c) => c.who)));
+    const verbs = every.filter((c) => c.who); assert.ok(verbs.length > 40 && verbs.every((c) => c.size === 'word' && ['I', 'you', 'he', 'we'].includes(c.who) && content.bare(c.full) !== c.full), JSON.stringify(verbs.find((c) => content.bare(c.full) === c.full)));
+    // in the word bank v only says that a word is a verb, and there is no person to check
+    assert.equal(content.itemClips({ kind: 'v', ar: 'دَرَس', he: 'למד', v: 1 })[0].who, undefined);
+    // a day begins with short sentences, and its lesson holds nothing else
+    for (const d of content.days) { assert.deepEqual(d.s.map((x) => x.len), d.s.map((x) => x.len).sort((a, b) => a - b)); assert.ok(content.short(d).length === 10 && d.s.length > 14, d.id); const l = d.s.filter((x) => x.len > 3).map(content.arKey); assert.ok(!content.dayClips(d).some((c) => l.includes(c.key))); }
     // every word can be tapped for its meaning
     for (const d of content.days) for (const x of [...d.s, ...d.part.s]) for (const t of x.ar.match(content.WORD)) assert.ok(content.meaning(t), t);
   },
@@ -157,7 +192,7 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
     const order = b.freshWords(), first = b.wordsIn(d1.s[0]).map((id) => b.bank.get(id)).filter((w) => !w.l);
     assert.ok(first.length && first.every((w) => order.indexOf(w) < 8), order.slice(0, 8).map((w) => w.ar).join(' ')); assert.ok(order.findIndex((w) => w.l === 1) > 20); assert.ok(order.findIndex((w) => w.l === 2) > order.findLastIndex((w) => w.l === 1));
     // a later day is not given away
-    const today = new Set([...d1.s, ...d1.part.s, ...content.talks[0].p[0].s].flatMap(b.wordsIn)), later = content.days[6].s.flatMap(b.wordsIn).filter((id) => !today.has(id) && !b.bank.get(id).l); assert.ok(later.length && later.every((id) => !order.includes(b.bank.get(id))));
+    const today = new Set([...d1.s, ...d1.part.s].flatMap(b.wordsIn)), later = content.days[6].s.flatMap(b.wordsIn).filter((id) => !today.has(id) && !b.bank.get(id).l); assert.ok(later.length && later.every((id) => !order.includes(b.bank.get(id))));
     // new words a day. One that he already knew does not count
     assert.equal(b.newLeft(), settings.newWords); b.grade(order[0].id, 3); b.grade(order[1].id, 4); assert.equal(b.newLeft(), settings.newWords - 1);
     assert.equal(b.level(order[0].id), 1); assert.equal(b.level(order[1].id), 2); assert.equal(progress.words[order[1].id].due, day + 8);
@@ -236,21 +271,25 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
     byId.clear(); Object.assign(progress, { items: {}, parts: {}, days: {}, words: {}, say: {}, want: {}, wantSay: {} });
     assert.equal((await need.loadCourse()).whole, true);
     // two days are behind him, and he has begun with some words, one of which comes back only in a month
-    for (const d of days.slice(0, 2)) { progress.days[d.id] = { start: t - 1 }; progress.parts[d.part.id] = { at: Date.now() - 864e5, score: 2 }; for (const x of [...d.s, ...d.drill]) progress.items[x.id] = { b: 3, due: t + 9, n: 1, ok: 1, h: [2], last: Date.now() - 864e5 }; }
+    for (const d of days.slice(0, 2)) { progress.days[d.id] = { start: t - 1 }; for (const x of [...content.short(d), ...d.drill]) progress.items[x.id] = { b: 3, due: t + 9, n: 1, ok: 1, h: [2], last: Date.now() - 864e5, from: t - 1 }; }
+    progress.span = 4;
     const own = [...b.bank.values()].filter((w) => w.ex && b.example(w)?.kind === 'x'), [later, never] = [own[3], own.at(-1)];
     for (const w of [...own.slice(0, 3), later]) b.grade(w.id, 3, t - 1);
     progress.words[later.id].due = t + 14;
     let soon, far;
     const plan = studio.plan; studio.plan = (...l) => { [soon, far] = l.map((x) => x.map((c) => c.key)); };
     settings.ready = false; need.prepare(); assert.equal(soon, undefined); settings.ready = true; need.prepare(); studio.plan = plan;
-    const all = new Set([...soon, ...far]), parts = talks.flatMap((x) => x.p), key = (x) => itemClips(x)[0].key, tokens = (l) => l.flatMap((x) => x.ar.match(WORD)).map((w) => wordClip(w).key);
-    for (const c of [...dayClips(days[2]), ...dayClips(days[3]), ...talkClips(parts[0]), ...talkClips(parts[1]), ...b.bankClips()]) assert.ok(soon.includes(c.key), c.key);
+    const all = new Set([...soon, ...far]), parts = talks.flatMap((x) => x.p), key = (x) => itemClips(x)[0].key, tokens = (l) => l.flatMap((x) => x.ar.match(WORD).map((w) => wordClip(w, x).key));
+    // near: the lessons of today and tomorrow, the longer sentences of both days, the passage he reads next to them, and the words
+    const long = days.slice(0, 2).flatMap((d) => d.s).filter((x) => x.len === 4), five = days.flatMap((d) => d.s).filter((x) => x.len === 5), ar = (l) => l.filter((c) => c.lang === 'ar');
+    assert.ok(long.length >= 8); for (const c of [...dayClips(days[2]), ...dayClips(days[3]), ...long.slice(0, 8).flatMap(content.longClips), ...ar(content.partClips(days[2].part)), ...b.bankClips()]) assert.ok(soon.includes(c.key), c.key);
+    assert.ok(five.every((x) => !soon.includes(key(x)))); for (const c of parts.flatMap(talkClips)) assert.ok(all.has(c.key) && !soon.includes(c.key)); assert.ok(soon.indexOf(key(long[0])) > soon.indexOf(key(content.short(days[2])[9])));
     for (const x of byId.values()) if (x.ar) assert.ok(all.has(key(x)), x.ar);
     for (const l of [...days.flatMap((d) => [d.s, d.part.s]), ...parts.map((p) => p.s)]) for (const k of tokens(l)) assert.ok(all.has(k), k);
     for (const w of b.bank.values()) { assert.ok(all.has(key(w)), w.ar); if (b.example(w)) assert.ok(all.has(key(b.example(w))), w.ex); }
     for (const [a, he] of JSON.parse(readFileSync(at('../docs/data/roots.json'), 'utf8')).s.flatMap((x) => x.add ?? [])) assert.ok(all.has(key({ ...b.card(a, he), kind: 'v' })), a);
     const only = (l) => l.filter((k) => !soon.includes(k)), first = (l) => Math.min(...only(l).map((k) => far.indexOf(k))), order = [[key(b.example(later))], dayClips(days[4]).map((c) => c.key), dayClips(days[6]).map((c) => c.key), dayClips(days[9]).map((c) => c.key)].map(first);
-    assert.deepEqual(order, [...order].sort((x, y) => x - y)); assert.ok(first(tokens(days[2].s)) < order[2]); assert.ok(first([key(b.example(never))]) > order[2]);
+    assert.deepEqual(order, [...order].sort((x, y) => x - y)); assert.ok(first(five.map(key)) < first(days.flatMap((d) => d.s).filter((x) => x.len > 7).map(key))); assert.ok(first(tokens(days[2].s)) < order[2]); assert.ok(first([key(b.example(never))]) > order[2]);
     assert.equal(new Set(need.everything().map((c) => c.key)).size, all.size);
   },
 };

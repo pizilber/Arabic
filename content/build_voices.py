@@ -85,13 +85,13 @@ def main():
                            input=x.astype('<f4').tobytes(), check=True)
         assert path.exists(), f'missing {name}; set RAW'
         total += path.stat().st_size
-        key = c.get('key') or 'ar:' + c.get('t', bare(c['ar']))
+        key = c.get('key') or 'real:' + c.get('t', bare(c['ar']))  # ar: שמור לאותו טקסט בקול של Google
         assert key not in clips, key
         v = hashlib.sha1(path.read_bytes()).hexdigest()[:6]
         clips[key] = {'f': f'{name}?{v}', 'p': c['p']}
     compare = [{'t': c.get('t', bare(c['ar'])), **c} for c in src['compare']]
     for c in compare:
-        assert 'ar:' + c['t'] in clips, c['ar']
+        assert 'real:' + c['t'] in clips, c['ar']
     (DOCS / 'data' / 'compare.json').write_text(json.dumps(compare, ensure_ascii=False, separators=(',', ':')), 'utf-8')
     for f in out.glob('*.mp3'):
         if f.name not in keep: f.unlink()

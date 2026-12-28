@@ -5,12 +5,14 @@ import { $, esc, ar, icon, star, toast, trouble, count } from './ui.js';
 import { arKey } from './content.js';
 import { origin } from './origin.js';
 import { bank, example, ways, hint } from './bank.js';
-import { today } from './srs.js';
+import { today, within } from './srs.js';
 import { wordRow, wordSheet, otherWays } from './words.js';
 import { player } from './player.js';
 import { soundsWrong } from './reader.js';
 
-const WHAT = { words: 'מילה מהמאגר', drill: 'מילה', review: 'חזרה', new: 'משפט חדש', retry: 'עוד סיבוב', story: 'סיפור', talk: 'ריאיון אמיתי' };
+const WHAT = { words: 'מילה מהמאגר', drill: 'מילה', review: 'חזרה', new: 'משפט חדש', grow: 'משפט ארוך יותר', retry: 'עוד סיבוב', story: 'סיפור' };
+// After a lesson that has shown that he is ready for longer sentences
+const longer = (n) => (n > 9 ? 'מהפעם הבאה יבואו משפטים בכל אורך, וגם קטעים מהסיפור.' : `מהפעם הבאה יבואו גם משפטים של ${n} מילים.`);
 
 export let session = null;
 
@@ -65,7 +67,7 @@ export function quit() {
 function out(s, leave) {
   document.body.classList.remove('full');
   session = null;
-  if (s.scores.size) toast('נשמר. אפשר להמשיך מכאן בכל זמן.');
+  if (s.scores.size) toast(`נשמר. אפשר להמשיך מכאן בכל זמן.${s.longer ? ` ${longer(s.longer)}` : ''}`);
   leave();
 }
 
@@ -87,7 +89,7 @@ function inside(v) {
   }
   if (it.kind === 'v') {
     const x = example(it);
-    return `${it.p ? `<div class="pic" aria-hidden="true">${it.p}</div>` : ''}${ar(it.ar)}<p class="he">${esc(it.he)}</p>${said(v)}${x ? `<div class="focus"><span>${ar(x.ar)}${esc(x.he)}</span></div>` : ''}`;
+    return `${it.p ? `<div class="pic" aria-hidden="true">${it.p}</div>` : ''}${ar(it.ar)}<p class="he">${esc(it.he)}</p>${said(v)}${x && within(x) ? `<div class="focus"><span>${ar(x.ar)}${esc(x.he)}</span></div>` : ''}`;
   }
   return `${ar(it.ar)}<p class="he">${esc(it.he)}</p>${said(v)}${it.f && it.kind === 's' ? `<div class="focus">${it.f.map((f) => `<span><bdi lang="ar">${esc(f.ar)}</bdi> ${esc(f.he)}</span>`).join('')}</div>` : ''}`;
 }
@@ -123,6 +125,7 @@ function finish(s, leave) {
   app.innerHTML = `<div class="gap"><h1>${s.finished ? (only ? 'סיימת סיבוב' : 'סיימת להיום') : 'עצרת באמצע'}</h1>
     ${judged.length ? `<p>הבנת ${good} מתוך ${judged.length} בשמיעה ראשונה.</p>` : all.length ? `<p>שמעת ${count(all.length, 'פריט אחד', 'פריטים')}.</p>` : every.length ? '' : '<p>עוד לא עברת על אף משפט.</p>'}
     ${old ? `<p>זכרת ${old - gone.length} מתוך ${count(old, 'מילה אחת', 'מילים')}.</p>` : ''}${fresh.length ? `<p>${count(fresh.length, 'מילה חדשה אחת', 'מילים חדשות')}.</p>` : ''}
+    ${s.longer ? `<p><b>${longer(s.longer)}</b></p>` : ''}
     ${missed.length ? `<section><h2>חוזר בפעם הבאה</h2><div class="rows">${missed.map((it) => `<button class="row" data-play="${it.id}"><span>${ar(it.ar)}<small>${esc(it.he)}</small></span>${icon('play')}</button>`).join('')}</div></section>` : ''}
     ${gone.length ? `<section><h2>מילים שלא זכרת</h2><div class="rows">${rows(gone)}</div></section>` : ''}
     ${fresh.length ? `<section><h2>מילים חדשות</h2><div class="rows">${rows(fresh)}</div></section>` : ''}

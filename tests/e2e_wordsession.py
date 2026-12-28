@@ -7,11 +7,11 @@ with sync_playwright() as p:
     ctx, page = open_app(p, g); seed(page, mode='voice', knows=True, newSay=0); page.wait_for_selector('[data-act=go]')
     page.goto(URL + '#/words'); page.wait_for_selector('.games')
     # two words he knew long ago, now due
-    get(page, "(async()=>{for(const i of ['بيت','يوم']){b.know(i,0)}await (await import('/Arabic/js/store.js')).saveProgress()})()")
+    get(page, "(async()=>{for(const i of ['بيت','يوم']){b.know(i,0)}await (await import('/Arabic/js/store.js')).saveProgress();(await import('/Arabic/js/need.js')).prepare()})()")
     until(page, "import('/Arabic/js/studio.js').then(m=>!m.studio.waiting('ar')&&!m.studio.waiting('he')&&!m.studio.coming.size)", 150000)
     page.goto(URL + '#/'); page.wait_for_selector('[data-act=go]:not([disabled])')
     line = page.inner_text('.gap p'); ok('the lesson has words now', 'מילים' in line or 'מילה' in line); print('    ', line)
-    steps = get(page, 'r.plan().steps.map(s=>s.type+":"+s.items.length)'); ok('just before the sentences that need them', [s.split(':')[0] for s in steps] == ['words', 'drill', 'new', 'story']); quiet(page)
+    steps = get(page, 'r.plan().steps.map(s=>s.type+":"+s.items.length)'); ok('just before the sentences that need them', [s.split(':')[0] for s in steps] == ['words', 'drill', 'new']); quiet(page)
 
     # ---------- only words ----------
     page.goto(URL + '#/words'); page.click('[data-act=ear]'); page.evaluate(TRACE)
@@ -39,10 +39,10 @@ with sync_playwright() as p:
     ok('sentences are untouched', get(page, "Object.keys(progress.items).length") == 0)
 
     # ---------- a word missed inside a sentence ----------
-    s = get(page, "(()=>{const x=c.byId.get('w1.d1.s1');return {ar:x.ar,ids:b.wordsIn(x),tok:x.ar.match(c.WORD).filter(t=>b.idOf(t)&&!b.bank.get(b.idOf(t)).l)}})()")
+    s = get(page, "(()=>{const x=c.byId.get('w1.d1.s14');return {ar:x.ar,ids:b.wordsIn(x),tok:x.ar.match(c.WORD).filter(t=>b.idOf(t)&&!b.bank.get(b.idOf(t)).l)}})()")
     miss = s['tok'][-1]; mid = get(page, f"b.idOf({json.dumps(miss)})")
     g.judge = lambda b: dict(heard='לא שמעתי את סוף המשפט הזה', kind='answer', score=1, say='פספסת מילה אחת.', missed=[miss, 'شي غريب'])
-    page.evaluate("async()=>{const b=await import('/Arabic/js/play.js'),c=await import('/Arabic/js/content.js');history.pushState({},'','#/play');document.getElementById('nav').hidden=true;b.begin({day:null,steps:[{type:'review',items:[c.byId.get('w1.d1.s1')]}]},()=>{location.hash='#/'})}")
+    page.evaluate("async()=>{const b=await import('/Arabic/js/play.js'),c=await import('/Arabic/js/content.js');history.pushState({},'','#/play');document.getElementById('nav').hidden=true;b.begin({day:null,steps:[{type:'review',items:[c.byId.get('w1.d1.s14')]}]},()=>{location.hash='#/'})}")
     until(page, "document.body.innerText.includes('סיימת להיום')", 90000); t = page.inner_text('#app'); page.screenshot(path='/tmp/ws_miss.png')
     ok('it is named in the summary', 'מילים שהתפספסו במשפטים' in t); q = get(page, "[b.freshWords(1)[0]?.id,b.dueWords()[0]?.id]"); ok('and is the next card', mid in q)
     ok('the judge is asked about words', '"missed"' in json.dumps([b.get('system_instruction', '') for _, b in g.log if b and 'system_instruction' in b][-1], ensure_ascii=False).replace('\\"', '"'))

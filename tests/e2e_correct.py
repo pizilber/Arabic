@@ -29,7 +29,7 @@ def play(page, steps, script):
 with sync_playwright() as p:
     ctx, page = open_app(p, g); seed(page, mode='voice', knows=True)
     until(page, "!document.body.innerText.includes('מקליט את יום')&&!!document.querySelector('[data-act=go]:not([disabled])')", 90000)
-    page.evaluate('window.LEFT=false'); quiet(page)
+    page.evaluate('window.LEFT=false'); record(page, 'w1.d1.s1', 'w1.d1.s3', 'w1.d1.s4', 'w1.p1'); quiet(page)
 
     # the last word of the drill, taken back while the first sentence is being asked
     m, o, rest, extra, T = play(page, [['drill', ['w1.d1.w1']], ['new', ['w1.d1.s1']]], [says_it('w1.d1.w1'), A('טעיתי'), NO, R, says_it('w1.d1.w1')])
