@@ -21,6 +21,10 @@ export class Sounds {
   arabic(x, signal, rate = 1) {
     return player.clip(arKey(x), { rate: rate * settings.rate, signal });
   }
+  async slowly(x, signal) {
+    await this.arabic(x, signal, settings.slow);
+    await sleep(250, signal);
+  }
   hebrew(text, signal) {
     return player.he(text, { signal });
   }
@@ -29,7 +33,7 @@ export class Sounds {
    * The piece itself: Arabic, or Hebrew when he is to say it in Arabic. asked(): the question about a passage begins.
    */
   async piece(item, rate, signal, asked) {
-    if (item.kind === 'o') return this.hebrew(item.ask, signal);
+    if (item.say) return this.hebrew(item.ask, signal);
     if (item.kind !== 'p') return this.arabic(item, signal, rate);
     await this.passage(item, rate, signal);
     asked();
@@ -47,8 +51,9 @@ export class Sounds {
   /** The answer, and nothing else. */
   async answer(item, signal) {
     if (item.kind === 'p') return this.hebrew(item.a, signal);
-    if (item.kind !== 'o') return this.hebrew(item.he, signal);
+    if (!item.say) return this.hebrew(item.he, signal);
     await this.arabic(item, signal);
+    if (item.kind !== 'o') return undefined;
     // he may have said one of the other words for it
     const others = ways(item.w).filter((w) => w !== item.w && studio.have.has(arKey(w)));
     for (const w of others.slice(0, 2)) {
@@ -61,7 +66,7 @@ export class Sounds {
     if (times > 1) return this.detail(item, signal);
     if (item.kind === 'p') {
       await this.passage(item, 1, signal);
-    } else if (item.kind !== 'o') {
+    } else if (!item.say) {
       await this.arabic(item, signal);
       await sleep(200, signal);
     }
@@ -74,12 +79,8 @@ export class Sounds {
    */
   async detail(item, signal) {
     if (item.kind === 'p') return this.lineByLine(item, signal);
-    const slowly = async () => {
-      await this.arabic(item, signal, settings.slow);
-      await sleep(250, signal);
-    };
-    if (item.kind === 'o') return slowly();
-    if (this.mine) await slowly(); // he has just heard the meaning, so the Arabic comes first
+    if (item.kind === 'o') return this.slowly(item, signal);
+    if (this.mine) await this.slowly(item, signal); // he has just heard the meaning, so the Arabic comes first
     await this.hebrew(item.he, signal);
     if (item.kind === 'v') await this.example(item, signal);
     for (const form of item.f ?? []) {
@@ -93,7 +94,7 @@ export class Sounds {
       await this.arabic(item.base, signal);
     }
     await sleep(200, signal);
-    if (!this.mine) await slowly();
+    if (!this.mine) await this.slowly(item, signal);
     await this.arabic(item, signal);
   }
   async lineByLine(item, signal) {
@@ -120,15 +121,14 @@ export class Sounds {
    * belongs to it.
    */
   async explain(item, type, signal) {
-    if (item.kind === 'p' || item.kind === 'o') {
+    if (item.kind === 'p' || item.say) {
       await this.answer(item, signal);
-      return this.detail(item, signal);
+      return item.say ? this.slowly(item, signal) : this.detail(item, signal);
     }
     const isNew = type === 'new' || type === 'grow' || (item.kind === 'v' && !progress.words[item.id]);
     if (isNew) return this.detail(item, signal);
     await this.hebrew(item.he, signal);
-    await this.arabic(item, signal, settings.slow);
-    await sleep(250, signal);
+    await this.slowly(item, signal);
     return this.arabic(item, signal);
   }
 

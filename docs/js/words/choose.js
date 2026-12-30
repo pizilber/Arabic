@@ -1,9 +1,8 @@
 // Which words he studies now: what is due, what is new, one round of cards, and the words inside a lesson.
-import { arKey, heKey } from '../course/clips.js';
 import { days, talks } from '../course/content.js';
 import { currentDay, partDone, today } from '../course/srs.js';
 import { progress, settings } from '../phone/store.js';
-import { studio } from '../recordings/studio.js';
+import { isAskable, isRecorded } from '../recordings/studio.js';
 import { bank, ownWords, wordsIn } from './bank.js';
 import { family, flip, lead, sayable } from './meanings.js';
 import { book, level, started, wish } from './schedule.js';
@@ -82,8 +81,8 @@ export function freshSay(max = 500, t = today()) {
     .map(([w]) => w);
 }
 
-// What is due, with a new word after every three
-function weave(old, fresh) {
+/** What is due, with a new one after every three. */
+export function weave(old, fresh) {
   const a = [...old];
   const b = [...fresh];
   const out = [];
@@ -93,8 +92,8 @@ function weave(old, fresh) {
   }
   return out;
 }
-// Two lists as one, both spread evenly from the beginning to the end
-const blend = (a, b) =>
+/** Two lists as one, both spread evenly from the beginning to the end. */
+export const blend = (a, b) =>
   [a, b]
     .flatMap((l) => l.map((x, i) => [(i + 0.5) / l.length, x]))
     .sort(([p], [q]) => p - q)
@@ -123,23 +122,25 @@ export function round(size = 20) {
 }
 
 /**
- * The words of a lesson, n at most, and only what is recorded. He has to have started with the cards first, or a word
- * he knows would count as new. both: a third of them the other way round, where he hears the Hebrew.
+ * The words of a lesson, n at most, and only what is recorded. A third of them are asked in Hebrew, if there are so
+ * many that he may be asked for. He has to have started with the cards first, or a word he knows would count as new.
  */
-export function forSession(n = settings.earWords, both = false) {
+export function forSession(n = settings.earWords) {
   if (!n || !started()) return [];
   const t = today();
-  const inArabic = (w) => studio.have.has(arKey(w));
-  const inBoth = (w) => inArabic(w) && (settings.heSpeech === 'phone' || studio.have.has(heKey(flip(w).ask)));
-  const pick = (say, most, list, open) => {
-    const fresh = open.slice(0, Math.max(1, Math.round(most / 4)));
+  const pick = (say, most, old, open) => {
+    if (most < 1) return [];
+    const some = open.slice(0, Math.max(1, Math.round(most / 4)));
     const heard = (w) => book(say)[w.id].ear ?? 0; // when he last only listened to it
-    const old = list.sort((x, y) => heard(x) - heard(y));
-    return weave(old.slice(0, most - fresh.length), fresh);
+    const back = [...old].sort((x, y) => heard(x) - heard(y));
+    return weave(back.slice(0, most - some.length), some);
   };
-  const most = both ? n - Math.round(n / 3) : n;
-  const a = pick(false, most, dueWords(t).filter(inArabic), freshWords(newLeft(t)).filter(inArabic));
-  if (!both) return blend(a, []);
-  const out = (list) => without(list.filter(inBoth), a);
-  return blend(a, pick(true, n - a.length, out(dueWords(t, true)), out(freshSay(newLeft(t, true)))).map(flip));
+  const due = dueWords(t).filter(isRecorded);
+  const fresh = freshWords(newLeft(t)).filter(isRecorded);
+  // understanding chooses first, and also gets the places that the other direction cannot fill
+  const first = pick(false, n - Math.round(n / 3), due, fresh);
+  const out = (list) => without(list, first).filter((w) => isAskable(flip(w)));
+  const b = pick(true, n - first.length, out(dueWords(t, true)), out(freshSay(newLeft(t, true))));
+  const a = pick(false, n - b.length, without(due, b), without(fresh, b));
+  return blend(a, b.map(flip));
 }

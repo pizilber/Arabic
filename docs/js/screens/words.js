@@ -20,7 +20,7 @@ export function wordsHome(app, listen) {
   app.onclick = (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'load') loadList(draw);
-    if (act === 'ear') listen(forSession(HANDS_FREE, true));
+    if (act === 'ear') listen(forSession(HANDS_FREE));
   };
   studio.want(bankClips(), { front: true, now: false });
   draw();
@@ -39,7 +39,7 @@ function view() {
   const parts = [due && count(due, 'מילה אחת לחזרה', 'לחזרה'), fresh && count(fresh, 'מילה חדשה אחת', 'חדשות')];
   const now = parts.filter(Boolean).join(', ') || 'אין חזרות להיום';
   const start = begun ? (due + fresh ? 'להתחיל' : 'עוד מילים חדשות') : 'להתחיל בלי רשימה';
-  const handsFree = forSession(HANDS_FREE, true).length;
+  const handsFree = forSession(HANDS_FREE).length;
   const introduction = `<p>שומעים מילה, נזכרים, ומסמנים כמה היה קשה. לפי זה נקבע מתי היא תחזור, כמו ב-Anki.</p><p>אם יש לך רשימה של מילים שאתה כבר יודע, כדאי לטעון אותה קודם. כך תתחיל מהמילים החדשות באמת.</p>${button('load', 'לטעון רשימת מילים', 'main')}`;
   return `<h1>מילים</h1>
     <div class="home"><div class="sign" style="margin-top:14px">${ar('كِلْماتَك')}<p class="he">המילים שלך</p><small>${esc(begun ? now : 'כל כרטיס מתחיל בשמיעה')}</small></div></div>

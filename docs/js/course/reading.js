@@ -1,5 +1,6 @@
 // What he understands on the page, which is counted apart from listening, and what he can already say of it in Arabic.
 import { progress, saveProgress, settings } from '../phone/store.js';
+import { LONG } from './length.js';
 import { today } from './srs.js';
 
 /** 1: understood from the text alone. 0.5: he had also played the sound. 0: not yet. */
@@ -27,7 +28,6 @@ export function markTold(id, yes) {
   return saveProgress();
 }
 
-const LONG = 9; // words. A longer sentence is too much to say from memory
 /**
  * Is a sentence asked from Hebrew to Arabic on this visit? Only after he has understood it, and never the whole page:
  * one half on one day and the other half on the next. What he can already say comes half as often. i: its place on the

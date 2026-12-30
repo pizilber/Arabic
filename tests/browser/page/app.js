@@ -24,6 +24,7 @@ window.follow = async () => {
       v.extra ? 'extra' : '',
       v.paused ? 'PAUSED' : '',
       v.trouble ?? '',
+      v.item?.say ? 'say' : '',
     ];
     const step = words.filter((w) => w !== '').join(' | ');
     if (step !== last) window.T.push(`${((performance.now() - start) / 1000).toFixed(1)} ${step}`);
@@ -62,14 +63,18 @@ window.knowsHim = async (net) => {
   await loadTakes();
 };
 
-/** A lesson of these pieces, as if nothing had been learned yet. steps: [[type, [id, …]], …]. out: where it leads. */
+/**
+ * A lesson of these pieces, as if nothing had been learned yet. steps: [[type, [id, …]], …]. A piece "say id" goes from
+ * Hebrew to Arabic. out: where it leads.
+ */
 window.lessonOf = async ([steps, out, day]) => {
-  const { begin, byId, days, progress } = await window.app;
-  Object.assign(progress, { items: {}, parts: {}, log: [] });
+  const { begin, byId, days, progress, turn } = await window.app;
+  const piece = (id) => (id.startsWith('say ') ? turn(byId.get(id.slice(4))) : byId.get(id));
+  Object.assign(progress, { items: {}, sayItems: {}, parts: {}, log: [] });
   history.pushState({ play: 1 }, '', '#/play');
   document.getElementById('nav').hidden = true;
   const d = days.find((x) => x.id === day);
-  const plan = steps.map(([type, ids]) => ({ type, items: ids.map((i) => byId.get(i)), day: d }));
+  const plan = steps.map(([type, ids]) => ({ type, items: ids.map(piece), day: d }));
   begin({ steps: plan, minutes: 1 }, () => {
     location.hash = out;
   });

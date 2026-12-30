@@ -128,10 +128,12 @@ function lessonOf({ pick, some, rnd, chance }) {
   const steps = [];
   const either = (w) => (chance(0.5) ? app.flip(w) : w);
   const few = (list, n) => some(list, 1 + rnd() * n);
-  if (chance(0.5)) steps.push({ type: 'review', items: [...few(POOL.forms, 2), ...few(POOL.sentences, 2)] });
+  // like turn() of the app, which version 19 did not have
+  const inBoth = (list) => list.map((x) => (chance(0.4) ? { ...x, say: true, ask: x.he } : x));
+  if (chance(0.5)) steps.push({ type: 'review', items: inBoth([...few(POOL.forms, 2), ...few(POOL.sentences, 2)]) });
   if (chance(0.5)) steps.push({ type: 'words', items: few(POOL.words, 4).map(either) });
   if (chance(0.5)) steps.push({ type: 'drill', day, items: day.drill.slice(0, 1 + rnd() * 7) });
-  if (chance(0.6)) steps.push({ type: 'new', day, items: few(day.s, 4) });
+  if (chance(0.6)) steps.push({ type: 'new', day, items: inBoth(few(day.s, 4)) });
   if (chance(0.3)) steps.push({ type: 'grow', items: few(POOL.sentences, 2) });
   if (chance(0.3) || !steps.length) steps.push({ type: 'story', items: [pick(POOL.passages)] });
   return { day: chance(0.7) ? day : null, steps, minutes: 5 };

@@ -1,10 +1,10 @@
 """Pictures of any screens, as he sees them in the middle of the course. For a look at a change without writing a test.
 
-    python3 tests/browser/shot.py '#/' '#/words/cards' lesson
+    python3 tests/browser/shot.py '#/' '#/words/cards' lesson say
     python3 tests/browser/shot.py --dark --small --full '#/settings'
     python3 tests/browser/shot.py --new '#/'        a learner who has only just begun
 
-"lesson" is a sentence of a lesson, before and after its answer.
+"lesson" is a sentence of a lesson, before and after its answer, and "say" the same from Hebrew to Arabic.
 """
 
 import argparse
@@ -54,17 +54,17 @@ with sync_playwright() as p:
 
     for screen in args.screens:
         name = re.sub(r'\W+', '-', screen).strip('-') or 'home'
-        if screen != 'lesson':
+        if screen not in ('lesson', 'say'):
             page.goto(URL + screen)
             shoot(name)
             continue
         record(page, 'w1.d1.s5')
-        lesson(page, [['new', ['w1.d1.s5']]])
+        lesson(page, [['new', ['w1.d1.s5' if screen == 'lesson' else 'say w1.d1.s5']]])
         at(page, 'wait')
-        shoot('lesson-1')
+        shoot(f'{screen}-1')
         heard(page, 'okay')
         at(page, 'mark')
-        shoot('lesson-2')
+        shoot(f'{screen}-2')
         leave(page)
     if page.errors:
         print('errors:', *page.errors[:5], sep='\n')

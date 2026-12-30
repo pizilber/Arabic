@@ -74,7 +74,7 @@ installFiles(google, version.root, lost);
 const read = (name) => JSON.parse(readFileSync(new URL(`data/${name}.json`, version.root), 'utf8'));
 const T0 = Math.floor(Date.now() / DAY);
 const EMPTY = {
-  ...{ items: {}, days: {}, parts: {}, reads: {}, words: {}, say: {}, want: {}, wantSay: {}, tells: {} },
+  ...{ items: {}, sayItems: {}, days: {}, parts: {}, reads: {}, words: {}, say: {}, want: {}, wantSay: {}, tells: {} },
   ...{ log: [], asks: [], voices: {}, voiceNotes: {}, best: {}, roots: { read: {} }, since: 0 },
 };
 const LEVELS = [0, 1, 1.5, 2, 2, 2];
@@ -101,6 +101,7 @@ function past() {
         last: at,
         from: day,
       };
+      if (chance(0.2)) p.sayItems[x.id] = { ...p.items[x.id], b: upTo(3), due: T0 + upTo(4) - 2, h: [pick(LEVELS)] };
     }
     if (chance(0.6)) p.parts[d.part.id] = { at, score: 2 };
     for (const x of d.s) if (chance(0.5)) p.reads[x.id] = pick(MARKS);

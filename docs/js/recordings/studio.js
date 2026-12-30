@@ -7,7 +7,7 @@
 // What is needed, and in which order, is decided in need.js. How many requests there are stands in quota.js, how one is
 // made in make.js. Recordings of real speakers do not come from Google, they are only copied (speakers.js).
 import { ApiError, nextReset } from '../ai/google.js';
-import { arKey } from '../course/clips.js';
+import { arKey, heKey } from '../course/clips.js';
 import { real } from '../course/real.js';
 import { clips, kv, note, settings } from '../phone/store.js';
 import { proofread, recordGroup } from './make.js';
@@ -353,3 +353,6 @@ export const studio = new Studio();
 
 /** Is everything there that he hears of this item? */
 export const isRecorded = (item) => (item.kind === 'p' ? item.s : [item]).every((x) => studio.have.has(arKey(x)));
+/** An item that he is to say, with its question. He may have chosen that the phone itself says all Hebrew. */
+export const isAskable = (item) =>
+  isRecorded(item) && (settings.heSpeech === 'phone' || studio.have.has(heKey(item.ask)));

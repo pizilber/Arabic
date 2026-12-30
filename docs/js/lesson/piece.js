@@ -19,8 +19,9 @@ const MARK = { right: 2, almost: 1, wrong: 0 };
 const CUE = { right: 'good', almost: 'part', wrong: 'miss' };
 export const isMark = (command) => command in MARK;
 
-// Milliseconds to think, when the lesson runs on by itself
-const THINK = { p: 6000, w: 2200, v: 2200, o: 3200, s: 3600 };
+// Milliseconds to think, when the lesson runs on by itself, and to say it in Arabic
+const THINK = { p: 6000, w: 2200, v: 2200, o: 2200, s: 3600 };
+const SAYING = 1000;
 
 export class Piece {
   stage = 'ask';
@@ -52,7 +53,7 @@ export class Piece {
     await session.sounds.piece(item, rate, signal, () => session.set({ phase: 'ask' }));
     session.set({ phase: 'wait' });
     if (session.mine) await session.idle(signal);
-    await sleep(THINK[item.kind] ?? THINK.s, signal);
+    await sleep((THINK[item.kind] ?? THINK.s) + (item.say ? SAYING : 0), signal);
     this.next = 'tell';
   }
 
@@ -145,11 +146,11 @@ export class Piece {
     else this.rate = slow || (this.plays > 1 && this.rate === 1) ? settings.slow : 1;
   }
   mark(command, waiting) {
-    // after he has asked for the piece again it is not quite the same
-    this.score = command === 'right' && this.plays > 1 ? 1.5 : MARK[command];
+    // after he has heard the Arabic again it is not quite the same. The Hebrew question gives nothing away
+    this.score = command === 'right' && this.plays > 1 && !this.item.say ? 1.5 : MARK[command];
     this.session.set({ score: this.score });
     player.cue(CUE[command]).catch(() => {});
     // he has marked it before the answer came, so he still hears it, unless he knew it
-    if (waiting && (command !== 'right' || this.item.kind === 'o')) this.next = 'tell';
+    if (waiting && (command !== 'right' || this.item.say)) this.next = 'tell';
   }
 }

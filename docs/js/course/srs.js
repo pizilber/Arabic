@@ -13,12 +13,24 @@ export function today(t = Date.now()) {
   return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY);
 }
 
+/** All that is known about the items, by their id. say: from Hebrew to Arabic, which has a record of its own. */
+export const records = (say) => (say ? progress.sayItems : progress.items);
 /**
- * What is known about an item, or nothing when he has not heard it yet.
+ * What is known about an item, or nothing when he has not had it yet in this direction.
  * b: box, due: day, n: answers, ok: understood at once, h: the last scores, from: the day of the first time, last: the
  * moment of the last one.
  */
-export const state = (id) => progress.items[id];
+export const state = (id, say = false) => records(say)[id];
+/** Understood at first hearing, right away or after it had come back. it: what is known about an item. */
+export const isClear = (it) => it.b > 1;
+
+// The two directions never come on the same day, because the first one would give the second away
+const saidOn = (id, d) => !!state(id, true) && today(state(id, true).last) === d;
+/** May he be asked on day d to say it in Arabic? Only what he understands by ear. */
+export function maySay(id, d = today()) {
+  const it = state(id);
+  return !!it && isClear(it) && today(it.last) < d;
+}
 
 function box(b, score, first) {
   if (score === 2) return first ? 2 : Math.min(b + 1, GAPS.length - 1);
@@ -27,9 +39,9 @@ function box(b, score, first) {
   return 0;
 }
 /** score: 2 understood on first hearing, 1.5 after a repeat, 1 partly, 0 not, null only heard. */
-export function record(id, score, now = Date.now()) {
+export function record(id, score, now = Date.now(), say = false) {
   const d = today(now);
-  const it = (progress.items[id] ??= { b: 0, due: 0, n: 0, ok: 0, h: [] });
+  const it = (records(say)[id] ??= { b: 0, due: 0, n: 0, ok: 0, h: [] });
   it.from ??= d; // version 15 did not write it down
   if (score === null) {
     it.due = d + 1;
@@ -45,9 +57,10 @@ export function record(id, score, now = Date.now()) {
 }
 
 /** What is to come back by day d, the weakest first. */
-export function due(kinds, d = today()) {
-  return Object.entries(progress.items)
-    .filter(([id, it]) => it.due <= d && byId.has(id) && kinds.includes(byId.get(id).kind))
+export function due(kinds, d = today(), say = false) {
+  const may = (id) => (say ? maySay(id, d) : !saidOn(id, d));
+  return Object.entries(records(say))
+    .filter(([id, it]) => it.due <= d && byId.has(id) && kinds.includes(byId.get(id).kind) && may(id))
     .sort(([, a], [, b]) => a.b - b.b || a.due - b.due)
     .map(([id]) => byId.get(id));
 }

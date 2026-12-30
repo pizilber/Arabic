@@ -37,14 +37,14 @@ export function cornersOf({ item, shown, reply, at, paused }) {
   return {
     flag: shown && !reply && !passage,
     back: !!item && at >= 2 && !passage && !paused,
-    slow: !!item && !paused && !passage && (item.kind !== 'o' || shown),
+    slow: !!item && !paused && !passage && (!item.say || shown),
   };
 }
 
 // ---------- the tile ----------
 export function faceOf(v) {
   // The source stands above the piece, also while he is still listening
-  const source = v.item && !v.reply && (v.shown || v.item.kind !== 'o');
+  const source = v.item && !v.reply && (v.shown || !v.item.say);
   return (source ? `<p class="src">${esc(origin(v.item))}</p>` : '') + inside(v);
 }
 const he = (text) => `<p class="he">${text}</p>`;
@@ -60,8 +60,8 @@ function inside(v) {
     return star + heard;
   }
   if (item.kind === 'p') return passage(v);
-  if (item.kind === 'o') return shown ? ar(item.ar) + he(esc(item.he)) + otherWays(item.w) : inHebrew(item);
-  if (!shown) return star;
+  if (!shown) return item.say ? inHebrew(item) : star;
+  if (item.kind === 'o') return ar(item.ar) + he(esc(item.he)) + otherWays(item.w);
   if (item.kind === 'v') {
     const x = example(item);
     const sentence = x && within(x) ? `<div class="focus"><span>${ar(x.ar)}${esc(x.he)}</span></div>` : '';
@@ -75,6 +75,7 @@ function passage({ item, shown, line, phase }) {
   return soft(esc(item.q)) + he(`<b>${esc(item.a)}</b>`);
 }
 function inHebrew(item) {
+  if (item.kind !== 'o') return `<p class="asked">${esc(item.he)}</p>`;
   const which = hint(item.w);
   const many = ways(item.w).length > 1;
   return `${wordPicture(item)}<p class="asked">${esc(item.he)}</p>${which ? soft(esc(which)) : ''}${many ? soft('יש יותר ממילה אחת. מספיקה אחת.') : ''}`;
@@ -90,7 +91,7 @@ function forms({ f }) {
 export function statusOf(v, mine) {
   const small = (text) => `<span class="soft">${text}</span>`;
   if (v.paused) return `<b>בהפסקה</b>${small(v.voice ? 'תגיד "המשך" כשתרצה' : 'הקש "המשך" כשתרצה')}`;
-  const say = v.item?.kind === 'o';
+  const say = v.item?.say;
   const passage = v.item?.kind === 'p';
   const what = v.type ? small(say ? 'מעברית לערבית' : WHAT[v.type]) : '';
   const how = small(v.voice ? 'אוקיי, שוב או עצור' : 'הקש "אוקיי" כדי לשמוע את התשובה');

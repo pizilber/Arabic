@@ -61,6 +61,7 @@ builds `docs/data`, `ear/` trains and measures the voice network, `tools/` keeps
 | a new week or interview                  | `content/`, and a line in `course/load.js`                      |
 | what a prompt says                       | `ai/explain.js`, `ai/check.js`, `ai/listen.js`                  |
 | what a day holds, how long sentences are | `lesson/plan.js`, `course/length.js`                            |
+| how much is asked in Hebrew              | `SAY` in `lesson/plan.js`                                       |
 | what is said after "שוב" or "אוקיי"      | `lesson/sounds.js`, `lesson/piece.js`                           |
 | which of his words counts when           | `live` and `as` in `lesson/session.js`                          |
 | how easily a word is recognised          | the numbers at the top of `voice/spotter.js`                    |
@@ -72,13 +73,14 @@ builds `docs/data`, `ear/` trains and measures the voice network, `tools/` keeps
 - **he** in comments is the learner. **say** as an argument: from Hebrew to Arabic, the direction in which he speaks.
 - **kind** of an item: `w` form of a drill, `s` sentence, `f` form explained after a sentence, `p` passage, `l` line of
   a passage, `x` example sentence, `v` word of the bank, `o` the same word asked in Hebrew. An item has `ar`, `he` and
-  `id`.
+  `id`. With `say` he is asked in Hebrew (`ask`): every `o`, and in a lesson also some `w` and `s`.
 - **clip**: a recording that is needed, `{ key, lang, text, size }`. Keys: `ar:` and `he:` from Google, `real:` a
   speaker, `cmp:` only for the comparison. A key is the text itself, so a changed text is recorded again.
 - **span**: how many words a sentence may have by now. **within**: short enough. **awake**: may come back for review.
   **rung**: how he does at this length. **climb**: one word longer. **ripe**: the longer sentences of today.
 - **ways** of a word: all words that say the same, one card under the **lead**. **near**: shares one meaning of several.
   **hint** and **differ**: which meaning is asked for, and what sets the words apart. **flip**: the word as kind `o`.
+  **turn**: a sentence or a form with `say`.
 - **grade** 1 to 4 after a card. **know**: he knew it before. **sooner**: he missed it or asked for it. **level** 0
   to 3.
 - **mine** (session): the lesson waits for his words. Otherwise it runs on by itself.

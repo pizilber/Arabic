@@ -19,21 +19,27 @@ export const longerNext = (n) =>
 
 const isWord = (x) => x.kind === 'v' || x.kind === 'o';
 // A word that is new today was not forgotten
-const isNew = (x) => book(x.kind === 'o')[x.id]?.first === today();
+const isNew = (x) => book(x.say)[x.id]?.first === today();
 
 export function summary(app, session, leave) {
   const all = [...session.scores].filter(([x]) => x.kind !== 'p');
+  const isMarked = ([, score]) => score !== null;
+  const words = all.filter(([x]) => isWord(x)).filter(isMarked);
   const pieces = all.filter(([x]) => !isWord(x)); // sentences and forms
-  const words = all.filter(([x, score]) => isWord(x) && score !== null);
-  const marked = pieces.filter(([, score]) => score !== null);
+  const byEar = pieces.filter(([x]) => !x.say);
+  const said = pieces.filter(([x]) => x.say).filter(isMarked);
   const unclear = ([, score]) => score < 1.5;
-  const missed = marked.filter(unclear).map(([x]) => x);
+  const missed = pieces
+    .filter(isMarked)
+    .filter(unclear)
+    .map(([x]) => x);
   const lost = words.filter(unclear).map(([x]) => x);
   const onlyWords = session.plan.steps.every((s) => s.type === 'words');
 
   const title = !session.finished ? 'עצרת באמצע' : onlyWords ? 'סיימת סיבוב' : 'סיימת להיום';
   app.innerHTML = `<div class="gap"><h1>${title}</h1>
-    ${howManyPieces(all, pieces, marked)}
+    ${howManyPieces(all, byEar, byEar.filter(isMarked))}
+    ${howManySaid(said)}
     ${howManyWords(words, lost)}
     ${session.longer ? `<p><b>${longerNext(session.longer)}</b></p>` : ''}
     ${missed.length ? section('חוזר בפעם הבאה', rows(missed, missedRow) + soft('פספסת מילה מסוימת? הקש עליה, ומשם אפשר להכניס אותה לכרטיסים.')) : ''}
@@ -62,6 +68,10 @@ function howManyPieces(all, pieces, marked) {
   if (pieces.length) return `<p>שמעת ${count(pieces.length, 'פריט אחד', 'פריטים')}.</p>`;
   return all.length ? '' : '<p>עוד לא עברת על אף משפט.</p>';
 }
+function howManySaid(said) {
+  const right = said.filter(([, score]) => score === 2).length;
+  return said.length ? `<p>מעברית לערבית: ידעת לומר ${right} מתוך ${said.length}.</p>` : '';
+}
 // New words are counted apart from those that he could remember
 function howManyWords(words, lost) {
   const old = words.filter(([x]) => !isNew(x)).length;
@@ -76,6 +86,6 @@ const wordRows = (title, list) =>
   list.length
     ? section(
         title,
-        rows(list, (x) => wordRow(x.w ?? x, x.kind === 'o')),
+        rows(list, (x) => wordRow(x.w ?? x, x.say)),
       )
     : '';

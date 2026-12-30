@@ -53,7 +53,7 @@ function wordsUntil(week) {
 }
 function about(item) {
   if (!item) return '';
-  const what = { w: 'form', v: 'word' }[item.kind] ?? 'sentence';
+  const what = { w: 'form', v: 'word', o: 'word' }[item.kind] ?? 'sentence';
   const all = (key) => item[key] ?? item.s.map((x) => x[key]).join(' ');
   const forms = (item.f ?? []).map((x) => `${x.ar} = ${x.he}`).join('; ');
   return `He is asking while working on this ${what}: ${all('ar')}\nMeaning: ${all('he')}\nCourse notes: ${item.n ?? ''} ${forms}\n`;

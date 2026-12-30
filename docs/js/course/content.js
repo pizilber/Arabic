@@ -4,6 +4,8 @@
 //   w  a form of a drill        s  a sentence of a lesson       f  a form that is explained after a sentence
 //   p  a passage                l  a sentence of a passage      x  an example sentence of the word bank
 //   v  a word of the bank       o  the same word, asked in Hebrew and said in Arabic (words/meanings.js)
+// say: he is asked in Hebrew (ask), and says it in Arabic. So is every o, and in a lesson also some w and s (turn in
+// lesson/plan.js).
 // ar: Arabic with vowels, he: its meaning, t: the text for the recording when it is not simply "ar" without vowels,
 // len: how many words.
 import { bare, wordCount } from './arabic.js';

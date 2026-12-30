@@ -8,7 +8,7 @@ import { clock, google, heard, shelves } from './session-setup.mjs';
 import { arKey, heKey } from '../../docs/js/course/clips.js';
 import { days, short } from '../../docs/js/course/content.js';
 import { loadCourse } from '../../docs/js/course/load.js';
-import { plan } from '../../docs/js/lesson/plan.js';
+import { plan, turn } from '../../docs/js/lesson/plan.js';
 import { Session } from '../../docs/js/lesson/session.js';
 import { progress, settings } from '../../docs/js/phone/store.js';
 import { everything } from '../../docs/js/recordings/need.js';
@@ -170,4 +170,50 @@ test('when nobody is there any more the lesson ends, and what he did is kept', a
   await over;
   assert.ok(!session.finished);
   assert.deepEqual(Object.keys(progress.items), [one.id]);
+});
+
+test('from Hebrew to Arabic he hears the question in Hebrew, and what he can say is kept apart', async () => {
+  const [first, second] = [turn(one), turn(two)];
+  const session = lessonOf(first, second);
+  const over = session.start();
+  assert.deepEqual(await hears(waits(session, first)), [heKey(one.he)]);
+  assert.deepEqual(await hears(say(session, 'again').then(() => waits(session, first))), [heKey(one.he)]);
+  assert.deepEqual(await hears(say(session, 'okay').then(() => marks(session))), [arKey(one)]);
+  assert.deepEqual(await hears(say(session, 'again').then(() => marks(session))), [arKey(one)]);
+  const [form] = one.f;
+  assert.deepEqual(
+    await hears(say(session, 'again').then(() => marks(session))),
+    [`${arKey(one)} ×0.75`, heKey(one.he), arKey(form), heKey(form.he), arKey(one)],
+    'slowly, and with its parts',
+  );
+  await say(session, 'right');
+  await waits(session, second);
+  assert.deepEqual(progress.sayItems[one.id].h, [2]); // the question once more gave nothing away
+  session.do('back');
+  await waits(session, first);
+  assert.deepEqual(progress.sayItems, {});
+  await answer(session, first, 'right');
+  await answer(session, second, 'wrong');
+  await answer(session, second, 'right'); // in the last round
+  await clock.pass(60000);
+  await over;
+  assert.ok(session.finished);
+  assert.deepEqual([progress.sayItems[one.id].h, progress.sayItems[two.id].h], [[2], [0, 2]]);
+  assert.deepEqual(progress.items, {});
+});
+
+test('when the lesson runs on by itself he has a moment to say it, and hears it twice', async () => {
+  settings.mode = 'quiet';
+  const session = lessonOf(turn(one), two);
+  const over = session.start();
+  heard.length = 0;
+  await waits(session, two);
+  assert.deepEqual(
+    heard.filter((h) => /^(ar|he):/.test(h)),
+    [heKey(one.he), arKey(one), `${arKey(one)} ×0.75`, arKey(two)],
+  );
+  assert.equal(progress.sayItems[one.id].n, 0); // heard, and not marked
+  settings.mode = 'voice';
+  session.do('quit');
+  await over;
 });

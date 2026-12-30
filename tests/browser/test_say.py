@@ -1,4 +1,4 @@
-"""From Hebrew to Arabic in a lesson: he hears a Hebrew word, says it to himself, hears it in Arabic, and marks himself. And leaving a lesson."""
+"""From Hebrew to Arabic in a lesson: he hears a Hebrew word or sentence, says it to himself, hears it in Arabic, and marks himself. And leaving a lesson."""
 
 from harness import *
 
@@ -19,7 +19,6 @@ with sync_playwright() as p:
         + ")if(bank.has(i))know(i,30);setOwn([{id:'m:إيش',ar:'إيش',he:'מה?'}]);await saveOwn();know('شو',0);"
         "for(const i of ['بيت','باص','مكتب'])know(i,0,undefined,true);know('بيت',0);know('صوت',0);await saveProgress()})()",
     )
-    ok('the lesson of the day stays in one direction', js(page, "forSession().every(x=>x.kind==='v')"))
     page.goto(URL + '#/words')
     page.wait_for_selector('.games')
     until(
@@ -27,6 +26,7 @@ with sync_playwright() as p:
         "!studio.waiting('ar')&&!studio.waiting('he')&&!studio.speakers.coming.size",
         150000,
     )
+    ok('the lesson of the day has both directions too', js(page, 'forSession().filter((x) => x.say).length') == 3)
     page.goto(URL + '#/')
     page.goto(URL + '#/words')
     page.wait_for_selector('[data-act=ear]')
@@ -95,6 +95,35 @@ with sync_playwright() as p:
     )
     picture(page, 's_end')
     print('    ', [x for x in T if f' {right} ' in x][:8])
+    page.click('[data-leave]')
+
+    # ---------- a sentence ----------
+    S = {x['id']: x for x in WEEK['days'][0]['s']}
+    one, other = 'w1.d1.s5', 'w1.d1.s14'
+    record(page, one, other)
+    page.evaluate('writeSounds()')
+    lesson(page, [['review', [f'say {one}', other]]])
+    at(page, 'wait', one)
+    question = page.evaluate('K').pop()
+    ok(
+        'a sentence too: first the Hebrew alone',
+        page.inner_text('#face').strip() == S[one]['he'] and question == f'he:{S[one]["he"]}',
+    )
+    picture(page, 's_sentence')
+    heard(page, 'okay')
+    at(page, 'mark', one)
+    ok('and then the Arabic', S[one]['ar'] in page.inner_text('#face'))
+    heard(page, 'right')
+    study(page)
+    says(page, 'סיימת להיום')
+    t = page.inner_text('#app')
+    ok(
+        'the summary counts the two directions apart',
+        'הבנת 1 מתוך 1 בשמיעה ראשונה' in t and 'מעברית לערבית: ידעת לומר 1 מתוך 1' in t,
+    )
+    picture(page, 's_sentence_end')
+    kept = kv(page)['progress']
+    ok('and so does the progress', list(kept['sayItems']) == [one] and list(kept['items']) == [other])
     page.click('[data-leave]')
 
     # ---------- leaving ----------

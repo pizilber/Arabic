@@ -2,18 +2,21 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { DAY, pretendTime, rising } from './setup.mjs';
+import { arKey } from '../../docs/js/course/clips.js';
 import { SHORT, days, weeks } from '../../docs/js/course/content.js';
 import { SPANS, awake, climb, rung, setSpan, within } from '../../docs/js/course/length.js';
 import { loadCourse } from '../../docs/js/course/load.js';
-import { currentDay, currentWeek, due, record, state, today } from '../../docs/js/course/srs.js';
+import { currentDay, currentWeek, due, maySay, record, state, today } from '../../docs/js/course/srs.js';
 import { stats } from '../../docs/js/course/stats.js';
-import { GROW, plan, ripe } from '../../docs/js/lesson/plan.js';
+import { GROW, plan, planText, ripe } from '../../docs/js/lesson/plan.js';
 import { progress } from '../../docs/js/phone/store.js';
+import { everything } from '../../docs/js/recordings/need.js';
+import { studio } from '../../docs/js/recordings/studio.js';
 
 const HOUR = 36e5;
 await loadCourse();
 const all = days.flatMap((d) => d.s);
-const nothingYet = () => ({ items: {}, parts: {}, days: {}, span: 3, since: 0 });
+const nothingYet = () => ({ items: {}, sayItems: {}, parts: {}, days: {}, span: 3, since: 0 });
 beforeEach(() => Object.assign(progress, nothingYet()));
 
 const itemsOf = (p, type) => p.steps.find((s) => s.type === type)?.items ?? [];
@@ -28,7 +31,7 @@ function study(p, score = () => 2) {
     if (day) progress.days[day.id] ??= { start: today() };
     for (const x of items) {
       if (x.kind === 'p') progress.parts[x.id] = { at: Date.now(), score: 2 };
-      else record(x.id, score(x));
+      else record(x.id, score(x), Date.now(), x.say);
     }
   }
   return climb();
@@ -173,4 +176,82 @@ test('his own choice of the length holds. Only what he hears after it can change
   await moment();
   hear(three.slice(0, 12), () => 2);
   assert.equal(climb(), 4);
+});
+
+// ---------- from Hebrew to Arabic ----------
+function recordEverything(t) {
+  for (const { key } of everything()) studio.have.add(key);
+  t.after(() => studio.have.clear());
+}
+const everyItem = (p) => p.steps.flatMap((s) => s.items).filter((x) => x.kind !== 'p');
+
+test('a third of the questions are asked in Hebrew, and only what he has understood by ear on another day', (t) => {
+  const { later } = pretendTime(t);
+  recordEverything(t);
+  // he misses every fourth by ear, and every third when he is to say it
+  let n = 0;
+  const score = (x) => (++n % (x.say ? 3 : 4) ? 2 : 0);
+  assert.ok(everyItem(plan()).every((x) => !x.say));
+  study(plan(), score);
+  assert.ok(
+    everyItem(plan({ early: true })).every((x) => !x.say),
+    'nothing that he has heard today',
+  );
+
+  const asked = new Set();
+  let again = 0;
+  for (let day = 2; day <= 14; day++) {
+    later(DAY);
+    const p = plan();
+    const say = everyItem(p).filter((x) => x.say);
+    assert.equal(say.length, Math.round((everyItem(p).length - say.length) / 2));
+    for (const x of say) {
+      const it = state(x.id);
+      assert.ok(it.b > 1 && today(it.last) < today(), x.id);
+      assert.ok(x.kind === 'w' || within(x), x.id);
+      if (asked.has(x.id)) again++;
+      asked.add(x.id);
+    }
+    // they are spread over the lesson, but the new forms stay among themselves
+    assert.ok(itemsOf(p, 'drill').every((x) => !x.say));
+    for (const { type, items } of p.steps.filter((s) => s.items.length > 9 && s.type !== 'drill')) {
+      const row = items.map((x) => (x.say ? 'o' : '.')).join('');
+      assert.ok(row.includes('o') && !row.includes('ooo') && row.startsWith('.'), `${type} ${row}`);
+    }
+    const texts = everyItem(p).map(arKey);
+    assert.equal(new Set(texts).size, texts.length, 'nothing comes twice');
+    assert.match(planText(p), new RegExp(`${say.length} שאלות מעברית לערבית$`));
+    if (p.day) assert.match(planText(p), /, 10 משפטים קצרים,/);
+    study(p, score);
+  }
+  // what he could not say comes back, and every day there are some new ones
+  assert.ok(asked.size > 50 && again > 50, `${asked.size} ${again}`);
+});
+
+test('a sentence has a schedule for each direction, and never comes in both on one day', (t) => {
+  const { later } = pretendTime(t);
+  const [x] = three;
+  const say = () => due(['s'], today(), true);
+  record(x.id, 2);
+  assert.equal(maySay(x.id), false);
+  later(DAY);
+  assert.equal(maySay(x.id), true);
+  const byEar = structuredClone(state(x.id));
+  record(x.id, 0, Date.now(), true);
+  assert.deepEqual(state(x.id), byEar);
+  assert.deepEqual(state(x.id, true).h, [0]);
+  later(DAY);
+  assert.deepEqual(say(), [x]);
+  // both are due. What he says today does not come by ear, but tomorrow it does
+  later(DAY);
+  assert.deepEqual(due(['s']), [x]);
+  record(x.id, 0, Date.now(), true);
+  assert.deepEqual(due(['s']), []);
+  later(DAY);
+  assert.deepEqual(due(['s']), [x]);
+  // what he no longer understands he is not asked to say
+  assert.deepEqual(say(), [x]);
+  record(x.id, 0);
+  later(DAY);
+  assert.deepEqual(say(), []);
 });

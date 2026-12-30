@@ -69,6 +69,7 @@ const DEFAULTS = {
 const EMPTY = {
   // sentences and forms of the lessons, by ear (course/srs.js)
   items: {},
+  sayItems: {}, // the same, when he is asked in Hebrew and says it in Arabic
   days: {}, // when each day was begun
   parts: {}, // passages of the story that he has heard
   span: 3, // how many words a sentence may have by now

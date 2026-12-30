@@ -1,7 +1,7 @@
 // The road: how far he has come, how long the sentences are, what needs more practice, and all the weeks.
 import { itemClips } from '../course/clips.js';
 import { byId, weeks } from '../course/content.js';
-import { SPANS, rung, setSpan } from '../course/length.js';
+import { SPANS, rung, sentences, setSpan } from '../course/length.js';
 import { currentDay, currentWeek, dayDone, dayOpen, state } from '../course/srs.js';
 import { stats } from '../course/stats.js';
 import { progress, settings } from '../phone/store.js';
@@ -59,12 +59,20 @@ function soFar(st) {
   const minutes = progress.log.reduce((n, l) => n + l.min, 0);
   const heard = `<p>בשמיעה: שמעת ${sentencesOf(st.seen)} מתוך ${st.total}. ${st.firstTime} מהם הבנת כבר בשמיעה ראשונה, ואת ${st.now} אתה מבין היום.</p>${soft(`${count(lessons, 'יום לימוד אחד', 'ימי לימוד')}, ${count(minutes, 'דקה', 'דקות')} בסך הכול.`)}`;
   const nothing = '<p>אחרי ההאזנה הראשונה תראה כאן כמה משפטים אתה מבין, ומה עוד צריך חזרה.</p>';
-  return `<section class="gap-s" style="margin-top:14px">${st.heard ? heard : nothing}${readSoFar()}${wordsSoFar('להבין', levels())}${wordsSoFar('לומר', levels(true))}</section>`;
+  return `<section class="gap-s" style="margin-top:14px">${st.heard ? heard : nothing}${saidSoFar()}${readSoFar()}${wordsSoFar('להבין', levels())}${wordsSoFar('לומר', levels(true))}</section>`;
+}
+// The sentences of the lessons that he was asked in Hebrew, and what he could say the last time
+function saidSoFar() {
+  const asked = sentences().map((x) => state(x.id, true));
+  const last = asked.filter((it) => it?.n).map((it) => it.h.at(-1));
+  const can = last.filter((score) => score >= 1.5).length;
+  return last.length ? soft(`מעברית לערבית: ידעת לומר ${can} מתוך ${sentencesOf(last.length)}.`) : '';
 }
 // Reading is counted apart from listening, and what he understood from the text alone apart from what he had also heard
 function readSoFar() {
-  const sentences = [...byId.values()].filter((x) => x.kind === 's');
-  const marks = sentences.map((x) => progress.reads[x.id]).filter((v) => v > 0);
+  const marks = sentences()
+    .map((x) => progress.reads[x.id])
+    .filter((v) => v > 0);
   if (!marks.length) return '';
   const full = marks.filter((v) => v === 1).length;
   const said = Object.values(progress.tells).filter((v) => v === 1).length;

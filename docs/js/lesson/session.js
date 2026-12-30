@@ -26,9 +26,9 @@ const TWICE = 350; // milliseconds between two touches that were meant as one
 // What he may say after the app, or think aloud: the piece and its answer. An answer such as "again" stays a command
 function aloud(item) {
   if (item.kind === 'p') return [];
-  const answer = item.kind === 'o' ? item.ask : item.he;
-  const isCommand = WORDS.some((w) => answer.includes(w.he));
-  return [arKey(item), ...(isCommand ? [] : [heKey(answer)])];
+  const hebrew = item.ask ?? item.he;
+  const isCommand = WORDS.some((w) => hebrew.includes(w.he));
+  return [arKey(item), ...(isCommand ? [] : [heKey(hebrew)])];
 }
 
 export class Session extends EventTarget {
@@ -355,8 +355,10 @@ export class Session extends EventTarget {
 
 // What is said before a step. among: it is not the only one
 function introTo({ type, day, items }, among) {
+  const inBoth = items.some((x) => x.say); // directions
   if (type === 'drill') return day.intro;
   if (type === 'new') return among ? phrases.new : '';
-  if (type === 'words') return items.some((x) => x.kind === 'o') ? phrases.both : phrases.words;
+  if (type === 'words' && inBoth) return phrases.both;
+  if (type === 'review' && inBoth) return phrases.reviewBoth;
   return phrases[type];
 }

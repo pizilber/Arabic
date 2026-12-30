@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { DAY, fixture, pretendTime } from './setup.mjs';
 import { WORD } from '../../docs/js/course/arabic.js';
-import { arKey, itemClips } from '../../docs/js/course/clips.js';
+import { arKey, heKey, itemClips } from '../../docs/js/course/clips.js';
 import { byId, days } from '../../docs/js/course/content.js';
 import { loadCourse } from '../../docs/js/course/load.js';
 import { today } from '../../docs/js/course/srs.js';
 import { progress, settings } from '../../docs/js/phone/store.js';
 import { bankAhead } from '../../docs/js/recordings/need-words.js';
+import { studio } from '../../docs/js/recordings/studio.js';
 import { bank, idOf, setOwn, wordsIn } from '../../docs/js/words/bank.js';
-import { dueWords, freshSay, freshWords, newLeft, round } from '../../docs/js/words/choose.js';
+import { dueWords, forSession, freshSay, freshWords, newLeft, round } from '../../docs/js/words/choose.js';
 import { differ, flip, hint, lead, near, senses, ways } from '../../docs/js/words/meanings.js';
 import { gaps, next } from '../../docs/js/words/memory.js';
 import { readList } from '../../docs/js/words/own.js';
@@ -192,6 +193,29 @@ test('a round has both directions, and a meaning only once', () => {
   assert.ok(inHebrew.length && inHebrew.length < cards.length);
   assert.ok(cards.slice(0, 6).some((x) => x.kind === 'o'));
   assert.equal(new Set(cards.map((x) => lead(x.w ?? x).id)).size, cards.length);
+});
+
+test('a third of the words in a lesson are asked in Hebrew, and understanding gets the places that are left', (t) => {
+  t.after(() => studio.have.clear());
+  const words = [...bank.values()].filter((w) => !w.lit && !w.one).slice(0, 40);
+  for (const w of words) know(w.id, 0);
+  for (const w of words) studio.have.add(arKey(w));
+  assert.equal(forSession(8).filter((x) => x.say).length, 0); // no question is recorded yet
+  assert.equal(forSession(8).length, 8);
+  for (const w of words) studio.have.add(heKey(flip(w).ask));
+  // what comes by ear today is not asked in Hebrew, so a few have to be free. Some of those he has said before
+  for (const w of words.slice(0, 10)) know(w.id, 20);
+  for (const w of words.slice(0, 7)) know(w.id, 0, today(), true);
+  for (const [n, say] of [
+    [1, 0],
+    [3, 1],
+    [8, 3],
+    [14, 5],
+  ]) {
+    const list = forSession(n);
+    assert.deepEqual([list.length, list.filter((x) => x.say).length], [n, say]);
+    assert.equal(new Set(list.map((x) => lead(x.w ?? x).id)).size, n);
+  }
 });
 
 test('particles that no one would say on their own, and literary words, are asked from Arabic only', () => {

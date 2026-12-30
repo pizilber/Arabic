@@ -41,7 +41,7 @@ YESTERDAY = """(async () => {
 
 
 def listen(page, answer='right'):
-    """Listens to the whole lesson and presses the same button after every piece. Returns the pieces and what was announced"""
+    """Listens to the whole lesson and presses the same button after every piece. Returns the pieces that came by ear, and what was announced"""
     page.wait_for_selector('[data-act=go]:not([disabled])')
     page.click('[data-act=go]')
     follow(page)
@@ -58,7 +58,7 @@ def listen(page, answer='right'):
     T = [t.split(' ', 1)[1].split(' | ') for t in page.evaluate('T')]
     seen = []
     for t in T:
-        if t[0] == 'play' and t[1] not in seen:
+        if t[0] == 'play' and t[-1] != 'say' and t[1] not in seen:
             seen.append(t[1])
     return seen, [t[1] for t in T if t[0] == 'intro']
 
@@ -106,7 +106,7 @@ with sync_playwright() as p:
     page.click('[data-leave]')
     says(page, 'יום 3 מתוך 5, שבוע 1')
     t = page.inner_text('.gap p')
-    ok('but not on the same day, also not those from before', t.startswith('10 משפטים קצרים. בערך'))
+    ok('but not on the same day, also not those from before', re.match(r'10 משפטים קצרים, \d+ שאלות מעברית לערבית\. בערך', t))
     # the next day
     js(page, YESTERDAY)
     page.reload()
@@ -115,7 +115,7 @@ with sync_playwright() as p:
     ok('a few longer ones after the short ones', '10 משפטים קצרים, 4 משפטים ארוכים יותר' in t)
     picture(page, 'n_next')
     until(page, IDLE, 240000)
-    grow = js(page, "plan().steps.find(s=>s.type==='grow').items.map(x=>x.id)")
+    grow = js(page, "plan().steps.find(s=>s.type==='grow').items.filter(x=>!x.say).map(x=>x.id)")
     seen, intro = listen(page)
     ok(
         'they come at the end, with four words, from the days before, and those he once heard among them',

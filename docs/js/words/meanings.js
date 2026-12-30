@@ -89,10 +89,10 @@ export const hint = (w) => entry(w, first(w))?.hint ?? '';
 export const sayable = (w) => !w.one && !w.lit;
 
 const turned = new Map();
-/** The same word the other way round: he starts from the Hebrew. w: the word itself. */
+/** The same word the other way round: he starts from the Hebrew, and says it. w: the word itself. */
 export function flip(w) {
   if (turned.get(w.id)?.w !== w) {
-    turned.set(w.id, { ...w, kind: 'o', w, ask: [w.he, hint(w)].filter(Boolean).join(', ') });
+    turned.set(w.id, { ...w, kind: 'o', say: true, w, ask: [w.he, hint(w)].filter(Boolean).join(', ') });
   }
   return turned.get(w.id);
 }

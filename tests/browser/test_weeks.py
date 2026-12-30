@@ -53,7 +53,7 @@ with sync_playwright() as p:
     page.reload()
     says(page, 'יום 1 מתוך 5, שבוע 2')
     t = page.inner_text('#app')
-    ok('the new day', all(x in t for x in ('ה-ק שנעלמת', '7 מילים בלי ה-ק, 10 משפטים קצרים. בערך', 'לקרוא את קטע 1')))
+    ok('the new day', all(x in t for x in ('ה-ק שנעלמת', '7 מילים בלי ה-ק, 10 משפטים קצרים', 'לקרוא את קטע 1')))
     picture(page, 'w_home')
     until(
         page,
