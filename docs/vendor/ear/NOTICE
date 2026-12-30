@@ -1,0 +1,19 @@
+voice.f16 holds the weights of speech_embedding, a network by Google that turns speech into numbers
+(James Lin, Kevin Kilgour, Dominik Roblek, Matthew Sharifi: Training Keyword Spotters with Limited and Synthesized Speech Data, 2020).
+https://tfhub.dev/google/speech_embedding/1, licensed under the Apache License 2.0, see LICENSE.
+
+The weights were taken from the ONNX version in openWakeWord 0.4.0 by David Scripka (https://github.com/dscripka/openWakeWord). Of the other
+models in openWakeWord, which have a licence of their own, none is used here.
+
+CHANGED: the weights were trained further for this app, so that a word next to a running tap gives the numbers that it gives in a quiet
+room, and were rounded to half precision. The script is ear/train.py in the repository of the app. It used these recordings:
+
+Arabic Speech Commands Dataset, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Abdulkader Ghandoura, Farouk Hjabo, Oumayma Al Dakkak: Building and Benchmarking an Arabic Speech Commands Dataset for Small-Footprint
+Keyword Spotting. Engineering Applications of Artificial Intelligence, 2021.
+https://github.com/abdulkaderghandoura/arabic-speech-commands-dataset
+
+AudioMNIST, MIT, Copyright (c) 2018 soerenab
+Sören Becker, Marcel Ackermann, Sebastian Lapuschkin, Klaus-Robert Müller, Wojciech Samek: Interpreting and Explaining Deep Neural
+Networks for Classification of Audio Signals, 2018.
+https://github.com/soerenab/AudioMNIST

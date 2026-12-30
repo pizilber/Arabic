@@ -11,10 +11,9 @@ asked = lambda: [t.strip() for path, b in g.log if b and 'tts' in b.get('model',
 BEHIND = """async ([n,back])=>{const [m,c,{today}]=await Promise.all(['store','content','srs'].map(x=>import('/Arabic/js/'+x+'.js')));m.progress.items={};m.progress.parts={};m.progress.days={};
  c.days.slice(0,n).forEach((d,i)=>{const ago=back+n-1-i,at=Date.now()-ago*864e5;for(const x of [...d.s,...d.drill])m.progress.items[x.id]={b:4,due:today()+9,n:1,ok:1,h:[2],last:at,from:today()-ago};m.progress.days[d.id]={start:today()-ago}});m.progress.log=[{d:today()-back,at:Date.now(),min:14,n:20,ok:15,of:20}];await m.saveProgress()}"""
 IDLE = "import('/Arabic/js/studio.js').then(m=>!m.studio.queue.ar.length&&!m.studio.queue.he.length&&!m.studio.coming.size&&!m.studio.busy.ar&&!m.studio.busy.he)"
-SAY = "async ([ids,day])=>{const [{begin},c]=await Promise.all(['play','content'].map(x=>import('/Arabic/js/'+x+'.js')));window.LEFT=false;begin({steps:[{type:'drill',items:ids.map(i=>c.byId.get(i)),day:c.days.find(d=>d.id===day)}],day:c.days.find(d=>d.id===day),minutes:1},()=>{window.LEFT=true})}"
 ok('the man who spoke too fast is gone', not any(v['p'] == 'tm' for v in REAL.values()) and len(json.loads((APP / 'data/compare.json').read_text('utf-8'))) == 13)
 with sync_playwright() as p:
-    ctx, page = open_app(p, g); seed(page, mode='voice', knows=True); page.wait_for_selector('.sign')
+    ctx, page = open_app(p, g); seed(page, mode='voice'); page.wait_for_selector('.sign')
     # the evening on which week 1 ends
     page.evaluate(BEHIND, [5, 0]); page.reload(); says(page, 'שבוע 2 נפתח מחר'); t = page.inner_text('#app'); ok('the evening before', 'להתחיל את שבוע 2 כבר עכשיו' in t and 'להיום סיימת' in t); page.screenshot(path='/tmp/w_eve.png')
     # the next day
@@ -43,16 +42,10 @@ with sync_playwright() as p:
     print('  ', new, calls); C = kv(page, 'clips'); ok('the wrong one is recorded again, fully vowelled, and passes', new.count('بَشْرَب') == 1 and len(new) == 8 and calls == [7, 1] and not C[KEYS[0]].get('doubt') and C[KEYS[0]]['say'] == 'بَشْرَب')
     page.evaluate("async (k)=>{const m=await import('/Arabic/js/store.js');await m.clips.set(k,{...await m.clips.get(k),doubt:'נשמע כמו הוא או הם'})}", KEYS[0]); page.goto(URL + '#/settings'); page.wait_for_selector('[data-act=doubts]'); page.click('[data-act=doubts]'); says(page, 'נשמע כמו הוא או הם'); page.screenshot(path='/tmp/w_doubt.png'); page.keyboard.press('Escape')
 
-    # answering: who is doing it
-    D = [x['id'] for x in W2['days'][1]['drill']]; page.evaluate("import('/Arabic/js/store.js').then(async m=>{for(const k of Object.keys(m.progress.items))if(k.startsWith('w2.'))delete m.progress.items[k];await m.saveProgress()})")
-    A = [dict(heard='אני שותה', kind='x', score=0, say=''), dict(heard='אתה שותה', heard2='היא שותה', kind='x', score=0, say=''), dict(heard='הוא שותה', heard2='אני שותה', kind='x', score=0, say=''), dict(heard='הוא שותה', kind='x', score=0, say=''), dict(heard='שותים', kind='answer', score=1, say='מי שותים? אנחנו.')]
-    seq = iter(A); g.judge = lambda b: next(seq, dict(heard='די', kind='x', score=0, say='')); j0 = g.judged
-    page.goto(URL + '#/path'); page.wait_for_selector('.fold'); page.evaluate(SAY, [D[:4], 'w2.d2']); page.evaluate(TRACE); says(page, 'ההתחלה של הפועל אומרת מי עושה'); page.screenshot(path='/tmp/w_intro.png'); until(page, "T.some(x=>x.includes('tell | w2.d2.w4')&&x.includes('['))", 90000); page.wait_for_timeout(400); page.screenshot(path='/tmp/w_tell.png')
-    T = page.evaluate('T'); print('  ', *T[-14:], g.judged - j0, g.last[-700:], sep='\n   ') if '-v' in sys.argv else 0; marks = [x for x in T if ' tell | ' in x and '[' in x]; print('  ', *marks, sep='\n   ')
-    ok('who is doing it decides, and either of two is enough', any('w2.d2.w1' in x and '[2,' in x for x in marks) and any('w2.d2.w2' in x and '[2,' in x for x in marks))
-    ok('two transcripts that disagree on it: he is asked again', any('w2.d2.w3' in x and '[1.5,' in x or 'w2.d2.w3' in x and '[2,' in x for x in marks) and sum('listen | w2.d2.w3' in x for x in T) == 2)
-    ok('the examiner is told what the drill is about', g.judged == j0 + 1 and 'beginning of the verb' in g.last and any('w2.d2.w4' in x and '[1,' in x for x in marks))
-    until(page, "T.at(-1).includes('done')", 60000); page.click('[data-leave]')
+    # the drill on who is doing it, by voice
+    D = [x['id'] for x in W2['days'][1]['drill']]; page.goto(URL); page.wait_for_selector('.sign'); knows_him(page); lesson(page, [['drill', D[:3]]], day='w2.d2'); says(page, 'ההתחלה של הפועל אומרת מי עושה'); page.screenshot(path='/tmp/w_intro.png')
+    seen = study(page, lambda i, t: 'wrong' if i == D[1] and t == 'drill' else 'right', each=lambda i, t: heard(page, 'again') if i == D[2] else None); page.wait_for_selector('[data-leave]'); h = {k: v['h'] for k, v in kv(page)['progress']['items'].items()}
+    ok('who is doing it: he marks himself', [i for i, *_ in seen] == D[:3] + [D[1]] and h == {D[0]: [2], D[1]: [0, 2], D[2]: [1.5]}) or print('  ', seen, h); page.click('[data-leave]')
 
     # a speaker who was taken out of the app
     page.evaluate("async ()=>{const m=await import('/Arabic/js/store.js'),r=await m.kv.get('real');r['ar:قدماء']='s-174.mp3?1';await m.kv.set('real',r);await m.clips.set('ar:قدماء',{key:'ar:قدماء',lang:'ar',text:'قدماء',say:'قدماء',real:'s-174.mp3?1',wav:new Blob(['x'])})}")

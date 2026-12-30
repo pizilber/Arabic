@@ -7,10 +7,13 @@ import { studio } from './studio.js';
 const wavUrl = (x, sr) => URL.createObjectURL(new Blob([encodeWav(x, sr)], { type: 'audio/wav' }));
 const CUES = {
   listen: [[660, 0, 0.13], [880, 0.1, 0.2]],
-  good: [[784, 0, 0.12], [988, 0.09, 0.12], [1319, 0.18, 0.3]],
-  part: [[587, 0, 0.16], [698, 0.13, 0.26]],
-  miss: [[392, 0, 0.18], [330, 0.15, 0.3]],
+  good: [[784, 0, 0.1], [1175, 0.08, 0.2]],
+  part: [[587, 0, 0.12], [659, 0.1, 0.2]],
+  miss: [[392, 0, 0.13], [311, 0.11, 0.22]],
+  stop: [[660, 0, 0.12], [440, 0.1, 0.24]],
+  go: [[440, 0, 0.12], [660, 0.1, 0.24]],
   next: [[523, 0, 0.12]],
+  what: [[330, 0, 0.09], [330, 0.13, 0.12]],
 };
 
 export const aborted = () => new DOMException('stopped', 'AbortError');
@@ -31,6 +34,12 @@ class Player {
   cues = {};
   phone = { ok: null, voice: null, mute: false };
   interrupted = null; // set by a session: a phone call or an unplugged earphone stopped the sound
+  sounds = 0; // that are playing right now
+  still = 0; // since when there are none
+
+  // Something of the app can be heard, or was a moment ago. The end of a sound reaches the ear a little later than the phone says
+  get audible() { return this.sounds > 0 || performance.now() - this.still < 200; }
+  sound(on) { this.sounds += on ? 1 : -1; if (!on) this.still = performance.now(); }
 
   constructor() {
     this.el.preload = 'auto';
@@ -41,9 +50,13 @@ class Player {
   url(src, { rate = 1, signal, el = this.el } = {}) {
     return new Promise((ok, no) => {
       if (signal?.aborted) return no(aborted());
-      let guard = 0;
-      const turn = (el.turn = (el.turn ?? 0) + 1);
+      let guard = 0, on = true;
+      const turn = (el.turn = (el.turn ?? 0) + 1), quiet = () => { if (on) this.sound(on = false); };
+      el.quiet?.(); // what it was playing until now
+      el.quiet = quiet;
+      this.sound(true);
       const clean = () => {
+        quiet();
         clearTimeout(guard);
         signal?.removeEventListener('abort', stop);
         if (el.turn === turn) el.onended = el.onerror = el.onloadedmetadata = el.onpause = null;
@@ -128,13 +141,11 @@ class Player {
       u.voice = this.phone.voice;
       u.lang = 'he-IL';
       u.rate = 1.05;
-      let begun = false;
-      const finish = (v) => {
-        clearTimeout(a); clearTimeout(b);
-        signal?.removeEventListener('abort', stop);
-        ok(v);
-      };
-      const stop = () => { clearTimeout(a); clearTimeout(b); s.cancel(); no(aborted()); };
+      let begun = false, on = true;
+      this.sound(true);
+      const quiet = () => { clearTimeout(a); clearTimeout(b); if (on) this.sound(on = false); };
+      const finish = (v) => { quiet(); signal?.removeEventListener('abort', stop); ok(v); };
+      const stop = () => { quiet(); s.cancel(); no(aborted()); };
       const a = setTimeout(() => { if (!begun) { s.cancel(); note('he.voice', `silent, hidden=${document.hidden}`); if (document.hidden) this.phone.mute = true; finish(false); } }, 2500);
       const b = setTimeout(() => { s.cancel(); finish(begun); }, 4000 + text.length * 140);
       u.onstart = () => { begun = true; };

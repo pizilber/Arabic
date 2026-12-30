@@ -19,7 +19,8 @@ import { ask, sayParts } from './session.js';
 import { begin, inSession, quit } from './play.js';
 import { readIndex, readPage, playItem, soundsWrong } from './reader.js';
 import { setup } from './setup.js';
-import { micCheck } from './miccheck.js';
+import { myWords } from './mywords.js';
+import { loadTakes, enrolled, recordedAt, has } from './ear.js';
 import { VERSION } from './version.js';
 import { $, esc, ar, icon, fold, paintFrames, toast, sheet, closeSheet, sheetOpen, trouble, claudeTrouble, when, count } from './ui.js';
 
@@ -45,8 +46,9 @@ function home() {
       <div class="sign"><div class="ar" lang="ar" dir="rtl">${esc(face[0])}</div><p class="he">${esc(face[1])}</p>${face[2] ? `<small>${esc(face[2])}</small>` : ''}</div>
       <div class="gap">
       ${done ? '' : `<p>${esc(planText(p))}. בערך ${count(p.minutes, 'דקה', 'דקות')}.</p>
-        <div class="seg" role="group" aria-label="איך ללמוד"><button data-act="voice" aria-pressed="${settings.mode === 'voice'}">עונה בקול</button><button data-act="quiet" aria-pressed="${settings.mode !== 'voice'}">רק מקשיב</button></div>
-        <button class="btn main" data-act="go" ${ready ? '' : 'disabled'}>${icon('ear')} ${ready ? 'להתחיל להקשיב' : 'מכין הקלטות…'}</button>`}
+        <div class="seg" role="group" aria-label="איך ללמוד"><button data-act="voice" aria-pressed="${settings.mode === 'voice'}">בקצב שלי</button><button data-act="quiet" aria-pressed="${settings.mode !== 'voice'}">רק מקשיב</button></div>
+        ${settings.mode === 'voice' && !enrolled() ? `<div class="note calm gap-s"><p>כדי ללמוד בלי ידיים, האפליקציה צריכה לשמוע אותך פעם אחת אומר שבע מילים. זה לוקח בערך דקה.</p><a class="btn small" href="#/voice" style="width:100%">${icon('mic')} להקליט את המילים</a></div>` : ''}
+        <button class="btn main" data-act="go" ${ready ? '' : 'disabled'}>${icon('ear')} ${!ready ? 'מכין הקלטות…' : settings.mode === 'voice' && !enrolled() ? 'להתחיל, רק עם כפתורים' : 'להתחיל להקשיב'}</button>`}
       ${studioLine(p.day ?? d)}
       ${p.waiting ? `<button class="btn" data-act="early">להתחיל את ${dayName(p.waiting)} כבר עכשיו</button>` : ''}
       ${done && more(st).length ? `<button class="btn" data-act="more">${st.weak.length ? 'לחזור על מה שלא היה ברור' : 'עוד סיבוב על מה שלמדתי'}</button>` : ''}
@@ -76,16 +78,17 @@ function home() {
 
 function howTo() {
   sheet(`<h2>איך זה עובד</h2>
-    <p><b>עונה בקול:</b> שומעים משפט, ואחרי הצליל אומרים בעברית מה הבנת. אם פספסת משהו תשמע מה, ואז פירוש, לאט ורגיל. מה שלא היה ברור חוזר בסוף ובימים הבאים.</p>
-    <p>במקום תשובה אפשר להגיד: "שוב פעם", "לאט", "מה הפירוש", "הלאה" או "עצור", ולשאול כל שאלה על מה ששמעת.</p>
-    <p>אם הסימון לא נכון, תגיד "צדקתי" או "טעיתי" אחרי הצליל הבא. אחרי "טעיתי" תשמע את הפירוש, והמשפט יחזור בסוף.</p>
+    <p><b>בקצב שלי:</b> שומעים משפט או מילה, והאפליקציה מחכה. "אוקיי" משמיע את התשובה, ואז "צדקתי", "בערך" או "טעיתי" עוברים הלאה. מה שלא היה ברור חוזר בסוף ובימים הבאים.</p>
+    <p>"שוב" משמיע עוד פעם. בפעם השנייה זה יהיה לאט, ואחרי התשובה גם עם הסבר של החלקים. "עצור" עוצר הכול, עד שתגיד "המשך". לכל מילה יש גם כפתור.</p>
+    <p>עם אוזניות אפשר לדבר גם באמצע ההשמעה. ברמקול מחכים שהיא תיגמר, כי בזמן הזה הטלפון שומע את עצמו.</p>
+    <p>אם סימנת לא נכון, או שמילה זוהתה לא נכון, תגיד את הסימון הנכון כשכבר נשמע המשפט הבא. הוא יתקן את הקודם.</p>
     <p><b>אורך המשפטים:</b> מתחילים ממשפטים של שתיים ושלוש מילים. כשרובם ברורים לך, מתווספת עוד מילה. במסלול רואים באיזה אורך אתה עכשיו, ואפשר גם לשנות אותו.</p>
-    <p><b>מילים:</b> לפני המשפטים באות כמה מילים מהמאגר. מילה שהתפספסה בתוך משפט תחכה לך בכרטיסים של היום.</p>
+    <p><b>מילים:</b> לפני המשפטים באות כמה מילים מהמאגר. בסוף השיעור אפשר להקיש על מילה שהתפספסה בתוך משפט, והיא תחכה לך בכרטיסים.</p>
     <p><b>מעברית לערבית:</b> במילים ובקריאה חלק מהשאלות באות בעברית, ואתה אומר אותן בערבית. כשיש יותר ממילה אחת מספיקה אחת, ותראה את כולן. מה שאתה מבין ומה שאתה יודע לומר נספרים בנפרד.</p>
     <p><b>קריאה:</b> הסיפור, המשפטים וריאיונות עם דוברים אמיתיים, לקרוא ולשמוע ביחד.</p>
     <p><b>שורשים:</b> סיפורים קצרים על המילים מהמאגר: מאיפה הגיעו, ומי קרובי המשפחה שלהן בעברית. הם לקריאה בלבד, ולא משפיעים על החזרות.</p>
-    <p><b>רק מקשיב:</b> משפט, רגע לחשוב, פירוש ושוב המשפט. בלי מיקרופון. אפשר לסמן "הבנתי" או "עוד לא".</p>
-    <p><b>כפתורי האוזנייה:</b> עצירה והמשך עובדים כרגיל, "הבא" מדלג ו"הקודם" משמיע שוב.</p><button class="btn" data-act="close">הבנתי</button>`);
+    <p><b>רק מקשיב:</b> משפט, רגע לחשוב, פירוש ושוב המשפט, בלי לחכות לך ובלי מיקרופון. אפשר לסמן בכפתורים.</p>
+    <p><b>כפתורי האוזנייה:</b> עצירה והמשך עובדים כרגיל, "הבא" משמיע את התשובה ואחריה עובר הלאה בלי לסמן, ו"הקודם" משמיע שוב.</p><button class="btn" data-act="close">הבנתי</button>`);
 }
 
 function studioLine(d) {
@@ -190,7 +193,7 @@ function path() {
 function howLong() {
   const { met, clear, next } = rung(), all = (n) => n === SPANS.at(-1);
   const now = all(progress.span) ? 'עכשיו באים משפטים בכל אורך, וגם קטעים מהסיפור.' : `עכשיו באים משפטים של עד ${progress.span} מילים. ${met ? `מתוך ${count(met, 'משפט אחד', 'משפטים')} באורך הזה ששמעת, ${clear === 1 ? 'אחד ברור' : `${clear} ברורים`} לך.` : ''}`;
-  const then = next && `כשרובם יהיו ברורים ${all(next) ? 'יבואו גם הארוכים ביותר, וקטעים מהסיפור' : `יתווספו משפטים של ${next} מילים`}. ${settings.mode === 'voice' ? '' : 'כשרק מקשיבים, זה נקבע לפי הסימון "הבנתי". '}אפשר גם לבחור כאן אורך אחר.`;
+  const then = next && `כשרובם יהיו ברורים ${all(next) ? 'יבואו גם הארוכים ביותר, וקטעים מהסיפור' : `יתווספו משפטים של ${next} מילים`}. ${settings.mode === 'voice' ? '' : 'כשרק מקשיבים, זה נקבע לפי הסימון "צדקתי". '}אפשר גם לבחור כאן אורך אחר.`;
   return `<section class="gap-s"><h2>כמה מילים במשפט</h2>
     <div class="seg" role="group" aria-label="עד כמה מילים במשפט">${SPANS.map((n) => `<button data-span="${n}" aria-pressed="${n === progress.span}">${all(n) ? 'הכול' : n}</button>`).join('')}</div>
     <p>${now}</p>${then ? `<p class="soft">${then}</p>` : ''}</section>`;
@@ -213,19 +216,18 @@ function settingsPage() {
       <label class="field"><span>הקול העברי</span>${sel('heVoice', HE_VOICES)}</label>
       <a class="btn small" href="#/compare" style="width:100%">דובר אמיתי מול Google</a>
       <label class="field"><span>מאיפה בא הקול העברי</span>${sel('heSpeech', [['auto', 'הקלטות, והשאר בקול של הטלפון'], ['phone', 'רק הקול של הטלפון']])}</label></div></section>
-    <section><h2>תשובה בקול</h2><div class="gap">
-      <label class="field"><span>כמה זמן לחכות לתשובה</span>${sel('think', [['short', 'קצר'], ['normal', 'רגיל'], ['long', 'ארוך']])}</label>
+    <section><h2>המילים שלך</h2><div class="gap">
+      <p>${enrolled() ? `הקלטת ${has('ask') ? 'שמונה' : 'שבע'} מילים, לאחרונה ב-${new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric' }).format(recordedAt())}. הזיהוי נעשה בטלפון עצמו.` : 'עוד לא הקלטת את המילים, אז השיעור עובד עם כפתורים.'}</p>
+      <a class="btn small" href="#/voice" style="width:100%">${enrolled() ? 'לבדוק את הזיהוי, או להקליט שוב' : 'להקליט את המילים'}</a>
       <label class="field"><span>מיקרופון</span>${sel('mic', [['', 'ברירת המחדל של הטלפון'], ...devs.map((d) => [d.deviceId, d.label || 'מיקרופון'])])}</label>
-      <button class="btn small" data-act="miccheck" style="width:100%">בדיקת מיקרופון</button>
-      ${sw('clean', 'סינון רעש', 'עוזר ליד ברז פתוח, אבל באוזניית Bluetooth הוא עלול להוריד את איכות השמע')}
+      ${sw('clean', 'סינון רעש של הטלפון', 'עוזר ליד ברז פתוח, אבל באוזניית Bluetooth הוא עלול להוריד את איכות השמע. אחרי שינוי כדאי לבדוק את הזיהוי')}
       ${sw('awake', 'להשאיר את המסך דולק בזמן האזנה', 'אפשר לנעול אותו בכל רגע, וההאזנה ממשיכה')}</div></section>
-    <section><h2>בדיקת התשובות</h2><div class="gap">${settings.claudeKey ? `
-      <p>Claude מחליט אם הבנת, ועונה על השאלות שלך.</p>
+    <section><h2>שאלות</h2><div class="gap">${settings.claudeKey ? `
+      <p>Claude עונה על השאלות שלך.</p>
       ${claude.trouble ? `<p class="note">${esc(claudeTrouble(claude.trouble))} בינתיים Gemini ממלא את מקומו.</p>` : ''}
-      ${spent?.n ? `<p class="soft">החודש: ${count(spent.n, 'בקשה אחת', 'בקשות')}, בערך ${spent.usd < 0.01 ? 'פחות מסנט' : `${spent.usd.toFixed(2)} דולר`}.${spent.judged ? ` בדיקה אורכת בממוצע ${(spent.ms / spent.judged / 1000).toFixed(1)} שניות.` : ''}</p>` : ''}
-      ${sw('claudeFast', 'בדיקה מהירה', 'מודל קטן יותר בודק את התשובות. מהיר וזול יותר, ואולי פחות מדויק. שאלות נשארות אצל המודל הגדול')}
+      ${spent?.n ? `<p class="soft">החודש: ${count(spent.n, 'בקשה אחת', 'בקשות')}, בערך ${spent.usd < 0.01 ? 'פחות מסנט' : `${spent.usd.toFixed(2)} דולר`}.</p>` : ''}
       <div class="two"><button class="btn small" data-act="claude" style="width:100%">להחליף מפתח</button><button class="btn small" data-act="noclaude" style="width:100%">לחזור ל-Gemini</button></div>` : `
-      <p>Gemini מחליט אם הבנת, ועונה על השאלות שלך. אפשר להעביר את זה ל-Claude.</p>
+      <p>Gemini עונה על השאלות שלך. אפשר להעביר אותן ל-Claude.</p>
       <button class="btn small" data-act="claude" style="width:100%">לעבור ל-Claude</button>`}</div></section>
     <section><h2>מילים</h2><div class="gap">
       <label class="field"><span>מילים חדשות ביום, להבין: <output>${settings.newWords}</output></span><input type="range" data-num="newWords" min="0" max="20" step="1" value="${settings.newWords}"></label>
@@ -247,7 +249,7 @@ function settingsPage() {
       ${sw('tidy', 'למחוק הקלטות שיצאו משימוש', 'תיקונים והסברים שנאמרו פעם אחת, ומשפטים שהוחלפו. הקלטות של שיעורים ומילים נשמרות תמיד')}
       ${settings.tidy ? `<label class="field"><span>למחוק אחרי</span>${sel('tidyDays', [[14, 'שבועיים'], [30, 'חודש'], [60, 'חודשיים'], [120, 'ארבעה חודשים'], [365, 'שנה']])}</label>` : ''}</div></section>
     <section><h2>גיבוי ההתקדמות</h2><div class="two"><button class="btn small" data-act="export" style="width:100%">לשמור לקובץ</button><button class="btn small" data-act="import" style="width:100%">לטעון מקובץ</button></div></section>
-    <section><h2>תקלות</h2><div class="gap-s"><p class="soft">אם משהו לא עובד, העתק את היומן והדבק אותו בצ'אט עם Claude. הוא כולל את מה שהאפליקציה שמעה אותך אומר, אבל לא את המפתח.</p><button class="btn small" data-act="log">להעתיק את יומן התקלות</button><button class="btn small quiet" data-act="setup">המפתח, הקול והמיקרופון</button></div></section>
+    <section><h2>תקלות</h2><div class="gap-s"><p class="soft">אם משהו לא עובד, העתק את היומן והדבק אותו בצ'אט עם Claude. הוא כולל אילו מילים זוהו ואת השאלות ששאלת, אבל לא קול ולא את המפתח.</p><button class="btn small" data-act="log">להעתיק את יומן התקלות</button><button class="btn small quiet" data-act="setup">המפתח והקול</button></div></section>
     <section><h2>הדוברים האמיתיים</h2><p class="soft">המילים והביטויים: ${Object.values(people).filter((p) => p.by !== 'LangMedia').map((p) => `<bdi dir="ltr">${esc(p.by)}</bdi> (${esc(p.he)})`).join(', ')}. את רובם הקליט <bdi dir="ltr">AdrianAbdulBaha</bdi>. מקורן ב-<a href="https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-ajp" target="_blank" rel="noopener">Wikimedia Commons</a>, ברישיון <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
       <p class="soft" style="margin-top:10px">המשפטים: מתוך ראיונות של <a href="https://www.langmedia.fivecolleges.edu/" target="_blank" rel="noopener">LangMedia</a>, Five College Center for World Languages, לפי התמלול של <a href="https://huggingface.co/datasets/shams-nlp/shams" target="_blank" rel="noopener">SHAMS</a>, ברישיון <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.he" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
       <p class="soft" style="margin-top:10px">כל ההקלטות נחתכו והותאמו בעוצמה.</p></section>
@@ -273,8 +275,7 @@ function settingsPage() {
     if (a === 'doubts') doubts();
     if (a === 'install') { installer.prompt(); installer = null; keep(); }
     if (a === 'claude') claudeKey(refresh);
-    if (a === 'noclaude') { await saveSettings({ claudeKey: '' }); draw(); toast('Gemini בודק מעכשיו.'); }
-    if (a === 'miccheck') micCheck();
+    if (a === 'noclaude') { await saveSettings({ claudeKey: '' }); draw(); toast('Gemini עונה מעכשיו.'); }
     if (a === 'log') {
       const t = await readLog();
       try { await navigator.clipboard.writeText(t); toast('היומן הועתק.'); } catch { save('arabic-log.txt', t); }
@@ -345,7 +346,7 @@ function taken({ by, all, other, full, safe }) {
     ${safe === false ? '<p class="soft">אם הטלפון יתמלא, הדפדפן עלול למחוק את ההקלטות ואת ההתקדמות. כדאי לשמור גיבוי מדי פעם.</p>' : ''}</div>`;
 }
 function claudeKey(done) {
-  const box = sheet(`<h2>Claude יבדוק את התשובות</h2>
+  const box = sheet(`<h2>Claude יענה על השאלות</h2>
     <p>יוצרים מפתח ב-<a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">Claude Console</a> ומדביקים כאן. הוא נשמר רק בטלפון הזה.</p>
     <form class="gap-s" id="cf"><input type="password" id="ck" dir="ltr" autocomplete="off" spellcheck="false" aria-label="מפתח של Claude"><button class="btn main" type="submit">לבדוק ולשמור</button></form>
     <p class="note" id="cerr" hidden></p>
@@ -360,7 +361,7 @@ function claudeKey(done) {
       const ms = await tryClaude(k);
       await saveSettings({ claudeKey: k });
       if (box.isConnected) closeSheet();
-      toast(`Claude בודק מעכשיו. הוא ענה תוך ${(ms / 1000).toFixed(1)} שניות.`, 5000);
+      toast(`Claude עונה מעכשיו. בניסיון הוא ענה תוך ${(ms / 1000).toFixed(1)} שניות.`, 5000);
       done();
     } catch (x) { err.textContent = claudeTrouble(x.kind); err.hidden = false; b.disabled = false; b.textContent = 'לבדוק ולשמור'; }
   };
@@ -394,14 +395,14 @@ function route() {
   if (!booted) return;
   const h = location.hash || '#/';
   if (inSession()) { if (h !== '#/play') quit(); return; }
-  if ((!settings.ready || !settings.key || !settings.voice) && h !== '#/setup') { location.replace('#/setup'); return; }
+  if ((!settings.ready || !settings.key || !settings.voice) && h !== '#/setup' && h !== '#/voice') { location.replace('#/setup'); return; }
   if (h === '#/play') { location.replace('#/'); return; }
   const [, page, sub] = h.split('/');
-  nav.hidden = page === 'setup' || (page === 'words' && !!sub && sub !== 'all');
+  nav.hidden = page === 'setup' || page === 'voice' || (page === 'words' && !!sub && sub !== 'all');
   const fresh = page !== 'roots' && unseen();
   nav.innerHTML = `<div>${TABS.map(([u, i, t]) => `<a href="${u}" ${u === (['ask', 'compare', 'settings'].includes(page) ? '#/' : `#/${page}`) ? 'aria-current="page"' : ''} ${fresh && i === 'roots' ? 'class="new"' : ''}>${icon(i)}${t}</a>`).join('')}</div>`;
   swap(() => ({
-    setup: () => setup(app, () => { prepare(); location.hash = '#/'; }), read: () => (h.split('/')[2] ? readPage(app, h.split('/')[2]) : readIndex(app)),
+    setup: () => setup(app, () => { prepare(); location.hash = '#/'; }), voice: () => myWords(app, () => { location.hash = settings.ready ? '#/' : '#/setup'; }), read: () => (h.split('/')[2] ? readPage(app, h.split('/')[2]) : readIndex(app)),
     words: () => (sub === 'cards' ? cards(app, route) : sub === 'all' ? wordList(app) : GAMES.some((g) => g.id === sub) ? game(app, sub, route) : wordsHome(app, (items) => play({ day: null, steps: [{ type: 'words', items }], minutes: 3 }))),
     roots: () => (sub ? rootsStory(app, sub) : rootsHome(app)), path, settings: settingsPage, ask: askPage, compare: () => compare(app),
   })[page]?.() ?? (page ? undefined : home()));
@@ -414,7 +415,7 @@ async function update() {
   checked = Date.now();
   try {
     const t = await (await fetch('js/version.js', { cache: 'no-cache' })).text(), v = +/VERSION = (\d+)/.exec(t)?.[1];
-    if (v > VERSION && !inSession() && !/^#\/(setup|ask)/.test(location.hash)) location.reload();
+    if (v > VERSION && !inSession() && !/^#\/(setup|ask|voice)/.test(location.hash)) location.reload();
   } catch { /* offline */ }
 }
 document.addEventListener('visibilitychange', update);
@@ -436,6 +437,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintFrame
 paintFrames();
 try {
   await loadState();
+  await loadTakes();
   await loadReal();
   await loadCompare();
   const { whole, joined } = await loadCourse();

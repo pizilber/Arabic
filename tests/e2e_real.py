@@ -15,15 +15,16 @@ OLD = """async ()=>{const m=await import('/Arabic/js/store.js'),put=(t,f)=>m.cli
  await put('حابب','s-1.mp3?1');await put('شغل','s-2.mp3?1');await put('جامعة','s-3.mp3?1');await put('شغلي');await m.clips.set('talk:t1.p1',{key:'talk:t1.p1',lang:'ar',text:'t1.p1',size:'long',at:1,real:'t1-1.mp3?1',wav:new Blob(['x'])});
  await m.kv.set('real',{'ar:حابب':'s-1.mp3?1','ar:شغل':'s-2.mp3?1','ar:جامعة':'s-3.mp3?1','talk:t1.p1':'t1-1.mp3?1'});await m.saveSettings({skipReal:['ar:تمام']})}"""
 with sync_playwright() as p:
-    ctx, page = open_app(p, g); seed(page, mode='voice', knows=True); page.wait_for_selector('.sign'); quiet(page); page.evaluate("import('/Arabic/js/store.js').then(m=>Promise.all([m.clips.clear(),m.kv.del('real')]))"); n0 = len(said()); page.evaluate(OLD); page.reload()
+    ctx, page = open_app(p, g); seed(page, mode='voice'); page.wait_for_selector('.sign'); quiet(page); page.evaluate("import('/Arabic/js/store.js').then(m=>Promise.all([m.clips.clear(),m.kv.del('real')]))"); n0 = len(said()); page.evaluate(OLD); page.reload()
     until(page, "!!document.querySelector('[data-act=go]:not([disabled])')", 120000); until(page, IDLE, 240000); C = kv(page, 'clips'); got = kv(page)['real']
     ok('no speaker is left among the recordings of the lessons', not any(v.get('real') for k, v in C.items() if k.startswith('ar:')) and all(k.startswith('real:') for k in got) and 'talk:t1.p1' not in C)
     ok('Google has recorded those words instead, and not once more what it had', C['ar:' + BASE]['wav'] > 1000 and BASE in said()[n0:] and C['ar:شغلي']['at'] == 1)
     ok(f'the speakers are kept apart, for reading ({len(got)})', len(got) > 100 and all(C[k].get('real') for k in got) and got['real:أنا'] == REAL['real:أنا']['f']); ok('a word for which he had chosen Google stays with Google', 'real:تمام' in REAL and 'real:تمام' not in got)
-    # the drill opens with the bare word; after a miss it comes before the form
-    page.evaluate(SPY); g.judge = lambda b: dict(heard='משהו אחר', kind='answer', score=0, say='לא.')
-    page.click('[data-act=go]'); page.evaluate(TRACE); until(page, "K.filter(k=>k==='ar:شغلي').length>1", 40000); K = page.evaluate('K'); a = [k for k in K if not k.startswith('he:')]
-    ok('the drill opens with the word itself', a[:2] == ['ar:' + BASE, 'ar:شغلي']); ok('and repeats it after a miss', a[2:4] == ['ar:' + BASE, 'ar:شغلي'])
+    # the drill opens with the bare word. It comes again before the form when he asks for it twice after the answer
+    page.evaluate(SPY); page.click('[data-act=go]'); page.evaluate(TRACE); at(page, 'wait'); a = [k for k in page.evaluate('K') if not k.startswith('he:')]; ok('the drill opens with the word itself', a == ['ar:' + BASE, 'ar:شغلي'])
+    page.wait_for_timeout(400); page.click('[data-k=okay]'); at(page, 'mark'); page.evaluate('K.length=0')
+    for _ in range(2): n = len(page.evaluate('T')); page.click('[data-k=again]'); until(page, f'T.length>{n}', 2000, 20); at(page, 'mark', None, 30000)
+    a = [k for k in page.evaluate('K') if not k.startswith('he:')]; ok('and in the detailed answer it stands before the form', a == ['ar:شغلي', 'ar:شغلي', 'ar:' + BASE, 'ar:شغلي']) or print('  ', a)
     leave(page)
     # learning a word: the sheet of the bank, and the games
     page.goto(URL + '#/words/all'); page.fill('#find', 'אוניברסיטה'); page.click('[data-word="جامعة"]'); ok('a word of the bank is said by Google', 'הקול: Google' in page.inner_text('#sheet .src')); page.evaluate('K.length=0'); page.click('#sheet [data-act=say]'); until(page, 'K.length>0'); ok('also when it is played', page.evaluate("import('/Arabic/js/content.js').then(async c=>K[0]===c.arKey((await import('/Arabic/js/bank.js')).bank.get('جامعة'))&&!K[0].startsWith('real:'))")); page.keyboard.press('Escape')

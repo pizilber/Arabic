@@ -12,10 +12,10 @@ _lib.espeak_Initialize.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_char_p, 
 SR = _lib.espeak_Initialize(1, 0, L.get_data_path().encode(), 0)
 _lib.espeak_SetSynthCallback(_cb)
 
-def say(text, lang='ar', rate=150, sr=24000):
+def say(text, lang='ar', rate=150, sr=24000, pitch=50):
     _buf.clear()
     assert _lib.espeak_SetVoiceByName(lang.encode()) == 0, lang
-    _lib.espeak_SetParameter(1, rate, 0)
+    _lib.espeak_SetParameter(1, rate, 0); _lib.espeak_SetParameter(3, pitch, 0)
     b = text.encode()
     _lib.espeak_Synth(b, len(b) + 1, 0, 1, 0, 1, None, None)
     _lib.espeak_Synchronize()

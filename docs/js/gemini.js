@@ -8,10 +8,10 @@ const HOST = 'https://generativelanguage.googleapis.com/v1beta/';
 export const MODELS = {
   ar: ['gemini-3.8-flash-tts'],
   he: ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'],
-  // Two listeners of different kinds write down what was said. Neither knows what the right answer is
+  // Two listeners of different kinds write down his questions
   hear: ['gemini-transcribe-1', 'gemini-3.5-transcribe'],
   hear2: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'],
-  judge: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'],
+  check: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'],
   explain: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
 };
 

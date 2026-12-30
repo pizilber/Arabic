@@ -9,19 +9,67 @@ globalThis.indexedDB = { open: () => Object.assign(answer(), { result: { transac
 
 const { Vad } = await import('../docs/js/vad.js');
 const wav = await import('../docs/js/wav.js');
+const { VoiceNet, picture, HOP, FFT, SEES, STEP } = await import('../docs/js/voicenet.js'), { Cutter, FRAME } = await import('../docs/js/cutter.js'), { Spotter, apart } = await import('../docs/js/spotter.js'), ear = await import('../docs/js/ear.js');
 const { readError, nextReset } = await import('../docs/js/gemini.js');
 const content = await import('../docs/js/content.js');
 const srs = await import('../docs/js/srs.js');
 const { progress } = await import('../docs/js/store.js');
-const { command, persons, sameMeaning } = await import('../docs/js/intent.js');
 const { otherStart } = await import('../docs/js/brain.js');
 const [w1, w2] = [await content.loadWeek(1), await content.loadWeek(2)];
+
+const speech = () => Float32Array.from(new Int16Array(bytes('fixture_speech.raw')), (s) => s / 32768);
 
 const tests = {
   'speech detection matches the original model'() {
     const v = new Vad(bytes('../docs/vendor/vad/silero16k.bin')), ref = JSON.parse(readFileSync(at('fixture_vad.json')));
-    const x = Float32Array.from(new Int16Array(bytes('fixture_speech.raw')), (s) => s / 32768);
+    const x = speech();
     ref.forEach((p, i) => assert.ok(Math.abs(v.prob(x.slice(i * 512, i * 512 + 512)) - p) < 1e-4, `frame ${i}`));
+  },
+  // the reference comes from the code that the weights were trained with
+  async 'the voice network gives the numbers it was trained to give, also for endless sound'() {
+    const ref = JSON.parse(readFileSync(at('fixture_ear.json'))), slow = new VoiceNet(bytes('../docs/vendor/ear/voice.f16')), quick = await new VoiceNet(bytes('../docs/vendor/ear/voice.f16')).quicken(), n = SEES + STEP * (ref.rows.length - 1);
+    assert.ok(quick.core && !slow.core);
+    for (const net of [slow, quick]) {
+      const x = speech().subarray(ref.from, ref.from + (n - 1) * HOP + FFT), pic = picture(x).map((v) => Math.max(v, 51) / 10 + 2), whole = net.run(pic, n);
+      assert.equal(whole.length, ref.rows.length);
+      const state = {}, bits = [];
+      for (let i = 0, k = 0; i < n; i += k) { k = Math.min(n - i, STEP * (1 + (i % 3))); bits.push(...net.next(state, pic.subarray(i * 32, (i + k) * 32), k)); }
+      assert.deepEqual(bits, whole);
+      whole.forEach((r, i) => net.unit(r).forEach((v, j) => assert.ok(Math.abs(v - ref.rows[i][j]) < 0.004, `row ${i}, ${v} ${ref.rows[i][j]}`)));
+    }
+  },
+  async 'his words are found in endless sound, each of them once, and nothing else'() {
+    const vad = new Vad(bytes('../docs/vendor/vad/silero16k.bin')), x = speech(), rnd = ((a) => () => (a = (a * 16807) % 2147483647) / 2147483647)(7);
+    const net = await new VoiceNet(bytes('../docs/vendor/ear/voice.f16')).quicken(); ear.useNet(net);
+    // words out of a sentence. speed: said a little faster, and therefore also higher
+    const PART = { one: [0.76, 1.15], two: [1.26, 1.72], three: [1.72, 2.4], short: [0.48, 0.74] };
+    const say = (id, speed = 1, loud = 1) => { const [a, b] = PART[id].map((t) => t * 16000), n = Math.floor((b - a) / speed); return Float32Array.from({ length: n }, (_, i) => { const t = a + i * speed, k = Math.floor(t); return loud * (x[k] + (t - k) * (x[k + 1] - x[k])) * Math.min(1, i / 160, (n - i) / 160); }); };
+    const room = (l, gap = 1.1) => { const out = []; for (const w of l) { for (let i = 0; i < gap * 16000; i++) out.push(0); for (const v of w) out.push(v); } for (let i = 0; i < 16000; i++) out.push(0); return Float32Array.from(out, (v) => v + (rnd() - 0.5) * 4e-4); };
+    const frames = (y) => Array.from({ length: Math.floor(y.length / FRAME) }, (_, i) => y.subarray(i * FRAME, (i + 1) * FRAME));
+    // recorded: each comes out of the silence once for sure, and holds the word
+    const words = {};
+    for (const id of Object.keys(PART)) for (const speed of [0.94, 1, 1.07]) {
+      vad.reset(); const cut = new Cutter(vad), l = frames(room([say(id, speed)])).map((f) => cut.push(f)).filter((w) => w?.sure); assert.equal(l.length, 1, id);
+      const [w] = l, { x: kept, a, b, rows } = ear.take(w), ms = (w.b - w.a) / 16, real = ((PART[id][1] - PART[id][0]) * 1000) / speed; assert.ok(ms > real * 0.6 && ms < real + 220, `${id} ${ms} ${real}`); (words[id] ??= []).push(ear.take(w));
+      // what is kept of it is enough to make its rows once more, for another version of the network
+      ear.shape(Float32Array.from(kept, (v) => v / 32767), a, b).forEach((r, i) => assert.ok(apart(r, rows[i]) < 0.01)); assert.ok(kept.length < 30000);
+    }
+    for (const id of Object.keys(PART)) for (const t of words[id]) assert.equal(ear.compare(t.rows, { ...words, [id]: words[id].filter((o) => o !== t) })[0].id, id);
+    // and recognised, at another speed, louder or softer
+    const listen = (y, deaf = () => false) => { vad.reset(); const s = new Spotter(net, vad, Object.fromEntries(Object.entries(words).map(([k, l]) => [k, l.map((t) => t.rows)])), 1); return frames(y).map((f, i) => s.push(f, deaf(i))).filter(Boolean).map((r) => r.id ?? `(${r.near})`); };
+    const order = ['two', 'one', 'three', 'short', 'one', 'one', 'short', 'two', 'three', 'short', 'short', 'one', 'short'], line = order.map((id, i) => say(id, 0.95 + (i % 7) * 0.02, [1, 0.5, 1.6, 1, 0.7, 1.3, 1][i % 7]));
+    assert.deepEqual(listen(room(line)), order);
+    assert.deepEqual(listen(room(line), () => true), []); // what the app says itself
+    for (const id of order.slice(0, 3)) assert.deepEqual(listen(room([say(id)], 0.45), (i) => i * FRAME < 0.4 * 16000), [id]); // he answers at once, when the app has just stopped speaking
+    assert.deepEqual(listen(room([x])), []); // the same words in the middle of a sentence
+    assert.deepEqual(listen(room([])), []);
+    // what the app has just said is no command when he says it too. Here "two" is known in a way that lies near to it, and the app has said it just so
+    const near = words.two.map((t) => t.rows.map((r) => net.unit(Float32Array.from(r, (v, i) => v + net.mean[i] + (rnd() - 0.5) * 0.3)))), said = (() => { const [a, b] = PART.two.map((t) => t * 16000), sr = 24000; return ear.shapeOf({ sr, pcm: Float32Array.from({ length: ((b - a) / 16000 + 0.6) * sr }, (_, i) => { const t = a + (i / sr - 0.3) * 16000; return t < a || t > b ? 0 : x[Math.floor(t)] * 0.6; }) }); })();
+    const after = (others) => { vad.reset(); const s = new Spotter(net, vad, { near }, 1); s.others = others.map((rows) => ({ rows, cost: [] })); return frames(room([say('two', 1.02)])).map((f) => s.push(f)).filter(Boolean).length; };
+    assert.equal(after([]), 1); assert.equal(after([said]), 0); assert.equal(after([words.three[0].rows]), 1);
+    // but a word of his own stays one, also when the app says it
+    const s = new Spotter(net, vad, { one: words.one.map((t) => t.rows) }, 1); s.against([words.one[1].rows]); assert.equal(s.others.length, 0); s.against([said]); assert.equal(s.others.length, 1);
+    assert.equal(ear.shapeOf({ sr: 16000, pcm: x }), null); // a whole sentence is never taken for one of his words
   },
   'WAV survives a round trip'() {
     const x = Float32Array.from({ length: 5000 }, (_, i) => Math.sin(i / 9) * 0.4), d = wav.decodeAudio(new Uint8Array(wav.encodeWav(x, 24000)));
@@ -45,30 +93,6 @@ const tests = {
     assert.equal(e(404, 'voice not found').kind, 'missing'); assert.equal(e(503, 'overloaded').kind, 'busy'); assert.equal(e(402, 'x').kind, 'credit'); assert.equal(e(400, 'bad field').kind, 'bad');
     const t = nextReset(Date.UTC(2026, 11, 23, 20)); // noon in Los Angeles
     assert.equal(new Date(t).toISOString().slice(0, 16), '2026-12-24T08:01');
-  },
-  'spoken commands are understood on the phone'() {
-    const want = {again:['שוב פעם','שוב','עוד פעם','עוד פעם.','עוד פעם בבקשה','תשמיע שוב','שוב פעם, בבקשה','אפשר לשמוע שוב?','תחזור על זה','לא שמעתי','לא שמעתי טוב','מה?','מה אמרת','פעם נוספת','אה, שוב','רגע, שוב פעם','עוד הפעם'],
-slow:['לאט','יותר לאט','תשמיע לאט','עוד פעם לאט','לאט יותר בבקשה','שוב, לאט'],next:['הלאה','הבא','תמשיך','דלג','תעבור הלאה','המשפט הבא','קדימה','בוא נמשיך'],back:['הקודם','המשפט הקודם','תחזור אחורה','תחזור למשפט הקודם'],
-translate:['תרגם','מה הפירוש?','מה זה אומר','תרגום בבקשה','מה המשמעות'],dont_know:['לא יודע','לא הבנתי','לא הבנתי כלום','אין לי מושג','לא הצלחתי להבין','אני לא יודע','לא ברור לי','פספסתי','בעצם לא הבנתי'],
-pause:['עצור','רגע','הפסקה','תעצור','חכה רגע'],stop:['מספיק להיום','סיימנו','די','תסיים'],claim:['צדקתי','זה מה שאמרתי','אבל אמרתי נכון','אבל זה מה שאמרתי','רגע, צדקתי','עניתי נכון','צדקת'],
-admit:['טעיתי','אני טעיתי','רגע, טעיתי','סליחה, טעיתי','אופס, טעיתי','בעצם טעיתי','לא הבנתי את הקודם','טעות שלי'],
-flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, טעיתי','לא אמרתי את זה','זה לא מה שאמרתי','לא, אמרתי נכון','זו הייתה טעות','טעות']};
-    for (const [k, l] of Object.entries(want)) for (const t of l) assert.equal(command(t), k, t);
-  },
-  async 'real answers are never taken for commands'() {
-    const none = ['העבודה שלי','אחותי גדולה ממני בהרבה','היינו עשרה בבית ועכשיו אנחנו פחות','לא היה לנו זמן ובכל זאת עזרנו להם','מה זה תואם','מה אתה עושה עכשיו אני מבשל','איך קוראים לאח שלך ובן כמה הוא','מה למדתם ומאיזו אוניברסיטה סיימתם','מחר אבקר אתכם אחר הצהריים','אני רוצה ללמוד ערבית','הבית הזה מוצא חן בעיניי','למה אומרים כאן נון','לא אהבתי את העבודה','פעם הייתי במכונית','הוא אמר לי','אמר לי','מה ההבדל בין שוב ועוד פעם','אני לא יודע איפה המפתח','איתו','לידנו','נהיינו'];
-    for (const t of none) assert.equal(command(t), null, t);
-    for (const d of content.days) for (const x of [...d.drill, ...d.s, ...d.part.s]) for (const m of [x.he, ...x.he.split(',')]) assert.equal(command(m), null, m);
-    for (const w of content.weeks) for (const p of w.story.p) assert.equal(command(p.a), null);
-  },
-  async 'a word form counts only when the ending is right'() {
-    for (const d of content.days) for (const x of d.drill) { assert.ok(sameMeaning(x.he, x.he), x.he); for (const y of d.drill) if (y !== x) for (const m of [y.he, ...y.he.split(',')]) assert.ok(!sameMeaning(m, x.he), `${m} / ${x.he}`); }
-    assert.ok(sameMeaning('אה, עבודה שלי', 'העבודה שלי')); assert.ok(sameMeaning('אצלנו', 'יש לנו, אצלנו')); assert.ok(!sameMeaning('שוב פעם', 'העבודה שלי')); assert.ok(!sameMeaning('', 'העבודה שלי')); assert.ok(!sameMeaning('העבודה', 'העבודה שלי'));
-    assert.ok(sameMeaning('הוא לקח', 'לקח', true)); assert.ok(sameMeaning('צעק', 'בכה. גם: צעק', true)); assert.ok(sameMeaning('זה', 'זה', true)); assert.ok(!sameMeaning('הוא', 'לקח', true));
-  },
-  'two transcripts that disagree on who is meant are noticed'() {
-    assert.notDeepEqual(persons('העבודה שלי'), persons('העבודה שלו')); assert.deepEqual(persons('העבודה שלנו'), persons('ההורים שלנו')); assert.deepEqual(persons('העבודה'), []); assert.notDeepEqual(persons('איתי'), persons('איתו'));
-    assert.deepEqual(persons('אני אומר לך'), [0, 1]); assert.deepEqual(persons('הוא אומר לך'), [2, 1]); assert.deepEqual(persons('את שותה'), [1]); assert.deepEqual(persons('הוא שותה את המים'), [2]);
   },
   'a verb that begins like someone else\'s is noticed in a recording'() {
     for (const [a, b] of [['بتوفر', 'تتوفر'], ['بتتوفر', 'تتوفر'], ['بتعرف', 'بيعرف'], ['بيقول', 'بتقول'], ['بشرب', 'تشرب']]) assert.ok(otherStart(a, b), `${a} ${b}`);
@@ -147,7 +171,6 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
     for (const p of talks.flatMap((t) => t.p)) {
       for (const [i, c] of content.talkClips(p).entries()) assert.ok(c.key.startsWith('real:') && clips[c.key] && content.arKey(p.s[i]) === c.key, c.key);
       for (const x of p.s) { assert.equal(x.kind, 'l'); assert.ok(!srs.due(['s', 'w'], 1e9).includes(x)); }
-      for (const x of [p, ...p.s]) for (const m of [x.a ?? x.he, ...(x.a ?? x.he).split(',')]) assert.equal(command(m), null, m);
     }
     // the same word: Google in the lessons, and a speaker, if there is one, for a word that is tapped in a passage
     const line = { kind: 'l' }, sentence = { kind: 's' };
@@ -185,8 +208,7 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
     for (const w of b.bank.values()) {
       assert.ok(w.ar && w.he, w.id); assert.ok(!/[\u0600-\u06FF]/.test(w.he) && !/[\u05D0-\u05EA]/.test(w.ar + (w.x ?? '')), w.id);
       const [a, h] = content.itemClips(w); assert.equal(a.size, 'word'); assert.ok(a.key.startsWith('ar:') && h.key === `he:${w.he}`);
-      for (const m of [w.he, ...w.he.split(/[,.]/)].map((t) => t.replace('גם:', ''))) if (m.trim()) assert.ok(sameMeaning(m, w.he, true), `${w.id} ${m}`);
-      if (w.l === 1) { assert.ok(w.ex && w.exhe); assert.equal(command(w.exhe), null, w.exhe); }
+      if (w.l === 1) { assert.ok(w.ex && w.exhe); }
     }
     // common words that he does not meet in the lessons come after those that he does
     const order = b.freshWords(), first = b.wordsIn(d1.s[0]).map((id) => b.bank.get(id)).filter((w) => !w.l);
@@ -236,12 +258,6 @@ flip:['טעית','אבל טעית','לא, צדקתי','לא טעיתי','לא, �
     // every question can be spoken, and is recorded with its explanation
     const keys = new Set(b.bankAhead().map(([, c]) => c.key)); for (const w of b.bank.values()) { const { ask } = b.flip(w); assert.ok(!/[\u0600-\u06FF]/.test(ask) && b.senses(w.he).length, w.id); assert.ok(keys.has(`he:${ask}`) && keys.has(content.arKey(w)), ask); }
     b.setOwn([]); Date.now = real;
-  },
-  async 'he marks himself with a word'() {
-    const { knew } = await import('../docs/js/intent.js');
-    for (const t of ['כן', 'ידעתי', 'כן, ידעתי', 'צדקתי', 'ידעתי.']) assert.equal(knew(t), true, t);
-    for (const t of ['לא', 'לא ידעתי', 'לא, לא ידעתי', 'טעיתי', 'לא זכרתי']) assert.equal(knew(t), false, t);
-    for (const t of ['', 'בית', 'מה ההבדל ביניהן', 'שוב']) assert.equal(knew(t), null, t);
   },
   async 'a list of words is read from different files'() {
     const b = await import('../docs/js/bank.js'), one = (t) => b.readList(t).map((w) => [w.ar, w.he, w.x]);

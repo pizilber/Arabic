@@ -11,7 +11,7 @@ tts = lambda: [b for _, b in g.log if b and 'tts' in b.get('model', '')]
 with sync_playwright() as p:
     ctx, page = open_app(p, g, prefs={'profile': {'default_content_setting_values': {'notifications': 1}}}); regs = {}   # as if he had allowed them
     cdp = ctx.new_cdp_session(page); cdp.on('ServiceWorker.workerRegistrationUpdated', lambda e: regs.update({r['scopeURL']: r['registrationId'] for r in e['registrations'] if not r['isDeleted']})); cdp.send('ServiceWorker.enable')
-    seed(page, mode='voice', knows=True); page.wait_for_selector('[data-act=go]')
+    seed(page, mode='voice'); page.wait_for_selector('[data-act=go]')
     allow = lambda c, *more: c.send('Browser.grantPermissions', {'origin': ORIGIN, 'permissions': ['backgroundSync', *more]}); allow(cdp)   # which Chrome allows every site
     section = lambda: page.locator('section', has=page.locator('h2', has_text='כשהאפליקציה סגורה')).inner_text()
     page.goto(URL + '#/settings'); says(page, 'כשהאפליקציה סגורה'); page.wait_for_timeout(600); ok('an app that is not installed is told how', 'צריך להתקין אותה' in section())

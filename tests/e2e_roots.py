@@ -13,7 +13,7 @@ DONE = """async()=>{const [m,c,{today}]=await Promise.all(['store','content','sr
 NEW = 32 + len(json.loads((APP / 'data/words.json').read_text('utf-8'))['w']) - DATA['words']   # those he adds here, and words that have come to the app since the last stories
 LATER = "()=>{const n=window.now??=Date.now;Date.now=()=>n()+25*864e5}"
 with sync_playwright() as p:
-    ctx, page = open_app(p, g); ctx.add_init_script(f'{{const n=Date.now;Date.now=()=>n()+({SHIFT})}}'); seed(page, mode='voice', knows=True)
+    ctx, page = open_app(p, g); ctx.add_init_script(f'{{const n=Date.now;Date.now=()=>n()+({SHIFT})}}'); seed(page, mode='voice')
     page.wait_for_selector('[data-act=go]')
     dot = lambda: page.query_selector('nav a.new') is not None
 
@@ -81,7 +81,7 @@ with sync_playwright() as p:
 
     # ---------- the smallest screen, and dark ----------
     for tag, size, dark in (('small', (320, 568), False), ('dark', (393, 800), True)):
-        ctx, page = open_app(p, g, dark=dark, size=size, user_dir=f'/tmp/prof-rt-{tag}'); seed(page, mode='voice', knows=True); page.wait_for_selector('nav a'); wide = []
+        ctx, page = open_app(p, g, dark=dark, size=size, user_dir=f'/tmp/prof-rt-{tag}'); seed(page, mode='voice'); page.wait_for_selector('nav a'); wide = []
         for h in ['#/', '#/roots', *(f'#/roots/{i}' for i in S)]:
             page.goto(URL + h); page.wait_for_timeout(60)
             if page.evaluate('document.documentElement.scrollWidth>innerWidth'): wide.append(h)

@@ -4,7 +4,7 @@ serve(); mic_file('/tmp/mic.wav'); g = Google(); g.speed = 1.6
 ok = lambda name, v: print(('PASS ' if v else 'FAIL ') + name)
 get = lambda page, js: page.evaluate("async()=>{const b=await import('/Arabic/js/bank.js'),m=await import('/Arabic/js/store.js'),{progress}=m,s=(await import('/Arabic/js/studio.js')).studio,DAY=864e5,rec=(key,days,n)=>m.clips.set(key,{key,lang:key.slice(0,2)==='he'?'he':'ar',text:key,size:'long',at:Date.now()-days*DAY,wav:new Blob([new Uint8Array(n)])});return " + js + '}')
 with sync_playwright() as p:
-    ctx, page = open_app(p, g); seed(page, mode='voice', knows=True); page.wait_for_selector('[data-act=go]')
+    ctx, page = open_app(p, g); seed(page, mode='voice'); page.wait_for_selector('[data-act=go]')
     until(page, "import('/Arabic/js/studio.js').then(m=>m.studio.have.size>60)", 90000)
     line = WEEK['days'][0]['s'][0]; mine = 'ar:' + (line.get('t') or re.sub('[\u064B-\u0652\u0670]', '', line['ar']))
     get(page, f"(async()=>{{const c=await m.clips.get({json.dumps(mine)});await m.clips.set(c.key,{{...c,at:Date.now()-90*DAY}});await rec('he:תיקון ישן',20,3e6);await rec('he:תיקון מהשבוע',3,3e6);await rec('ar:جملة قديمة',20,3e6);await rec('cmp:مرحبا',20,1e6)}})()")

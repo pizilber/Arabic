@@ -64,6 +64,8 @@ body.full #app{padding-bottom:calc(14px + env(safe-area-inset-bottom));display:f
 .row:last-child{border-bottom:0}
 .row>span:first-child{flex:1}.row small{display:block;color:var(--soft);font-size:15px}
 .row [lang=ar]{font-size:23px;line-height:1.6}
+/* the word he has just said */
+.row.lit{background:var(--turq);color:var(--glaze);border-radius:12px;margin-inline:-12px;padding-inline:12px;width:auto}.row.lit small{color:inherit}.row.lit .btn{color:inherit;border-color:currentColor;background:none}
 .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);flex:none}
 .dot.y{background:var(--turq);border-color:var(--turq)}.dot.n{background:var(--red);border-color:var(--red)}.dot.h{background:linear-gradient(90deg,var(--turq) 50%,transparent 50%);border-color:var(--turq)}
 section{margin-top:26px}section+section{margin-top:32px}section>h2{margin-bottom:6px}
@@ -94,9 +96,15 @@ bdi[lang=ar]{font-size:1.18em}
 .wait .star{opacity:.45}
 @keyframes turn{to{transform:rotate(360deg)}}
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.keys.pair{grid-template-columns:1fr 1fr}.keys.five{grid-template-columns:repeat(5,1fr)}.keys.say{grid-template-columns:1fr 1fr 1fr 1.4fr 1.1fr}.keys.three{grid-template-columns:repeat(3,1fr)}
+.keys.pair{grid-template-columns:1fr 1fr}.keys.three{grid-template-columns:repeat(3,1fr)}
 .keys button{min-height:74px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;align-content:center;gap:3px;font-size:15px}
 .keys button:active{background:var(--press)}
+/* the words of a lesson, each of them also a button. Big enough for a wet finger */
+.cmds,.cmds>div{display:grid;gap:8px}.cmds>div{grid-auto-flow:column;grid-auto-columns:1fr}
+.cmds button{min-height:84px;border-radius:14px;border:2px solid var(--line);display:grid;place-items:center;align-content:center;gap:3px;font-size:18px;font-weight:700}
+.cmds button:active{background:var(--press)}.cmds .y{border-color:var(--turq);color:var(--turq)}.cmds .n{border-color:var(--red);color:var(--red)}
+.cmds .low button{min-height:54px;grid-auto-flow:column;justify-content:center;gap:8px;font-size:16px;font-weight:400}.cmds .tall button{min-height:146px;font-size:22px}
+.cmds .main{background:var(--cobalt);border-color:var(--cobalt);color:var(--on);font-size:22px}.cmds .main:active{background:var(--cobalt);filter:brightness(.9)}
 .keys button[aria-pressed=true]{border-color:var(--cobalt);background:var(--press);font-weight:700}
 .keys .y{border-color:var(--turq);color:var(--turq);font-weight:700}.keys .n{border-color:var(--red);color:var(--red);font-weight:700}
 .prog{flex:1;display:flex;align-items:center;gap:10px}.prog .meter{flex:1}
@@ -196,6 +204,6 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--turq)}
 .step.off{opacity:.45;pointer-events:none}
 .chat{display:grid;gap:4px;padding:14px 0;border-bottom:1px solid var(--line)}
 .chat [lang=ar]{font-size:24px}
-@media (max-height:640px){.stage .sign{min-height:200px}.star{width:96px;height:96px}.keys button{min-height:60px}.sign .ar{font-size:27px}}
+@media (max-height:640px){.stage .sign{min-height:200px}.star{width:96px;height:96px}.keys button,.cmds button{min-height:60px}.cmds .low button{min-height:48px}.cmds .tall button{min-height:116px}.sign .ar{font-size:27px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.under{position:relative}.flag,.prev{position:absolute;top:4px;inset-inline-end:0;color:var(--soft)}.prev{inset-inline:0 auto}
+.under{position:relative}.under .status{padding-inline:44px}.flag,.prev{position:absolute;top:4px;inset-inline-end:0;color:var(--soft)}.prev{inset-inline:0 auto}

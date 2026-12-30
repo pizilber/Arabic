@@ -146,7 +146,7 @@ export function readPage(app, id) {
 
   app.onclick = async (e) => {
     const w = e.target.closest('[data-w]');
-    if (w) { halt(); return word(w, byId.get(w.closest('[data-line]').dataset.line), (x) => { played.add(x.id); if (p) played.add(p.id); }); }
+    if (w) { halt(); return wordTap(w, byId.get(w.closest('[data-line]').dataset.line), (x) => { played.add(x.id); if (p) played.add(p.id); }); }
     const row = e.target.closest('[data-word]');
     if (row) { halt(); return wordSheet(row.dataset.word, draw); }
     const b = e.target.closest('[data-act]');
@@ -189,7 +189,8 @@ function neighbours(token, item) {
   return [first, ...studio.missing(out).filter((c) => !real.has(c.key)).slice(0, 9)];
 }
 
-function word(el, item, heard) {
+// heard: runs when he plays the sentence from here
+export function wordTap(el, item, heard) {
   const t = el.dataset.w, id = idOf(t), known = id && progress.words[id];
   el.classList.add('on');
   sheet(`<p class="src">הקול: ${esc(voiceOf({ k: wordClip(t, item).key }))}</p><div class="word" lang="ar" dir="rtl">${esc(t)}</div><p style="font-size:20px">${mixed(meaning(t) || 'אין פירוש שמור למילה הזאת.')}</p>${literary(bank.get(id))}

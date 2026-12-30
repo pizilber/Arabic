@@ -11,7 +11,7 @@ SPY = """async ()=>{const {player}=await import('/Arabic/js/player.js');window.K
 P1 = TALKS[0]['p'][0]; lines = lambda p: ['real:' + bare(x['ar']) for x in p['s']]
 ok('every sentence has a recording', all(k in REAL for t in TALKS for p in t['p'] for k in lines(p)))
 with sync_playwright() as p:
-    ctx, page = open_app(p, g); seed(page, mode='voice', knows=True); page.wait_for_selector('.sign')
+    ctx, page = open_app(p, g); seed(page, mode='voice'); page.wait_for_selector('.sign')
     # a phone from before version 16, where parts of the interview were a step of the daily lesson: one was heard, and its sentences are due
     page.evaluate("""async()=>{const [m,c,{today}]=await Promise.all(['store','content','srs'].map(x=>import('/Arabic/js/'+x+'.js'))),p=c.talks[0].p[0];m.progress.parts[p.id]={at:Date.now()-864e5,score:2};for(const x of p.s)m.progress.items[x.id]={b:0,due:today(),n:1,ok:0,h:[0],last:Date.now()-864e5};await m.saveProgress()}"""); page.reload(); page.wait_for_selector('[data-act=go]')
     t = page.inner_text('#app'); steps = page.evaluate("import('/Arabic/js/srs.js').then(m=>m.plan().steps.map(s=>s.type).join())"); ok('the lesson has neither a new part of it nor a review', 'ריאיון' not in t and 'חזר' not in t and steps == 'drill,new'); page.screenshot(path='/tmp/t_home.png')

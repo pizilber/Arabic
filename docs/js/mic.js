@@ -1,17 +1,17 @@
-// Microphone: opens once per session, then waits for a spoken answer and returns just that stretch.
+// Microphone: open for as long as a lesson lasts. It hands on all that it hears, piece by piece (follow), or waits for one spoken
+// question and returns just that stretch (listen).
 import { settings, note } from './store.js';
 import { Vad } from './vad.js';
+import { FRAME_MS } from './cutter.js';
 import { encodeWav } from './wav.js';
 import { aborted } from './player.js';
-
-const FRAME_MS = 32;
-const PACE = { short: { wait: 5000, end: 900 }, normal: { wait: 7500, end: 1250 }, long: { wait: 12000, end: 2000 } };
 
 class Mic {
   vad = null;
   ctx = null;
   stream = null;
-  sink = null;
+  sink = null; // a question is being asked
+  ears = null; // the words of a lesson, or of the recording of his words
   past = []; // the last third of a second, in case he answers before we start listening
   level = 0;
 
@@ -46,6 +46,7 @@ class Mic {
   }
 
   stop() {
+    this.follow(null);
     this.stream?.getTracks().forEach((t) => t.stop());
     this.ctx?.close().catch(() => {});
     this.stream = this.ctx = null;
@@ -55,16 +56,25 @@ class Mic {
     let s = 0;
     for (let i = 0; i < f.length; i++) s += f[i] * f[i];
     this.level = Math.sqrt(s / f.length);
+    this.beat = Date.now();
     if (this.sink) return this.sink(f, this.level);
     this.past.push(f);
     if (this.past.length > 10) this.past.shift();
+    this.ears?.(f);
+  }
+
+  // From now on every frame of 512 samples goes to "each". lost() runs when the phone no longer delivers any. Without arguments: no more
+  follow(each, lost) {
+    clearInterval(this.pulse);
+    this.ears = each ?? null;
+    if (!each) return;
+    this.vad.reset();
+    this.beat = Date.now();
+    this.pulse = setInterval(() => { if (Date.now() - this.beat > 5000) { note('mic', 'no sound frames'); this.follow(null); lost?.(); } }, 2500);
   }
 
   // Resolves {spoke, wav, sec}. onState(level, speaking) runs for every frame.
-  listen({ signal, onState, wait, end, max = 14000 } = {}) {
-    const pace = PACE[settings.think] ?? PACE.normal;
-    wait ??= pace.wait;
-    end ??= pace.end;
+  listen({ signal, onState, wait = 9000, end = 1250, max = 20000 } = {}) {
     this.vad.reset();
     return new Promise((ok, no) => {
       if (signal?.aborted) return no(aborted());

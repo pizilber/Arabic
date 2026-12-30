@@ -13,7 +13,7 @@ D = []
 
 D.append(dict(
     he='ה-ק שנעלמת', ar='وين راحَت القاف؟', what='מילים בלי ה-ק',
-    intro='שבוע חדש. שבע מילים שאתה מכיר, והאות קוף נעלמה מהן. תגיד מה המילה.',
+    intro='שבוע חדש. שבע מילים שאתה מכיר, והאות קוף נעלמה מהן. נסה לזהות כל מילה.',
     drill=[
         ('قَريب', 'קרוב'), ('دَقيقَة', 'דקה'), ('قَميص', 'חולצה'), ('قَعَد', 'ישב'), ('شَقَّة', 'דירה'), ('مَعْلَقَة', 'כף, כפית'), ('رَقَص', 'רקד'),
     ],
@@ -49,7 +49,7 @@ D.append(dict(
 
 D.append(dict(
     he='מי עושה?', ar='بَشْرَب، بْتِشْرَب، بيشْرَب', what='צורות של פועל',
-    intro='בהווה, ההתחלה של הפועל אומרת מי עושה. שבע פעמים הפועל לשתות. תגיד מי שותה.',
+    intro='בהווה, ההתחלה של הפועל אומרת מי עושה. שבע פעמים הפועל לשתות. שים לב מי שותה.',
     drill=[
         ('بَشْرَب', 'אני שותה'), ('بْتِشْرَب', 'אתה שותה, היא שותה'), ('بيشْرَب', 'הוא שותה'), ('مْنِشْرَب', 'אנחנו שותים'),
         ('بْتِشْرَبي', 'את שותה'), ('بيشْرَبوا', 'הם שותים'), ('بْتِشْرَبوا', 'אתם שותים'),
@@ -87,7 +87,7 @@ D.append(dict(
 
 D.append(dict(
     he='אומר, יכול, קם', ar='بَقول، بَقْدَر، بَقوم', what='צורות של פועל',
-    intro='האות קוף נעלמה גם מהפעלים. תגיד מי, ומה הוא עושה.',
+    intro='האות קוף נעלמה גם מהפעלים. שים לב מי עושה, ומה.',
     drill=[
         ('بَقول', 'אני אומר'), ('بيقْدَر', 'הוא יכול'), ('بِتْقوم', 'אתה קם, היא קמה'), ('مِنْقول', 'אנחנו אומרים'),
         ('بيسوقوا', 'הם נוהגים'), ('بْتِقْدَروا', 'אתם יכולים'), ('بَقْرَأ', 'אני קורא'),
@@ -124,7 +124,7 @@ D.append(dict(
 
 D.append(dict(
     he='ש בסוף זה לא', ar='بَعْرَفِش، بِدّيش', what='צורות של שלילה',
-    intro='כשיש בסוף הפועל שין, זה אומר לא. תגיד מי, ומה הוא לא עושה.',
+    intro='כשיש בסוף הפועל שין, זה אומר לא. שים לב מי, ומה הוא לא עושה.',
     drill=[
         ('بَحِبِّش', 'אני לא אוהב'), ('بيعْرَفِش', 'הוא לא יודע'), ('بِدّيش', 'אני לא רוצה'), ('بْتيجيش', 'אתה לא בא, היא לא באה'),
         ('بيقْدَروش', 'הם לא יכולים'), ('مْنِفْهَمِش', 'אנחנו לא מבינים'), ('مَعيش', 'אין לי, אין איתי'),
@@ -163,7 +163,7 @@ D.append(dict(
 
 D.append(dict(
     he='מי עושה, ולמי', ar='بَشوفَك وبِتْشوفْني', what='צורות של פועל עם סיומת',
-    intro='ההתחלה אומרת מי עושה, והסוף אומר למי. תגיד את שניהם.',
+    intro='ההתחלה אומרת מי עושה, והסוף אומר למי. שים לב לשניהם.',
     drill=[
         ('بَشوفَك', 'אני רואה אותך'), ('بِتْحِبّْني', 'אתה אוהב אותי, היא אוהבת אותי'), ('بيعْرَفْنا', 'הוא מכיר אותנו'), ('بَقُلَّك', 'אני אומר לך'),
         ('بيساعْدوني', 'הם עוזרים לי'), ('مْنِسْتَنّاكُم', 'אנחנו מחכים לכם'), ('بيسْمَعْها', 'הוא שומע אותה'),
@@ -280,16 +280,6 @@ G = {
 }
 
 
-PERSON = 'Where the meaning gives two persons, either of them is enough.'
-JUDGE = [
-    'The point of the drill is to recognise a familiar word although its qaf is not pronounced.',
-    f'The point of the drill is who is doing it, which the beginning of the verb says, so the right verb with a wrong or missing person is 1. {PERSON}',
-    f'The point of the drill is who is doing it, which the beginning of the verb says, so the right verb with a wrong or missing person is 1. {PERSON}',
-    f'The point of the drill is that the sh at the end means not, and who it is about, so the right verb without "not", or with the wrong person, is 1. {PERSON}',
-    f'The point of the drill is who is doing it and to whom, so the right verb with one of the two wrong or missing is 1. {PERSON}',
-]
-
-
 def main():
     before = {}
     for f in ('week1', 'talk1'):
@@ -297,7 +287,7 @@ def main():
     week = {'week': 2, 'he': 'ההווה, וה-ק שנעלמת', 'ar': 'بَشْرَب، بْتِشْرَب، بيشْرَب',
             'focus': 'the present tense, where the prefix says who is doing it (ba- I, bti- you or she, bi- he or they, mni- we), and the letter qaf, which city speakers drop', 'days': []}
     for i, d in enumerate(D, 1):
-        day = {'id': f'w2.d{i}', 'he': d['he'], 'ar': d['ar'], 'intro': d['intro'], 'what': d['what'], 'judge': JUDGE[i - 1],
+        day = {'id': f'w2.d{i}', 'he': d['he'], 'ar': d['ar'], 'intro': d['intro'], 'what': d['what'],
                'drill': [{'id': f'w2.d{i}.w{j}', **form(*x, VERBS)} for j, x in enumerate(d['drill'], 1)], 's': []}
         for j, (a, h, f, n, *src) in enumerate(d['s'] + d['more'], 1):
             day['s'].append({'id': f'w2.d{i}.s{j}', **clip(a, h, VERBS), **({'src': LEX} if src else {}), 'f': [{'id': f'w2.d{i}.s{j}.f{k}', **form(*y, VERBS)} for k, y in enumerate(f, 1)], 'n': n})

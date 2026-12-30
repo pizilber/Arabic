@@ -45,7 +45,7 @@ export async function room() {
 
 const DEFAULTS = {
   key: '', voice: null, style: '', heVoice: 'Charon', heSpeech: 'auto', mode: 'voice',
-  rate: 1, slow: 0.75, think: 'normal', mic: '', clean: false, awake: true, vowels: false, ready: false, knows: false, claudeKey: '', claudeFast: false, skipReal: [], newWords: 6, newSay: 4, earWords: 8, pairs: 'ear', mixRead: true, knowsSay: false,
+  rate: 1, slow: 0.75, mic: '', clean: false, awake: true, vowels: false, ready: false, claudeKey: '', skipReal: [], newWords: 6, newSay: 4, earWords: 8, pairs: 'ear', mixRead: true, knowsWords: false,
   background: true, remind: false, tidy: false, tidyDays: 60,
 };
 const EMPTY = { items: {}, span: 3, since: 0, reads: {}, days: {}, parts: {}, log: [], asks: [], voices: {}, voiceNotes: {}, words: {}, want: {}, say: {}, wantSay: {}, tells: {}, best: {}, roots: { read: {} } };
@@ -96,7 +96,7 @@ export async function note(kind, data = '') {
 export async function readLog() {
   lines ??= (await kv.get('log')) ?? [];
   const s = settings, bg = (await kv.get('log.bg')) ?? [];
-  const head = { v: VERSION, ua: navigator.userAgent, voice: s.voice?.id, mode: s.mode, mic: s.mic ? 'chosen' : 'default', clean: s.clean, he: s.heSpeech, brain: s.claudeKey ? (s.claudeFast ? 'claude fast' : 'claude') : 'gemini', clips: (await clips.keys()).length };
+  const head = { v: VERSION, ua: navigator.userAgent, voice: s.voice?.id, mode: s.mode, mic: s.mic ? 'chosen' : 'default', clean: s.clean, he: s.heSpeech, brain: s.claudeKey ? 'claude' : 'gemini', takes: Object.fromEntries(Object.entries((await kv.get('ear')) ?? {}).map(([k, l]) => [k, l.length])), clips: (await clips.keys()).length };
   const text = [JSON.stringify(head), ...lines, ...(bg.length ? ['in the background:', ...bg.slice(-120)] : [])].join('\n');
   return [s.key, s.claudeKey].filter(Boolean).reduce((t, k) => t.replaceAll(k, '[key]'), text);
 }

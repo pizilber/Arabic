@@ -24,7 +24,7 @@ STORIES = '''async()=>{const r=await (await fetch('data/roots.json')).json();let
 GAMES = '''async()=>{const {GAMES}=await import('/Arabic/js/games.js');for(const x of GAMES){await go('#/words/'+x.id);await tick(300)}await go('#/path');return press('#app [data-play]')}'''
 with sync_playwright() as p:
     for name, begin in (('new', None), ('veteran', VETERAN)):
-        ctx, page = open_app(p, g); seed(page, mode='voice', knows=True); page.wait_for_selector('[data-act=go]'); quiet(page)
+        ctx, page = open_app(p, g); seed(page, mode='voice'); page.wait_for_selector('[data-act=go]'); quiet(page)
         if begin: page.evaluate(begin); page.reload(); page.wait_for_selector('nav a'); quiet(page)
         print(name, 'planned', page.evaluate(WATCH)); lack = lambda: page.evaluate('[...LACK]')
         n = page.evaluate(TEXTS); ok(f'{name}: {n} words and all sentences in the texts', n > 700 and not lack()); print('  ', lack()[:5])

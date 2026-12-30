@@ -1,4 +1,4 @@
-// First run: key, voice, microphone.
+// First run: key, voice, and his own few words.
 import { settings, saveSettings, note } from './store.js';
 import { checkKey, myVoices, findVoices, voiceSample, designVoice, dropVoice } from './gemini.js';
 import { encodeWav } from './wav.js';
@@ -6,14 +6,14 @@ import { days, dayClips } from './content.js';
 import { currentDay } from './srs.js';
 import { $, esc, icon, toast, trouble, when } from './ui.js';
 import { player } from './player.js';
-import { micCheck } from './miccheck.js';
+import { enrolled } from './ear.js';
 import { studio } from './studio.js';
 
 // The combination that passed the listening test in AI Studio: this voice with this instruction
 const VOICE = 'Kira';
 export const DESCRIPTION = 'A native Palestinian woman in her thirties from East Jerusalem. She speaks casual urban Palestinian Arabic, never Standard or Egyptian Arabic. She pronounces ق as a glottal stop, ends words like مدرسة in -e, and says bet and yom, not bayt and yawm.';
 
-let saved = [], found = null, query = VOICE, made = null, heard = '';
+let saved = [], found = null, query = VOICE, made = null;
 
 const hear = (s) => player.blob(new Blob([encodeWav(s.pcm, s.sr)], { type: 'audio/wav' }));
 const about = (v) => [v.language_code, v.accent, v.persona].filter(Boolean).join(', ') || v.prompted?.input?.slice(0, 90) || '';
@@ -27,8 +27,8 @@ export function setup(app, done) {
       <p>יוצרים אותו ב-<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">AI Studio</a>. הוא נשמר רק בטלפון הזה.</p>
       <form class="gap-s" id="kf"><input type="password" id="key" dir="ltr" autocomplete="off" spellcheck="false" aria-label="מפתח"><button class="btn main" type="submit">לבדוק ולשמור</button></form>`}</div>
     <div class="step ${settings.key ? '' : 'off'}"><h2>2. הקול הערבי</h2>${settings.key ? voiceStep() : '<p>אחרי המפתח.</p>'}</div>
-    <div class="step ${settings.voice ? '' : 'off'}"><h2>3. מיקרופון</h2><p>${esc(heard || 'כדי לענות בקול. אפשר גם לדלג ורק להקשיב.')}</p>
-      <div class="two"><button class="btn" data-act="mic">${icon('mic')} לבדוק</button><button class="btn" data-act="skip">בלי מיקרופון</button></div></div>
+    <div class="step ${settings.voice ? '' : 'off'}"><h2>3. המילים שלך</h2>${enrolled() ? '<p class="turq">הקלטת אותן. הטלפון מכיר את הקול שלך.</p>' : '<p>את השיעור מנהלים בשבע מילים, כמו "אוקיי" ו"שוב". מקליטים אותן פעם אחת, וזה לוקח בערך דקה. אפשר גם לדלג ולהשתמש בכפתורים.</p>'}
+      <a class="btn ${enrolled() ? 'small' : ''}" href="#/voice">${icon('mic')} ${enrolled() ? 'לבדוק, או להקליט שוב' : 'להקליט'}</a></div>
     ${settings.voice ? `<button class="btn main" data-act="done" style="margin-top:20px">להתחיל</button>` : ''}`;
     $('#kf')?.addEventListener('submit', (e) => { e.preventDefault(); saveKey(); });
     $('#vf')?.addEventListener('submit', (e) => { e.preventDefault(); query = $('#vq').value.trim() || VOICE; found = null; draw(); search(); });
@@ -134,12 +134,6 @@ export function setup(app, done) {
         if (made.sample) hear(made.sample);
       } catch (x) { note('design.fail', x.message); toast(trouble(x.kind)); b.disabled = false; b.textContent = 'ליצור ולהשמיע'; }
     }
-    if (act === 'mic') {
-      const r = await micCheck();
-      if (r.spoke) { heard = r.text ? `הבנתי: ${r.text}` : 'המיקרופון שומע אותך.'; await saveSettings({ mode: 'voice' }); }
-      if (here()) draw();
-    }
-    if (act === 'skip') { await saveSettings({ mode: 'quiet' }); toast('בסדר. תמיד אפשר להפעיל במסך הראשי.'); }
     if (act === 'done') { await saveSettings({ ready: true }); done(); }
   };
 

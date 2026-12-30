@@ -147,3 +147,8 @@ export function noiseBed(sec = 12, sr = 8000, level = 7e-4) {
   }
   return x;
 }
+
+// Numbers that are kept in two bytes each
+export function half(h) {
+  return Float32Array.from(h, (v) => { const e = (v >> 10) & 31, m = v & 1023; return (v & 0x8000 ? -1 : 1) * (e ? 2 ** (e - 15) * (1 + m / 1024) : m * 2 ** -24); });
+}

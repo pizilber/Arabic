@@ -6,7 +6,7 @@ get = lambda page, js: page.evaluate("async()=>{const b=await import('/Arabic/js
 LIST = 'إيش\tמה?\nطاولة\tשולחן\nغرفة\tחדר\nهناك\tשם\nإسم\tשם\nسهل\tקל\nخفيف\tקל\n'
 AR = '[\u0621-\u064A]'
 with sync_playwright() as p:
-    ctx, page = open_app(p, g); seed(page, mode='voice', knows=True); page.wait_for_selector('[data-act=go]')
+    ctx, page = open_app(p, g); seed(page, mode='voice'); page.wait_for_selector('[data-act=go]')
     page.goto(URL + '#/words'); page.wait_for_selector('.tally')
     with page.expect_file_chooser() as fc: page.click('[data-act=load]')
     fc.value.set_files({'name': 'my.txt', 'mimeType': 'text/plain', 'buffer': LIST.encode()}); says(page, '7 מילים בקובץ'); page.click('#sheet [data-act=know]'); says(page, 'נטענו 7 מילים')

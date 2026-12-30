@@ -112,7 +112,8 @@ export function plan({ early = false } = {}) {
   const more = ripe(t), part = storyPart(t);
   if (more.length) steps.push({ type: 'grow', items: more });
   if (part) steps.push({ type: 'story', items: [part] });
-  const first = (x) => 18 + 5 * x.len, sec = { words: () => 12, drill: () => 11, review: (x) => 9 + 2 * (x.len ?? 1), new: first, grow: first, story: () => 150 };
+  // seconds for each piece, with a moment to think
+  const first = (x) => 9 + 3 * x.len, sec = { words: () => 8, drill: () => 8, review: (x) => 6 + 1.5 * (x.len ?? 1), new: first, grow: first, story: () => 90 };
   return { day: take, waiting: d && !take ? d : null, steps, minutes: Math.max(1, Math.round(steps.reduce((s, x) => s + x.items.reduce((n, it) => n + sec[x.type](it), 0), 0) / 60)) };
 }
 

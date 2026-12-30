@@ -1,8 +1,11 @@
+"""Listening without a microphone, reading, questions, the road and the settings."""
 from harness import *
-import sys
 serve(); mic_file('/tmp/mic.wav'); g = Google()
 def ready(page): until(page, "!!document.querySelector('[data-act=go]:not([disabled])')", 60000); until(page, "!document.body.innerText.includes('מקליט את יום')", 90000)
-ok = lambda name, v: print(('PASS ' if v else 'FAIL ') + name)
+fails = []
+def ok(name, v):
+    print(('PASS ' if v else 'FAIL ') + name, flush=True)
+    if not v: fails.append(name)
 W2 = json.loads((APP / 'data/week2.json').read_text('utf-8'))
 view = "import('/Arabic/js/play.js').then(m=>{const v=m.session?.view;return v?[v.phase,v.item?.id,v.paused,v.shown,v.rate,v.trouble]:null})"
 with sync_playwright() as p:
@@ -11,12 +14,12 @@ with sync_playwright() as p:
     # quiet mode and buttons
     page.click('[data-act=go]'); page.evaluate(TRACE)
     until(page, "T.some(x=>x.includes('play | w1.d1.w1'))"); until(page, "T.some(x=>x.includes('tell | w1.d1.w1'))"); page.wait_for_timeout(300); page.screenshot(path='/tmp/w_quiet.png')
-    until(page, "T.some(x=>x.includes('play | w1.d1.w2'))"); page.click('[data-k=got]'); until(page, "T.some(x=>x.includes('play | w1.d1.w3'))", 3000); ok('"got" moves on at once', True)
-    page.click('[data-k=miss]'); until(page, "T.at(-1).includes('tell | w1.d1.w3')", 3000); ok('"not yet" shows the meaning', True)
-    page.click('[data-k=toggle]'); page.wait_for_timeout(1500); a = page.evaluate(view); page.wait_for_timeout(1500); b = page.evaluate(view); ok('pause holds', a == b and a[2] is True); page.screenshot(path='/tmp/w_pause.png')
-    page.click('[data-k=toggle]'); until(page, "T.some(x=>x.includes('play | w1.d1.w4'))", 15000); ok('resume continues', True)
+    until(page, "T.some(x=>x.includes('play | w1.d1.w2'))"); page.wait_for_timeout(400); page.click('[data-k=right]'); until(page, "T.some(x=>x.includes('play | w1.d1.w3'))", 3000); ok('"צדקתי" moves on at once', True)
+    page.wait_for_timeout(400); page.click('[data-k=wrong]'); until(page, "T.at(-1).includes('tell | w1.d1.w3')", 3000); ok('"טעיתי" shows the meaning', True)
+    page.click('[data-k=stop]'); page.wait_for_timeout(1500); a = page.evaluate(view); page.wait_for_timeout(1500); b = page.evaluate(view); ok('pause holds', a == b and a[2] is True); page.screenshot(path='/tmp/w_pause.png')
+    page.click('[data-k=go]'); until(page, "T.some(x=>x.includes('play | w1.d1.w4'))", 15000); ok('resume continues', True)
     page.click('[data-k=slow]'); page.wait_for_timeout(200); ok('slow', page.evaluate(view)[4] == 0.75)
-    page.click('[data-k=translate]'); until(page, "T.at(-1).includes('tell | w1.d1.w4')", 3000); ok('translate', True)
+    page.wait_for_timeout(300); page.click('[data-k=okay]'); until(page, "T.at(-1).includes('tell | w1.d1.w4')", 3000); ok('"אוקיי" brings the meaning at once', True); ok('all without a microphone', not page.evaluate("import('/Arabic/js/mic.js').then(m=>m.mic.open)"))
     leave(page); page.wait_for_selector('[data-act=go]'); ok('the X goes back home at once', page.evaluate('location.hash') in ('#/', '') and page.is_hidden('#sheet') and 'נשמר' in page.inner_text('#toast'))
     items = kv(page)['progress']['items']; print('  items', {k: (v['n'], v['h']) for k, v in items.items()})
     txt = page.inner_text('#app'); ok('home shows what is left', '4 מילים עם סיומות' in txt and '10 משפטים קצרים' in txt); print('  ', [l for l in txt.split(chr(10)) if 'דקות' in l])
@@ -49,6 +52,7 @@ with sync_playwright() as p:
     page.click('[data-act=log]'); page.wait_for_timeout(300); t = page.evaluate('navigator.clipboard.readText()'); ok('log copied without the key', 'test-key-123' not in t and len(t) > 200); print('  ', t[:260].replace('\n', ' '))
     for h in ('#/', '#/read', '#/read/w1.p4', '#/read/w1.d5', '#/ask', '#/path', '#/settings', '#/setup'):
         page.goto(URL + h); page.wait_for_timeout(250)
-        if page.evaluate('document.documentElement.scrollWidth>innerWidth'): print('FAIL overflow', h)
+        if page.evaluate('document.documentElement.scrollWidth>innerWidth'): ok(f'{h} sticks out at the side', False)
     tts = [b['model'] for _, b in g.log if b and 'tts' in b.get('model', '')]; print('requests', {m: tts.count(m) for m in set(tts)}, 'clips', len(kv(page, 'clips')))
-    print('errors', page.errors); ctx.close()
+    print('errors', page.errors); print('fails', fails); ctx.close()
+sys.exit(1 if fails or page.errors else 0)

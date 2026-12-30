@@ -6,7 +6,7 @@ AR, HE = 'gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'
 get = lambda page, js: page.evaluate("async()=>{const m=await import('/Arabic/js/store.js'),{studio:s}=await import('/Arabic/js/studio.js'),far=(lang,n,w,size='word')=>Array.from({length:n},(_,i)=>({key:`${lang}:${w}${i}`,lang,text:`${w}`.repeat(1+i%2),size}));return " + js + '}')
 OVER = lambda n: (429, {'error': {'code': 429, 'message': f'Rate limit exceeded for model {AR} (limit: {n} requests per day on Free Tier). Please retry in 9h28m19s or upgrade your tier.', 'status': 'RESOURCE_EXHAUSTED'}})
 with sync_playwright() as p:
-    ctx, page = open_app(p, g); seed(page, mode='voice', knows=True); page.wait_for_selector('[data-act=go]'); page.goto(URL + '#/ask'); quiet(page)   # a page that asks for nothing by itself
+    ctx, page = open_app(p, g); seed(page, mode='voice'); page.wait_for_selector('[data-act=go]'); page.goto(URL + '#/ask'); quiet(page)   # a page that asks for nothing by itself
     sent = lambda m: sum((b or {}).get('model') == m for _, b in g.log)
     sizes = lambda n, m=AR: [len(b['input'][0]['content'][0]['text'].split(' <long pause>\n')) for b in [b for _, b in g.log if (b or {}).get('model') == m][-n:]]
     idle = lambda: (page.wait_for_timeout(500), until(page, "import('/Arabic/js/studio.js').then(({studio:s})=>!s.busy.ar&&!s.busy.he&&!s.afloat.ar&&!s.afloat.he)", 90000), page.wait_for_timeout(300))
