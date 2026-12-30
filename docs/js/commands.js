@@ -18,9 +18,10 @@ export class Commands {
   times = 0; // and so many sounds in a row have
   own = { all: 0, voice: 0, power: 0 }; // the frames of the sound that is playing, how many of them hold a voice, and what they add up to
 
-  // live(): the words that mean something right now. heard(id): he said one of them. near(id): it was like one of them, but not enough.
-  // each(level, speaking): for the picture. lost(): the microphone is gone
-  constructor({ live, heard, near, each, lost }) { Object.assign(this, { live, heard, near, each, lost }); }
+  // live(): the words that mean something right now. as(): { word: what he means instead }, for words that he can hardly mean right now.
+  // heard(id): he said one of them. near(id): it was like one of them, but not enough. each(level, speaking): for the picture.
+  // lost(): the microphone is gone
+  constructor({ live, as, heard, near, each, lost }) { Object.assign(this, { live, as, heard, near, each, lost }); }
 
   async start() {
     await mic.start();
@@ -54,7 +55,7 @@ export class Commands {
   get leaks() { return this.own.voice > this.own.all * 0.08 || this.back > 0.1; }
 
   frame(f) {
-    const { own, ear } = this, audible = player.audible, deaf = audible && this.aloud, w = ear.push(f, deaf), p = ear.p.at(-1), power = ear.level ** 2;
+    const { own, ear } = this, audible = player.audible, deaf = audible && this.aloud, w = ear.push(f, deaf, this.as()), p = ear.p.at(-1), power = ear.level ** 2;
     if (audible) {
       own.all++;
       own.power += power;
@@ -70,7 +71,7 @@ export class Commands {
     this.own = { all: 0, voice: 0, power: 0 }; // that was he, and not the app
     this.times = 0;
     const id = w.id ?? w.near, live = this.live().includes(id);
-    note('word', `${id}${!live ? ' (not now)' : w.id ? '!' : '?'} ${w.d.toFixed(2)}, noise ${ear.noise.toFixed(1)}, ${this.aloud ? 'aloud' : 'earphone'}`);
+    note('word', `${id}${!live ? ' (not now)' : w.id ? '!' : '?'} ${w.d.toFixed(2)}${w.by ? ` by ${w.by}` : ''}, noise ${ear.noise.toFixed(1)}, ${this.aloud ? 'aloud' : 'earphone'}`);
     if (!live) return;
     if (w.id) this.heard(w.id); else if (!audible) this.near?.(w.near);
   }

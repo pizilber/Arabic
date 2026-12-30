@@ -16,7 +16,6 @@ const nameOf = (item) => (item.kind === 'o' ? `o:${item.id}` : item.id), bookOf 
 const MARK = { right: 2, almost: 1, wrong: 0 }, CUE = { right: 'good', almost: 'part', wrong: 'miss' };
 // What he may say after the app, or think aloud: the piece and its answer. An answer such as "again" stays a command
 const aloud = (item) => (item.kind === 'p' ? [] : [arKey(item), ...[item.kind === 'o' ? item.ask : item.he].filter((t) => !WORDS.some((w) => t.includes(w.he))).map(heKey)]);
-const same = (score, c) => (c === 'right' ? score >= 1.5 : score === MARK[c]);
 const GONE = 15 * 60000; // nobody has said or pressed anything for so long
 const TWICE = 350; // milliseconds between two touches that were meant as one
 
@@ -48,8 +47,7 @@ export class Session extends EventTarget {
   // stage: 'ask', he has heard the piece, 'tell', the answer too, or 'end', he has marked it. voice: his words are listened to
   view = { phase: 'start', stage: null, item: null, type: null, shown: false, score: null, reply: null, at: 0, total: 0, voice: false, paused: false, trouble: null };
   scores = new Map();
-  before = new Map(); // progress as it was, so a wrong mark can be taken back
-  last = null; // the item that was marked before the current one
+  before = new Map(); // progress as it was, for the way back to the piece before
   alive = true;
   cmd = null;
   turned = 0; // when the buttons last changed their meaning
@@ -74,9 +72,12 @@ export class Session extends EventTarget {
     if (v.paused) return ['go'];
     if (v.stage === 'end') return ['stop'];
     if (!v.stage) return ['okay', 'stop'];
-    // a mark while the next piece is being asked is about the one before it
-    return v.stage === 'tell' ? ['right', 'almost', 'wrong', 'again', 'stop', 'ask'] : ['okay', 'again', 'stop', 'ask', ...(this.last ? Object.keys(MARK) : [])];
+    return v.stage === 'tell' ? ['right', 'almost', 'wrong', 'again', 'stop', 'ask'] : ['okay', 'again', 'stop', 'ask'];
   }
+
+  // Words that he can hardly mean at this moment, and what he means instead when it sounds like both. "אוקיי" comes near to "טעיתי", and
+  // as long as a piece waits for its answer there is nothing to mark
+  get as() { return this.live.includes('okay') ? { right: 'okay', almost: 'okay', wrong: 'okay' } : null; }
 
   // A button, the earphone, the lock screen, or a word of his
   do(cmd) {
@@ -105,7 +106,8 @@ export class Session extends EventTarget {
     if (cmd === 'go' || (cmd === 'okay' && v.stage === 'tell') || (v.stage === 'end' && cmd !== 'back')) return;
     // a finger that has touched the screen twice. By now there is another button under it
     if ((cmd === 'okay' || cmd in MARK) && Date.now() - this.turned < TWICE) return;
-    if (this.mine && cmd in MARK && v.stage !== 'tell' && (!v.stage || !this.last || same(this.last.score, cmd))) return;
+    // at his pace a mark comes after the answer, and what is marked stays so
+    if (this.mine && cmd in MARK && v.stage !== 'tell') return;
     this.cmd = cmd;
     this.ctl?.abort();
   }
@@ -120,6 +122,7 @@ export class Session extends EventTarget {
     if (!this.mine || !enrolled()) return;
     this.ears = new Commands({
       live: () => this.live,
+      as: () => this.as,
       heard: (id) => { this.dispatchEvent(new CustomEvent('word', { detail: id })); this.do(id); },
       near: () => { this.dispatchEvent(new CustomEvent('word', { detail: '' })); if (!player.audible) player.cue('what').catch(() => {}); },
       each: (l, s) => this.dispatchEvent(new CustomEvent('level', { detail: { l, s } })),
@@ -182,36 +185,19 @@ export class Session extends EventTarget {
 
   async run(items, type) {
     for (let i = 0; i < items.length && this.alive; i++) {
-      // a mark he has corrected in the meantime needs no second round
-      if (type === 'retry' && this.scores.get(items[i]) >= 1.5) { this.set({ total: this.view.total - 1 }); continue; }
-      const back = await this.one(items[i], type);
-      // the one before was marked wrong after all, when this round had already begun
-      const { item: late, type: as } = this.fixed ?? {};
-      if (late && type === 'retry' && as !== 'retry' && late.kind !== 'p' && this.scores.get(late) < 1.5 && !items.includes(late, i)) { items.push(late); this.set({ total: this.view.total + 1 }); }
-      this.fixed = null;
-      if (back) {
-        const prev = items[i - 1], steps = prev ? 2 : 1;
-        if (prev && type !== 'retry' && this.before.has(nameOf(prev))) await this.undo(prev, type);
-        this.last = null;
-        this.view.at -= steps;
-        i -= steps;
-      }
+      if (!(await this.one(items[i], type))) continue;
+      const prev = items[i - 1], steps = prev ? 2 : 1;
+      if (prev && type !== 'retry' && this.before.has(nameOf(prev))) await this.undo(prev);
+      this.view.at -= steps;
+      i -= steps;
     }
   }
 
   // Takes back a mark, so that the item can be marked again
-  async undo(item, type) {
-    if (item.kind === 'p') delete progress.parts[item.id];
-    else if (item.kind === 'v' || item.kind === 'o') {
-      const was = this.before.get(nameOf(item));
-      if (was) bookOf(item)[item.id] = structuredClone(was); else delete bookOf(item)[item.id];
-    } else if (type === 'retry') progress.items[item.id]?.h.pop();
-    else {
-      const was = this.before.get(item.id);
-      if (was) progress.items[item.id] = structuredClone(was); else delete progress.items[item.id];
-    }
-    if (type !== 'retry') this.scores.delete(item);
-    this.last = null;
+  async undo(item) {
+    const was = this.before.get(nameOf(item)), book = item.kind === 'v' || item.kind === 'o' ? bookOf(item) : progress.items;
+    if (was) book[item.id] = structuredClone(was); else delete book[item.id];
+    this.scores.delete(item);
     await saveProgress();
   }
 
@@ -253,9 +239,8 @@ export class Session extends EventTarget {
     return c;
   }
 
-  // Something that is said in between. When he answers it with a command, that is for the piece that follows
-  async aside(fn) { const c = await this.step(fn); if (c && c !== 'resumed') this.cmd = c; }
-  nomic() { return this.aside((sig) => player.he(phrases.nomic, { signal: sig })); }
+  // Said in between. When he answers it with a command, that is for the piece that follows
+  async nomic() { const c = await this.step((sig) => player.he(phrases.nomic, { signal: sig })); if (c && c !== 'resumed') this.cmd = c; }
 
   // Until he says or presses something
   async idle(signal) { await sleep(GONE, signal); this.do('quit'); signal.throwIfAborted(); }
@@ -427,13 +412,13 @@ export class Session extends EventTarget {
       } else if (c === 'ask') next = 'question';
       else if (c === 'back') back = true;
       else if (c === 'lost') { await this.nomic(); next = at; if (at === 'ask' && !this.cmd) plays--; }
-      else if (c in MARK && (at === 'tell' || !this.mine)) {
+      else if (c in MARK) {
         // after he has asked for the piece again it is not quite the same
         score = c === 'right' && plays > 1 ? 1.5 : MARK[c];
         this.set({ score });
         player.cue(CUE[c]).catch(() => {});
         if (at === 'ask' && (c !== 'right' || item.kind === 'o')) next = 'tell'; // without waiting: he has marked it before the answer came
-      } else if (c in MARK) { await this.fix(c); next = 'ask'; rate = 1; if (!this.cmd) plays--; }
+      }
       if (!this.alive) next = 'end';
       stage = next;
     }
@@ -444,17 +429,7 @@ export class Session extends EventTarget {
     return false;
   }
 
-  // He takes back the mark of the piece before, and then this one starts over
-  async fix(c) {
-    const { item, type } = this.last;
-    await this.undo(item, type);
-    await this.score(item, type, MARK[c]);
-    this.fixed = { item, type };
-    await this.aside(async (sig) => { await player.cue(CUE[c], sig); await player.he(phrases.fixed, { signal: sig }); });
-  }
-
   async score(item, type, score) {
-    this.last = { item, type, score };
     if (type !== 'retry') this.scores.set(item, score);
     if (item.kind === 'p') { if (this.alive || score !== null) progress.parts[item.id] = { at: Date.now(), score }; } else if (item.kind === 'v' || item.kind === 'o') {
       if (score !== null) {

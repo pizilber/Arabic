@@ -9,6 +9,7 @@ export const USUAL = 0.05; // that loudness
 const FRAME = Vad.FRAME, KEEP = 24, LONG = 120; // rows and frames that are remembered: two and four seconds
 const LIMIT = 0.36, NOISY = 0.14; // how far a word may be from his recordings, and how much further when the background is loud
 const CLEAR = 0.3, SOON = 2, LATE = 6; // so near that there is nothing to wait for. Otherwise so many rows are waited, when he is silent, and when he still speaks
+const AKIN = 0.65; // so near to his recordings that something can be that word, when he can hardly mean the one that is nearer
 const SAME = 1.35, TWIN = 0.35; // how much nearer a word must be to his recordings than to what the app has just said, unless that is the same word
 const middle = (k) => ((k * STEP + SEES / 2) * HOP + FFT / 2) / FRAME, row = (f) => ((f * FRAME - FFT / 2) / HOP - SEES / 2) / STEP; // of row k, in frames, and back
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -42,8 +43,9 @@ export class Spotter {
   // Forget what is in the air, because it was the app itself: a word counts only when it begins from now on, give or take a row
   clear() { this.used = row(this.heard) - 1; this.dip = null; }
 
-  // frame: 512 samples. deaf: it is the app that speaks. Returns { id, d } for one of his words, { near } for something like one, or null
-  push(frame, deaf = false) {
+  // frame: 512 samples. deaf: it is the app that speaks. as: { word: another one }, for words that he can hardly mean now. What sounds like
+  // both is the other one. Returns { id, d } for one of his words, { near } for something like one, or null. by: the word that was nearer
+  push(frame, deaf = false, as = null) {
     let s = 0;
     for (let i = 0; i < FRAME; i++) s += frame[i] * frame[i];
     s /= FRAME;
@@ -67,7 +69,7 @@ export class Spotter {
     const ready = Math.floor(this.pic.length / BANDS / STEP) * STEP;
     if (!ready) return null;
     let out = null;
-    for (const r of this.net.next(this.state, Float32Array.from(this.pic.splice(0, ready * BANDS), (v) => Math.max(v, FLOOR) / 10 + 2), ready)) out = this.row(this.net.unit(r)) ?? out;
+    for (const r of this.net.next(this.state, Float32Array.from(this.pic.splice(0, ready * BANDS), (v) => Math.max(v, FLOOR) / 10 + 2), ready)) out = this.row(this.net.unit(r), as) ?? out;
     return deaf ? null : out;
   }
 
@@ -77,7 +79,7 @@ export class Spotter {
   // And next to his voice: 0 in a quiet room, 1 beside an open tap
   get noise() { return clamp((this.still * this.gain - 0.08 * USUAL) / (0.4 * USUAL), 0, 1); }
 
-  row(r) {
+  row(r, as) {
     const best = new Map(), keep = (l, x) => { l.push(x); if (l.length > KEEP) l.shift(); }, near = (w) => { keep(w.cost, w.rows.map((t) => apart(t, r))); return match(w.cost, w.rows.length); };
     this.k++;
     keep(this.said, Math.min(9, ...this.others.map((w) => near(w).d)));
@@ -85,8 +87,8 @@ export class Spotter {
       const { d, n } = near(w);
       if (!(best.get(w.id)?.d <= d)) best.set(w.id, { id: w.id, d, from: this.k - n + 1, k: this.k });
     }
-    const [a, b] = [...best.values()].sort((p, q) => p.d - q.d), limit = LIMIT + NOISY * this.noise;
-    this.last = a;
+    const meant = (w) => (best.get(as?.[w.id])?.d < AKIN ? { ...w, id: as[w.id], by: w.id } : w), l = [...best.values()].map(meant).sort((p, q) => p.d - q.d);
+    const [a] = l, b = l.find((w) => w.id !== a.id), limit = LIMIT + NOISY * this.noise;
     if (!a) return null;
     if (a.d < limit + 0.07 && a.from > this.used && a.d < (b?.d ?? 9) * 0.92 && !(this.dip?.d <= a.d)) this.dip = { ...a, limit };
     const w = this.dip;
@@ -98,7 +100,7 @@ export class Spotter {
     if (!this.alone(w)) return null;
     this.used = w.k + 2; // the last row stands some way before the end of the word, and the next one cannot begin earlier
     if (Math.min(...this.said.slice(w.k - this.k - 3)) < SAME * w.d) return null;
-    return w.d < w.limit ? w : { near: w.id, d: w.d };
+    return w.d < w.limit ? w : { near: w.id, d: w.d, by: w.by };
   }
 
   // The frames of a word: its first row is centred on its beginning, and the last one some way before its end

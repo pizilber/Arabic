@@ -6,8 +6,10 @@
 //   node ear/measure.mjs DATA           two minutes for each place: quiet, and a tap 20, 10 and 5 decibels below the voice
 //   node ear/measure.mjs DATA quiet+    the same, but the app has always just said something: the word that he then says after it, or, before
 //                                       one of the five, any other word. Another of the ten people plays the app
+//   node ear/measure.mjs DATA quiet-    as long as a piece waits for its answer: only two of the five count, "okay" and "again". The other three
+//                                       are marks, and what sounds like one of them and like "okay" is "okay"
 //
-// The numbers in docs/js/spotter.js were set with this. In version 17:
+// The numbers in docs/js/spotter.js were set with this. Since version 17:
 //            understood   as another word   not sure
 //   quiet      99.7%          0%              0%
 //   20         98.9%          0%              0.6%
@@ -16,6 +18,10 @@
 // The answer comes 0.15 to 0.2 seconds after the word. Of the other words, said alone, 11 to 14% are taken for one of the five, and 5% when
 // the app has just said them. Words inside flowing speech never were. Measured apart: two or three more recordings next to the tap add about
 // 3 points at 10, and 5 at 5.
+//
+// AKIN is from version 18, when "אוקיי" was too often taken for a mark, probably for "טעיתי". Real people who say these words were not at hand, so sixty made-up
+// voices did (Piper, LibriTTS-R): "okay" recorded in one way, and said in a dozen others. Of every hundred that were taken for a mark, 99 are now
+// "okay". Of the other words, said alone while a piece waits, 5.4% count in a quiet room and 5.7% at 10
 import { readFileSync } from 'node:fs';
 
 globalThis.indexedDB = { open: () => ({}) };
@@ -42,13 +48,14 @@ function record(e) {
 }
 
 for (const name of places.length ? places : ['quiet', '20', '10', '5']) {
-  const place = name.replace('+', ''), after = name !== place;
+  const place = name.replace(/[+-]$/, ''), after = name.endsWith('+'), waits = name.endsWith('-');
   const n = { said: 0, right: 0, wrong: 0, unsure: 0, others: 0, taken: 0, unsureOther: 0, twice: 0, nothing: 0, sec: 0 }, late = [], who = [];
   for (let s = 21; s <= 30; s++) {
     seed = s * 7919;
     const five = mix(unseen).slice(0, 5), times = mix([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), of = (w, l) => l.map((t) => by.get(`${s} ${w} ${t}`)).filter(Boolean), words = {};
     for (const w of five) words[w] = of(w, times.slice(0, 3)).map(record).filter(Boolean);
-    const mine = five.flatMap((w) => of(w, times.slice(3))), others = list.filter((e) => e.s === s && !five.includes(e.w) && e.t <= 2);
+    const [okay, again, ...marks] = five, count = waits ? [okay, again] : five, as = waits ? Object.fromEntries(marks.map((w) => [w, `${okay}`])) : null;
+    const mine = count.flatMap((w) => of(w, times.slice(3))), others = list.filter((e) => e.s === s && !five.includes(e.w) && e.t <= 2);
     // the long recording, and where each word stands in it
     seed = s * 31 + place.length;
     const line = mix([...mine, ...others]), at = [];
@@ -64,13 +71,13 @@ for (const name of places.length ? places : ['quiet', '20', '10', '5']) {
         const { w } = at[k++], e = five.includes(w) ? mix(list.filter((e) => e.s === app && !five.includes(e.w) && e.t === 1))[0] : by.get(`${app} ${w} 1`) ?? by.get(`${app} ${w} 2`), said = e && record(e);
         spotter.against(said ? [said] : []);
       }
-      const r = spotter.push(x.subarray(i, i + FRAME));
+      const r = spotter.push(x.subarray(i, i + FRAME), false, as);
       if (r) heard.push({ at: i + FRAME, ...r });
     }
     // an answer belongs to a word when it comes during the word or up to 0.8 seconds after it
     const used = new Set(), before = n.right;
     for (const q of at) {
-      const l = heard.filter((h, j) => h.at > q.a + 2400 && h.at <= q.z + 12800 && !used.has(j) && used.add(j)), r = l.find((h) => h.id);
+      const l = heard.filter((h, j) => h.at > q.a + 2400 && h.at <= q.z + 12800 && !used.has(j) && used.add(j)), r = l.find((h) => count.includes(+h.id));
       if (!five.includes(q.w)) { n.others++; if (r) n.taken++; else if (l.length) n.unsureOther++; continue; }
       n.said++;
       if (l.filter((h) => h.id).length > 1) n.twice++;
@@ -82,5 +89,5 @@ for (const name of places.length ? places : ['quiet', '20', '10', '5']) {
   }
   late.sort((a, b) => a - b);
   const share = (a, b) => `${((100 * a) / b).toFixed(1)}%`;
-  console.log(`${name}: understood ${share(n.right, n.said)}, as another word ${share(n.wrong, n.said)}, not sure ${share(n.unsure, n.said)}, twice ${share(n.twice, n.said)} | other words taken for one of the five ${share(n.taken, n.others)}, not sure ${share(n.unsureOther, n.others)} | out of nothing ${((60 * n.nothing) / n.sec).toFixed(2)} a minute | after ${[0.05, 0.5, 0.95].map((p) => late[Math.floor(late.length * p)]?.toFixed(0)).join(', ')} ms | each of the ten: ${who.join(' ')}`);
+  console.log(`${name}: understood ${share(n.right, n.said)}, as another word ${share(n.wrong, n.said)}, not sure ${share(n.unsure, n.said)}, twice ${share(n.twice, n.said)} | other words taken for one of his ${share(n.taken, n.others)}, not sure ${share(n.unsureOther, n.others)} | out of nothing ${((60 * n.nothing) / n.sec).toFixed(2)} a minute | after ${[0.05, 0.5, 0.95].map((p) => late[Math.floor(late.length * p)]?.toFixed(0)).join(', ')} ms | each of the ten: ${who.join(' ')}`);
 }

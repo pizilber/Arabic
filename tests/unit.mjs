@@ -67,6 +67,9 @@ const tests = {
     const near = words.two.map((t) => t.rows.map((r) => net.unit(Float32Array.from(r, (v, i) => v + net.mean[i] + (rnd() - 0.5) * 0.3)))), said = (() => { const [a, b] = PART.two.map((t) => t * 16000), sr = 24000; return ear.shapeOf({ sr, pcm: Float32Array.from({ length: ((b - a) / 16000 + 0.6) * sr }, (_, i) => { const t = a + (i / sr - 0.3) * 16000; return t < a || t > b ? 0 : x[Math.floor(t)] * 0.6; }) }); })();
     const after = (others) => { vad.reset(); const s = new Spotter(net, vad, { near }, 1); s.others = others.map((rows) => ({ rows, cost: [] })); return frames(room([say('two', 1.02)])).map((f) => s.push(f)).filter(Boolean).length; };
     assert.equal(after([]), 1); assert.equal(after([said]), 0); assert.equal(after([words.three[0].rows]), 1);
+    // a word that he can hardly mean now is the other one, if it sounds like both. "two" is near to his "wrong" here, and further from his "okay"
+    const far = words.two.map((t) => t.rows.map((r) => net.unit(Float32Array.from(r, (v, i) => v + net.mean[i] + (rnd() - 0.5) * 0.75)))), hears = (okay, as) => { vad.reset(); const s = new Spotter(net, vad, { okay, wrong: near, again: words.short.map((t) => t.rows) }, 1); return frames(room([say('two', 1.02), say('short')])).map((f) => s.push(f, false, as)).filter(Boolean).map((r) => r.id + (r.by ? ` by ${r.by}` : '')); }, as = { wrong: 'okay' };
+    assert.deepEqual(hears(far, null), ['wrong', 'again']); assert.deepEqual(hears(far, as), ['okay by wrong', 'again']); assert.deepEqual(hears(words.three.map((t) => t.rows), as), ['wrong', 'again']);
     // but a word of his own stays one, also when the app says it
     const s = new Spotter(net, vad, { one: words.one.map((t) => t.rows) }, 1); s.against([words.one[1].rows]); assert.equal(s.others.length, 0); s.against([said]); assert.equal(s.others.length, 1);
     assert.equal(ear.shapeOf({ sr: 16000, pcm: x }), null); // a whole sentence is never taken for one of his words
