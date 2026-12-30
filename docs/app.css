@@ -33,7 +33,7 @@ body.full #app{padding-bottom:calc(14px + env(safe-area-inset-bottom));display:f
 .icon{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;flex:none}
 .icon:active{background:var(--press)}
 
-/* The tile. Frame images are generated in main.js so their colours follow the theme */
+/* The tile. Frame images are generated in js/ui/frames.js so their colours follow the theme */
 .sign{border:26px solid transparent;border-image:var(--frame) 30 fill/26px stretch;text-align:center;padding:2px 4px;position:relative}
 .sign.t{border-image-source:var(--frame-turq)}.sign.r{border-image-source:var(--frame-red)}
 .sign .ar{font-size:32px;line-height:1.75}
@@ -49,6 +49,7 @@ body.full #app{padding-bottom:calc(14px + env(safe-area-inset-bottom));display:f
 .btn.main:active{filter:brightness(.9)}
 .btn.quiet{border-color:transparent;min-height:44px}
 .btn.small{min-height:44px;padding:6px 14px;width:auto;border-width:1.5px}
+.btn.wide{width:100%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:2px solid var(--line);border-radius:12px;padding:3px;gap:3px}
 .seg button{min-height:44px;border-radius:8px;color:var(--soft);padding:4px 6px}

@@ -1,0 +1,23 @@
+{
+  "name": "arabic",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fix": "node tools/imports.mjs && node tools/files.mjs && eslint --fix . && prettier --write --log-level warn \"**/*.{js,mjs}\"",
+    "lint": "node tools/check.mjs && eslint . && prettier --check --log-level warn \"**/*.{js,mjs}\"",
+    "unit": "node --test --test-reporter=dot \"tests/unit/*.test.mjs\"",
+    "test": "npm run lint && node --test --test-reporter=dot \"tests/**/*.test.mjs\"",
+    "compare": "node tests/compare.mjs",
+    "browser": "python3 tests/browser/run.py"
+  },
+  "prettier": {
+    "printWidth": 120,
+    "singleQuote": true
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3"
+  }
+}

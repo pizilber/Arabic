@@ -32,28 +32,24 @@
 | תיקייה | מה יש בה |
 |---|---|
 | `docs/` | האתר עצמו. זה מה ש-GitHub Pages מפרסם |
-| `docs/js/session.js` | מהלך השיעור: השמעה, תשובה, סימון, חזרה |
-| `docs/js/commands.js` | ההקשבה למילים בזמן שיעור, עם אוזניות או ברמקול |
-| `docs/js/ear.js`, `docs/js/mywords.js` | המילים וההקלטות שלהן, והמסך שבו מקליטים ובודקים אותן |
-| `docs/js/spotter.js` | מציאת המילים בתוך קול רצוף |
-| `docs/js/voicenet.js`, `docs/js/voicenet.c` | הרשת שהופכת קול למספרים, והלולאה הפנימית שלה בשפת מכונה |
-| `docs/js/cutter.js` | חיתוך מילה מתוך שקט, בזמן ההקלטה שלה |
-| `docs/js/studio.js` | הכנת ההקלטות: קיבוץ לבקשות, חיתוך, בדיקה, מכסה |
-| `docs/js/need.js` | מה צריך להקליט, ובאיזה סדר |
-| `docs/bg.js`, `docs/js/back.js` | הקלטות ותזכורת כשהאפליקציה סגורה |
-| `docs/js/real.js`, `docs/voices/` | ההקלטות של הדוברים האמיתיים, לקריאה ולהשוואה |
-| `docs/js/origin.js` | מקור הטקסט והקול של כל קטע |
-| `docs/js/compare.js` | ההשוואה בין דובר אמיתי ל-Google |
-| `docs/js/brain.js` | ההנחיות למודל שעונה על שאלות ולמודל שבודק את ההקלטות |
-| `docs/js/srs.js` | מתי כל משפט חוזר, כמה ארוכים המשפטים כרגע, ומה לומדים היום |
-| `docs/js/bank.js`, `docs/js/memory.js` | מאגר המילים: רמת הידיעה בכל כיוון, מילים נרדפות, מה לומדים עכשיו, והתזמון |
-| `docs/js/words.js`, `docs/js/games.js` | הכרטיסים, רשימת המילים והמשחקים |
-| `docs/js/roots.js` | הטאב "שורשים", והתזכורת לבקש סיפורים חדשים |
-| `docs/js/gemini.js` | הפנייה ל-Google, מכסות ושגיאות |
-| `docs/js/claude.js` | הפנייה ל-Claude, אם הוזן מפתח |
+| `docs/js/app/` | איזה מסך מוצג, ומה קורה כשחוזרים לאפליקציה או כשיש גרסה חדשה |
+| `docs/js/screens/` | המסכים, קובץ לכל אחד |
+| `docs/js/ui/` | חלקים שמשותפים לכמה מסכים: כפתורים, סמלים, הודעות |
+| `docs/js/lesson/` | השיעור: מה יש בו, המהלך שלו, מה שומעים ומה רואים |
+| `docs/js/course/` | השבועות, הריאיונות והסיפורים, מתי כל משפט חוזר, וכמה ארוכים המשפטים כרגע |
+| `docs/js/words/` | מאגר המילים: רמת הידיעה בכל כיוון, מילים נרדפות, והתזמון |
+| `docs/js/recordings/` | ההקלטות: מה צריך, באיזה סדר, כמה אפשר ביום, ואיך מנגנים אותן |
+| `docs/js/voice/` | המיקרופון, ההקשבה לשבע המילים, וההקלטה שלהן |
+| `docs/js/ai/` | הפניות ל-Google ול-Claude, וכל ההנחיות למודלים |
+| `docs/js/phone/` | מה שנשמר בטלפון, והעבודה כשהאפליקציה סגורה |
+| `docs/bg.js`, `docs/sw.js` | הקלטות ותזכורת כשהאפליקציה סגורה, ושימוש בלי חיבור |
+| `docs/voices/` | ההקלטות של הדוברים האמיתיים, לקריאה ולהשוואה |
 | `content/` | מקור התוכן |
 | `ear/` | אימון הרשת שמזהה את המילים, ומדידת הזיהוי |
 | `tests/` | בדיקות |
+| `tools/` | סקריפטים ששומרים על הסדר בקוד |
+
+השורה הראשונה בכל קובץ אומרת מה יש בו. ב-`CLAUDE.md` כתוב איך עובדים על הקוד, ומה פירוש השמות הקצרים שבו.
 
 ## להוסיף או לתקן תוכן
 
@@ -79,25 +75,27 @@ sh content/build.sh
 
 כשהקלטה של דובר השתנתה או נוספה צריך גם את קובצי המקור: `RAW=/path/to/raw sh content/build.sh`.
 
-הסקריפטים בודקים שלכל מילה יש פירוש ושכל צורה מודגשת מופיעה במשפט שלה. משפט שהטקסט שלו השתנה יוקלט מחדש מעצמו. שבוע חדש או ריאיון חדש צריך גם שורה בפונקציה `loadCourse` שב-`docs/js/need.js` וברשימה שב-`docs/sw.js`.
+הסקריפטים בודקים שלכל מילה יש פירוש ושכל צורה מודגשת מופיעה במשפט שלה. משפט שהטקסט שלו השתנה יוקלט מחדש מעצמו. שבוע חדש או ריאיון חדש צריך גם שורה בפונקציה `loadCourse` שב-`docs/js/course/load.js`, ואחריה `npm run fix`, שמוסיף את הקבצים שלו לרשימה שב-`docs/sw.js`.
 
 ## הרצה ובדיקות
 
 ```
-python3 -m http.server -d docs   # האתר על המחשב, בכתובת localhost:8000
-node tests/unit.mjs              # בדיקות מהירות
-python3 tests/e2e_session.py     # שיעור שלם בדפדפן, מול תחליף ל-Google
-python3 tests/e2e_voice.py       # מקליט את המילים ומנהל שיעור בקול, מול מיקרופון מדומה
-python3 tests/e2e_kitchen.py     # אותו דבר ליד ברז פתוח, וברמקול
-python3 tests/e2e_length.py      # ממשפטים קצרים לארוכים, גם בטלפון שמגיע מגרסה 15
-python3 tests/e2e_ready.py       # לוחץ על כל כפתורי ההשמעה, ובודק שכל הקלטה הייתה מתוכננת מראש
+python3 -m http.server -d docs     # האתר על המחשב, בכתובת localhost:8000
+
+npm ci                             # פעם אחת, לכלים ולבדיקות. האתר עצמו לא צריך אותם
+npm run fix                        # שורות import, רשימות הקבצים והעימוד. אחרי כל שינוי
+npm test                           # חצי דקה: סדר בקוד, בדיקות מהירות, ומאות שיעורים אקראיים בזמן מואץ
+npm run browser                    # בדיקות ב-Chrome, רק מה ששייך לקבצים שהשתנו
+npm run browser all                # כל בדיקות הדפדפן, שש דקות
+npm run compare                    # מה בדיוק השתנה מול הענף main
+python3 tests/browser/shot.py '#/words'    # תמונה של מסך
 ```
 
-בדיקות הדפדפן צריכות `playwright`, `numpy`, `espeakng-loader` ו-Google Chrome.
+בדיקות הדפדפן צריכות גם `playwright`, `numpy`, `espeakng-loader` ו-Google Chrome. הן רצות מול תחליף ל-Google ומול מיקרופון מדומה.
 
 ## פרסום
 
-GitHub Pages מפרסם את התיקייה `docs` מהענף `main`. כל עדכון ב-`main` עולה לאתר מעצמו.
+GitHub Pages מפרסם את התיקייה `docs` מהענף `main`. כל עדכון ב-`main` עולה לאתר מעצמו. עם כל עדכון מעלים את המספר ב-`docs/js/version.js`, ולפיו אפליקציה פתוחה יודעת שיש גרסה חדשה.
 
 ## רישיונות של צד שלישי
 
@@ -111,4 +109,4 @@ GitHub Pages מפרסם את התיקייה `docs` מהענף `main`. כל עד�
 
 הרשת שמזהה את המילים, `docs/vendor/ear/voice.f16`, היא speech_embedding של Google ‏(Apache 2.0), שאומנה הלאה על Arabic Speech Commands ‏(CC BY 4.0) ועל AudioMNIST ‏(MIT). הפרטים ב-`docs/vendor/ear/NOTICE`.
 
-Silero VAD ‏(MIT, ‏`docs/vendor/vad/LICENSE`), הגופנים Alef ו-Noto Naskh Arabic ‏(OFL, ‏`docs/fonts/`), והקלטת הבדיקה `tests/fixture_speech.raw` מתוך CMU PocketSphinx ‏(BSD).
+Silero VAD ‏(MIT, ‏`docs/vendor/vad/LICENSE`), הגופנים Alef ו-Noto Naskh Arabic ‏(OFL, ‏`docs/fonts/`), והקלטת הבדיקה `tests/fixtures/speech.raw` מתוך CMU PocketSphinx ‏(BSD).

@@ -1,0 +1,251 @@
+"""The roots tab: stories to read, words to hear, a relative to add, and the reminder to ask for more.
+Holds for any set of stories, also after new ones have come: the clock stands on the day after the last ones."""
+
+import datetime
+from harness import *
+
+mic_file()
+g = Google(speed=1.6)
+DATA = data('roots')
+S = {s['id']: s for s in DATA['s']}
+ORDER = sorted(DATA['s'], key=lambda s: s['at'], reverse=True)
+FIRST = ORDER[0]  # the newest first, and those of one day as in the file
+SHIFT = int((datetime.datetime.fromisoformat(DATA['at'] + 'T12:00:00+00:00').timestamp() + 86400 - time.time()) * 1000)
+DONE = """async () => {
+  const d = days[0],
+    at = Date.now();
+  for (const x of [...d.s, ...d.drill])
+    progress.items[x.id] = { b: 4, due: today() + 90, n: 1, ok: 1, h: [2], last: at };
+  progress.parts[d.part.id] = { at, score: 2 };
+  progress.days[d.id] = { start: today() };
+  await saveProgress();
+}"""
+NEW = (
+    32 + len(data('words')['w']) - DATA['words']
+)  # those he adds here, and words that have come to the app since the last stories
+LATER = '()=>{const n=window.now??=Date.now;Date.now=()=>n()+25*864e5}'
+with sync_playwright() as p:
+    ctx, page = open_app(p, g)
+    ctx.add_init_script(f'{{const n=Date.now;Date.now=()=>n()+({SHIFT})}}')
+    seed(page, mode='voice')
+    page.wait_for_selector('[data-act=go]')
+    dot = lambda: page.query_selector('nav a.new') is not None
+
+    # ---------- the way there ----------
+    ok(
+        'five tabs, and the settings moved to a corner of the first screen',
+        page.inner_text('nav').split() == ['היום', 'מילים', 'קריאה', 'מסלול', 'שורשים'],
+    )
+    page.click('a[href="#/settings"]')
+    says(page, 'הגדרות')
+    ok('the first tab stays marked, with a way back', page.inner_text('nav [aria-current]') == 'היום')
+    page.click('.top a[href="#/"]')
+    page.wait_for_selector('.home .sign')
+    ok('a dot says that there are new stories', dot())
+    page.click('nav a[href="#/roots"]')
+    page.wait_for_selector('a.sign')
+    page.wait_for_timeout(150)
+    ok(
+        'the first story',
+        FIRST['h'] in page.inner_text('a.sign') and page.get_attribute('a.sign', 'href') == '#/roots/' + FIRST['id'],
+    )
+    ok('no dot after a visit', not dot())
+    ok(
+        'every story is in the list',
+        page.evaluate("document.querySelectorAll('.fold a.row').length") == len(S)
+        and page.evaluate("new Set([...document.querySelectorAll('.fold a.row')].map(a=>a.hash)).size") == len(S),
+    )
+    page.click('.fold summary')
+    page.wait_for_timeout(100)
+    ok('a kind opens', page.is_visible('.fold[open] a[href="#/roots/shita"]'))
+    picture(page, 'rt_tab')
+
+    # ---------- a story ----------
+    before = js(page, 'JSON.stringify([progress.words,progress.say,progress.want,progress.items])')
+    page.click('a.btn.main')
+    page.wait_for_selector('.tale')
+    ok(
+        'the text, with words of the bank inside',
+        len(page.query_selector_all('.tale p')) >= len(FIRST['p'])
+        and len(page.query_selector_all('.tale button')) == sum(t.count('{') for t in FIRST['p']),
+    )
+    ok('and the next one', page.get_attribute('section.gap a.btn', 'href') == '#/roots/' + ORDER[1]['id'])
+    ok('it counts as read', js(page, 'Object.keys(progress.roots.read)') == [FIRST['id']])
+    page.goto(URL + '#/roots/nasi')
+    says(page, S['nasi']['h'])
+    t = page.inner_text('.tale')
+    ok(
+        'the pointing of a verse, and of a word',
+        'נַשַּׁני אלהים' in t and 'عِمِل' in t and len(page.query_selector_all('.tale button')) == 3,
+    )
+    ok(
+        'and changes nothing in the reviews',
+        js(page, 'JSON.stringify([progress.words,progress.say,progress.want,progress.items])') == before,
+    )
+    page.evaluate('writeSounds()')
+    page.click('.tale button >> nth=0')
+    until(page, "K.includes(arKey(bank.get('نسي')))", 60000)
+    ok('a tap plays the word', True)
+    page.wait_for_timeout(300)
+    picture(page, 'rt_story')
+
+    # ---------- a relative that is not in the bank ----------
+    page.click('[data-act=add]')
+    says(page, 'ראשונה בתור')
+    page.wait_for_timeout(200)
+    ok(
+        'it joins the bank as a word of his own, first in line',
+        js(page, 'freshWords()[0].id') == 'm:نسيان' and js(page, "bank.get('m:نسيان').he") == 'שכחה',
+    )
+    ok(
+        'and is a word like the others here',
+        not page.query_selector('[data-act=add]') and page.query_selector('[data-word="m:نسيان"]'),
+    )
+
+    # ---------- from a word to its story ----------
+    page.click('[data-word="نسي"]')
+    page.wait_for_selector('#sheet [data-act=say]')
+    ok('no link to the story he is in', not page.query_selector('#sheet .tell'))
+    page.keyboard.press('Escape')
+    page.goto(URL + '#/words/all')
+    page.fill('#find', 'מכונית')
+    page.click('[data-word="سيارة"]')
+    page.wait_for_selector('#sheet .tell')
+    picture(page, 'rt_word')
+    page.click('#sheet .tell')
+    page.wait_for_selector('.tale')
+    ok('a word leads to its story', page.evaluate('location.hash') == '#/roots/sayyara' and page.is_hidden('#sheet'))
+    page.goto(URL + '#/words/all')
+    page.fill('#find', 'סבא')
+    page.click('[data-word="سيد"]')
+    ok('no line on a word without a story', not page.query_selector('#sheet .tell'))
+    page.keyboard.press('Escape')
+
+    # ---------- known words first ----------
+    js(page, "(grade('مدينة',3),grade('شو',3),saveProgress())")
+    page.goto(URL + '#/roots')
+    page.reload()
+    page.wait_for_selector('a.sign')
+    rest = [s for s in ORDER if s['id'] not in (FIRST['id'], 'nasi', 'sayyara')]
+    met = [s for s in rest if {'مدينة', 'شو'} & set(s['w'])]
+    after = [s for s in rest if s not in met]
+    ok(
+        'stories on words he has met come first',
+        len(met) > 1
+        and [a.get_attribute('href') for a in page.query_selector_all('a.sign,section:first-of-type a.row')]
+        == ['#/roots/' + s['id'] for s in met + after][:5],
+    )
+    page.goto(URL + '#/words/cards')
+    page.wait_for_selector('[data-act=open]')
+    page.click('[data-act=open]')
+    ok('nothing of this on the cards', 'סיפור' not in page.inner_text('#app') and not page.query_selector('.tell'))
+
+    # ---------- asking for more ----------
+    page.goto(URL + '#/roots')
+    page.wait_for_selector('a.sign')
+    ok('no reminder in the beginning', not page.query_selector('.note'))
+    words = [
+        ('كلمة' + a + z, f'מילה {i}') for i, (a, z) in enumerate((a, z) for z in 'بت' for a in 'بتجحخدرزسشصضطعف')
+    ] + [('كلمتي', 'מילה 30')]
+    js(
+        page,
+        "(async l=>{await addOwn(l.map(([a,h])=>card(a,h)),'learn')})(given)",
+        [list(w) for w in words],
+    )
+    ok(f'{NEW} new words are counted', js(page, 'newWords()') == NEW)
+    ok('but not so soon after the last stories', js(page, 'timeToAsk()') == 0)
+    js(page, f'({DONE})()')
+    page.reload()
+    page.wait_for_selector('nav')
+    ok('the count survives a restart', js(page, 'newWords()') == NEW)
+    page.evaluate(LATER)
+    page.goto(URL + '#/')
+    page.wait_for_selector('.home .sign')
+    page.wait_for_timeout(200)
+    ok(
+        'not before the lesson of the day',
+        js(page, 'timeToAsk()') == NEW
+        and page.query_selector('[data-act=go]')
+        and 'שורשים' not in page.inner_text('#app'),
+    )
+    page.goto(URL + '#/roots')
+    page.wait_for_selector('.note')
+    ok('the tab says so', f'{NEW} מילים' in page.inner_text('.note'))
+    picture(page, 'rt_ask')
+    page.click('.note [data-act=ask]')
+    page.wait_for_selector('#sheet [data-act=copy]')
+    picture(page, 'rt_req')
+    page.click('#sheet [data-act=copy]')
+    says(page, 'הבקשה הועתקה')
+    text = page.evaluate('navigator.clipboard.readText()')
+    ok(
+        'the request carries his own words only',
+        text.count(' = מילה') == 31 and 'content/roots.txt' in text and 'نسيان' not in text and 'قهوة' not in text,
+    )
+    ok('and the reminder rests', not page.query_selector('.note'))
+    js(page, '(progress.roots.asked=0,saveProgress())')
+    page.goto(URL + '#/path')
+    page.goto(URL + '#/roots')
+    page.click('.note [data-act=later]')
+    page.wait_for_timeout(200)
+    ok('not now', not page.query_selector('.note') and js(page, 'timeToAsk()') == 0)
+
+    # ---------- after the lesson ----------
+    js(page, '(progress.roots.asked=0,progress.words={},progress.say={},saveProgress())')
+    ctx.add_init_script('{const n=Date.now;Date.now=()=>n()+25*864e5}')
+    page.goto(URL + '#/')
+    page.reload()
+    page.wait_for_selector('nav a')
+    js(page, f'({DONE})()')
+    page.reload()
+    says(page, 'להיום סיימת')
+    page.wait_for_timeout(300)
+    ok('one line on the first screen, when the day is done', f'נוספו {NEW} מילים' in page.inner_text('#app'))
+    picture(page, 'rt_done', full_page=True)
+
+    # ---------- everything read, and no connection ----------
+    page.goto(URL + '#/roots')
+    page.reload()
+    page.wait_for_selector('nav')
+    js(page, f'(progress.roots.read={json.dumps({i: 1 for i in S})},saveProgress())')
+    page.goto(URL + '#/path')
+    page.goto(URL + '#/roots')
+    says(page, 'קראת את כל הסיפורים')
+    ok('all of them read', page.query_selector('.btn.main[data-act=ask]'))
+    picture(page, 'rt_all')
+    page.goto(URL + '#/')
+    page.reload()
+    page.wait_for_timeout(1500)
+    ctx.set_offline(True)
+    page.goto(URL + '#/roots/hilu')
+    page.reload()
+    page.wait_for_selector('.tale')
+    ok('a story opens without a connection', 'משוער' in page.inner_text('.tale'))
+    ctx.set_offline(False)
+    page.goto(URL + '#/roots/nothing')
+    page.wait_for_selector('.sign')
+    page.wait_for_timeout(200)
+    ok('an unknown story leads to the tab', page.evaluate('location.hash') == '#/roots')
+    close(page)
+
+    # ---------- the smallest screen, and dark ----------
+    for tag, size, dark in (('small', (320, 568), False), ('dark', (393, 800), True)):
+        ctx, page = open_app(p, g, dark=dark, size=size)
+        seed(page, mode='voice')
+        page.wait_for_selector('nav a')
+        wide = []
+        for h in ['#/', '#/roots', *(f'#/roots/{i}' for i in S)]:
+            page.goto(URL + h)
+            page.wait_for_timeout(60)
+            if page.evaluate('document.documentElement.scrollWidth>innerWidth'):
+                wide.append(h)
+        ok(f'{tag}: nothing is wider than the screen', not wide)
+        print(*wide)
+        page.goto(URL + '#/roots')
+        page.wait_for_timeout(200)
+        picture(page, f'rt_{tag}_tab')
+        page.goto(URL + '#/roots/shin')
+        page.wait_for_timeout(200)
+        picture(page, f'rt_{tag}_story')
+        close(page)
+finish()
